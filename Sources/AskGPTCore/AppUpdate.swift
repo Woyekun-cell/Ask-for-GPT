@@ -3,6 +3,13 @@ import Foundation
 public struct AppUpdate: Equatable, Sendable {
     public let version: String
     public let downloadURL: URL
+    public let highlights: [String]
+
+    private init(version: String, downloadURL: URL, highlights: [String] = []) {
+        self.version = version
+        self.downloadURL = downloadURL
+        self.highlights = highlights
+    }
 
     private static let releases = "https://github.com/Woyekun-cell/Ask-for-GPT/releases"
     private static let api = URL(string: "https://api.github.com/repos/Woyekun-cell/Ask-for-GPT/releases/latest")!
@@ -76,7 +83,24 @@ public struct AppUpdate: Equatable, Sendable {
                   $0.name == update.downloadURL.lastPathComponent && $0.state == "uploaded" && $0.size > 0 &&
                       $0.browser_download_url == update.downloadURL.absoluteString
               }) else { return nil }
-        return update
+        return Self(version: update.version, downloadURL: update.downloadURL, highlights: releaseHighlights(release.body))
+    }
+
+    private static func releaseHighlights(_ body: String?) -> [String] {
+        guard let body else { return [] }
+        let headings = ["## update highlights", "## what's new", "## what’s new", "## english"]
+        let rows = body.prefix(24_000).split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+        for heading in headings {
+            guard let start = rows.firstIndex(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == heading }) else { continue }
+            let items = rows.dropFirst(start + 1).prefix(while: { !$0.hasPrefix("# ") && !$0.hasPrefix("## ") })
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { $0.hasPrefix("- ") || $0.hasPrefix("* ") }
+                .map { String($0.dropFirst(2)).replacingOccurrences(of: "**", with: "").trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty && $0.count <= 110 &&
+                    !$0.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) }
+            if !items.isEmpty { return Array(items.prefix(7)) }
+        }
+        return []
     }
 
     static func releaseAt(location: String, installedVersion: String) -> Self? {
@@ -122,5 +146,6 @@ public struct AppUpdate: Equatable, Sendable {
         let draft: Bool
         let prerelease: Bool
         let assets: [Asset]
+        let body: String?
     }
 }

@@ -9,17 +9,20 @@ struct AppUpdateTests {
         tag: String = "v1.2.10",
         draft: Bool = false,
         prerelease: Bool = false,
-        asset: [String: Any]? = nil
+        asset: [String: Any]? = nil,
+        body: String? = nil
     ) throws -> Data {
         let name = "Ask-for-GPT-\(tag.dropFirst())-macOS-arm64.dmg"
         let package: [String: Any] = [
             "name": name, "state": "uploaded", "size": 3_000,
             "browser_download_url": "\(releases)/download/\(tag)/\(name)"
         ]
-        return try JSONSerialization.data(withJSONObject: [
+        var value: [String: Any] = [
             "tag_name": tag, "draft": draft, "prerelease": prerelease,
             "html_url": "\(releases)/tag/\(tag)", "assets": [asset ?? package]
-        ])
+        ]
+        if let body { value["body"] = body }
+        return try JSONSerialization.data(withJSONObject: value)
     }
 
     @Test func selectsOnlyVersionsNewerThanTheInstalledBundle() throws {
@@ -32,6 +35,26 @@ struct AppUpdateTests {
         for installed in ["1.2.10", "1.2.11", "2.0.0", "unknown", "01.2.9", "1.2.9.0"] {
             #expect(try AppUpdate.parseRelease(bytes, installedVersion: installed) == nil)
         }
+    }
+
+    @Test func readsOnlySupportedEnglishHighlightsAndBoundsTheirLength() throws {
+        let body = """
+        ## 更新说明
+        - 論文のメモ
+        ## English
+        - **Nested outline**
+        - Older section
+        ## Update highlights
+        - **Open the update dialog**
+        - \(String(repeating: "x", count: 111))
+        \((1...8).map { "- Item \($0)" }.joined(separator: "\n"))
+        ## Other
+        - Do not include separate sections
+        """
+        let update = try AppUpdate.parseRelease(release(body: body.replacingOccurrences(of: "\n", with: "\r\n")), installedVersion: "1.2.9")
+        #expect(update?.highlights == ["Open the update dialog", "Item 1", "Item 2", "Item 3", "Item 4", "Item 5", "Item 6"])
+        let translatedOnly = try AppUpdate.parseRelease(release(body: "## 更新说明\n- 論文のメモ"), installedVersion: "1.2.9")
+        #expect(translatedOnly?.highlights == [])
     }
 
     @Test func ignoresDraftsPrereleasesMalformedTagsAndInvalidAssets() throws {

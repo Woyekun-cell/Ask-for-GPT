@@ -34,7 +34,7 @@ macOS 1.2.7 includes Zotero add-on **0.3.143**, with updates to paper navigation
 - **Native Zotero edits from chat.** Ask for highlights, underlines, inline comments, or a child note under the current paper. You can undo recent edits and preview or edit a reading card before saving it.
 - **PDF translation and stacked bilingual reading.** Read both languages in one pane, switch their order, and reuse existing translations. Completed work is retained by page so retriable tasks can resume. Recognized running headers, footers, references, and end matter keep their original text. Typesetting preserves the original styling where possible.
 - **PaperLens and supplements.** Generate an offline bilingual HTML reading edition with figures, captions, and source quotations. Follow progress in the Zotero toolbar and find the HTML alongside the original and translated PDFs. Find, download, and preview supplements on demand.
-- **Model selection and update alerts.** PDF translation and paper chat share the app's selected Codex or API connection. The macOS quick translation and chat panels show an update control when a new app release is available.
+- **Model selection and update alerts.** PDF translation and paper chat share the app's selected Codex or API connection. macOS shows an update window when a newer release is available.
 
 ## Version 1.1.55 walkthrough
 
@@ -216,7 +216,7 @@ The current macOS interface uses English labels. The screenshot below is from an
 | `⌘,` | Open settings |
 | `Enter` / `Shift+Enter` | Send / new line in questions |
 
-On macOS builds with in-app updates, a new version adds a download icon to the **Quick Translate** and **Ask GPT** title bars. Click the icon to download, then choose **Restart & Update** to install. [Installation and updates](docs/INSTALL.macOS.zh-CN.md)
+When a newer macOS version is available, the app shows the release highlights. Choose **Update & Restart** to install, or **Later** to dismiss the prompt. The **Quick Translate** and **Ask GPT** title bars also provide access to updates. If you installed the original 1.2.7 build, download and reinstall this build once. [Installation and updates](docs/INSTALL.macOS.zh-CN.md)
 
 ## Compatibility and data handling
 

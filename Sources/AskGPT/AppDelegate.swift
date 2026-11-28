@@ -29,7 +29,7 @@ import AskGPTCore
         store = ReaderStore(capture: capture, integration: integration, paperHistory: PaperChatHistory())
         let updates = AppUpdateController()
         panels = PanelController(store: store, capture: capture, updates: updates)
-        updates.check()
+        updates.startMonitoring()
         nativePDFs = NativePDFTranslationController()
         nativePDFs.start()
         inlinePages = InlineIntegrationController()
