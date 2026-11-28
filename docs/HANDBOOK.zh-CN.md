@@ -1,6 +1,6 @@
 # Ask for GPT 使用与构建手册
 
-Ask for GPT 是 macOS 阅读与英文写作助手：划词后查看本机译文或词典，按需调用 GPT 精译、解析和追问；通过 Chrome、Zotero 插件在原页面中阅读双语内容。PDF 使用独立的本机排版组件，生成保留版式的译本。
+Ask for GPT 是 macOS 阅读助手：划词后查看本机译文或词典，按需调用 GPT 精译、解析和追问；通过 Chrome、Zotero 插件在原页面中阅读双语内容。PDF 使用独立的本机排版组件，生成保留版式的译本。
 
 普通使用者可以直接下载 [macOS 安装版](https://github.com/Woyekun-cell/Ask-for-GPT/releases/latest)，按[安装与首次配置指南](INSTALL.macOS.zh-CN.md)操作。下文保留源码构建及进阶集成的步骤，方便开发与排错。
 
@@ -10,8 +10,7 @@ Ask for GPT 是 macOS 阅读与英文写作助手：划词后查看本机译文�
 | --- | --- |
 | 应用基础运行 | Swift 包和应用包声明最低 macOS 13；各功能另有系统要求 |
 | 本机翻译、网页本机翻译 | macOS 26 或更新版本，并已安装所需语言对的系统翻译资源；26.4 起使用可用的翻译策略选择 |
-| Word / WPS 写作服务 | macOS 15 或更新版本，另需对应宿主、加载项和 localhost TLS 配置 |
-| 默认 AI 翻译、提问与写作润色 | Codex CLI 0.162.1 或更新版本，并通过 ChatGPT 账号登录；模型可用性及额度取决于账号 |
+| 默认 AI 翻译与提问 | Codex CLI 0.162.1 或更新版本，并通过 ChatGPT 账号登录；模型可用性及额度取决于账号 |
 | API 模型连接 | 当前 macOS 源码支持厂商预设、自定义 OpenAI 兼容接口和本机 Ollama。需要的密钥及模型权限取决于服务 |
 | 源码构建 | Swift 6 工具链、macOS SDK、Python 3，以及系统 `codesign`、`security`、`openssl` |
 | PDF 排版组件安装 | Apple Silicon、macOS 15+；配置入口自动准备 uv、Python 3.12 和预编译依赖，首次需要联网 |
@@ -22,7 +21,7 @@ Ask for GPT 是 macOS 阅读与英文写作助手：划词后查看本机译文�
 
 应用默认查找 `/opt/homebrew/bin/codex`。如果你的 CLI 安装在其他位置，在 **Settings…** 的 **CLI path** 填写实际绝对路径，点击 **Save and connect**。问答窗口底部的模型菜单可切换模型并选择支持的思考深度。
 
-当前 macOS 源码可在 **Settings…** 的 **Add profile** 添加 API 连接。问答、短段精译、PDF 正文翻译和句词对应使用所选连接，Word/WPS 写作审阅使用 Codex。配置步骤及历史版本说明见[翻译后端配置](TRANSLATION-BACKENDS.zh-CN.md)。
+当前 macOS 源码可在 **Settings…** 的 **Add profile** 添加 API 连接。问答、短段精译、PDF 正文翻译和句词对应使用所选连接。配置步骤及历史版本说明见[翻译后端配置](TRANSLATION-BACKENDS.zh-CN.md)。
 
 Easydict 是可选兼容入口，基本划词翻译不依赖它。
 
@@ -46,7 +45,7 @@ python3 scripts/app-signing prepare
 ./scripts/build-app
 ```
 
-脚本编译两个 Swift 可执行文件，打包词典、浏览器/Zotero 插件、PDF 组件源码和写作规则，再用本机身份签名并验证。产物位于：
+脚本编译两个 Swift 可执行文件，打包词典、浏览器/Zotero 插件和 PDF 组件源码，再用本机身份签名并验证。产物位于：
 
 ```text
 .build/AppPackage.noindex/Ask for GPT.app
@@ -116,7 +115,7 @@ ASKGPT_PYTHON="/absolute/path/to/python3.12" \
 
 1. 点击“浏览器扩展目录”，定位应用导出的本机扩展目录。
 2. 打开 Chrome 的 `chrome://extensions`，开启开发者模式，选择“加载已解压的扩展程序”，加载该目录。
-3. 在网页或 PDF 标签按 `⌥⇧X`，或点击扩展按钮。
+3. 在网页或 PDF 标签按 `⌥⇧X`，或直接点击扩展图标。
 4. 阅读本机 PDF 时，在扩展详情中允许访问文件网址。更新应用后，在扩展管理页手动重载扩展。
 
 请使用应用导出的目录，而不是直接加载仓库的 `Integrations/Browser/`。导出目录包含本机生成的 `connection.local.json`；此文件属于私有连接配置，不应上传或分享。
@@ -133,35 +132,7 @@ ASKGPT_PYTHON="/absolute/path/to/python3.12" \
 
 Preview / WPS PDF 可从菜单栏 PDF 入口翻译，生成的私有译本仍在原阅读器打开。若阅读器未公开本机文件地址，使用“打开 PDF 文件”手动选择。原始 PDF 不被覆盖。
 
-## 5. Word / WPS 写作加载项
-
-写作组件提供本机拼写检查、GPT 选句和上下文润色。可选择美式/英式拼写、最小修改/清晰表达及标注色。写作服务与阅读翻译使用独立的 localhost HTTPS 连接。
-
-写作润色继续使用 Codex；设置中的可选翻译配置只影响阅读翻译与句词映射。
-
-先只准备资源：
-
-```bash
-python3 scripts/prepare-writing-tls
-python3 scripts/install-writing-addins prepare
-```
-
-第一条生成独立的 localhost TLS 文件，默认位于 `~/Library/Application Support/AskGPTReader/WritingTLS/`；不会安装证书信任，也不会访问应用签名身份。该目录已存在时脚本拒绝覆盖。第二条在项目 `work/writing-addins-prepared/` 生成可检查的安装资源和目标清单，尚未写入 Word/WPS 配置。
-
-准备完成后，检查生成文件和证书指纹，自行确认并完成这张 localhost 证书的信任操作，然后保存、关闭 Word/WPS。满足这些条件后运行：
-
-```bash
-python3 scripts/install-writing-addins install \
-  --prepared work/writing-addins-prepared --hosts-closed --tls-trusted
-```
-
-这两个参数声明你已关闭宿主并信任证书；脚本会核对宿主状态，不会自行关闭文档或授予证书信任。
-
-安装后可通过应用菜单“Word / WPS 写作检查”查看状态和加载项文件；Word 中通过“开始 → 加载项”打开写作助手。首次在副本文档上检查建议、确认替换及格式读回，再用于正式文稿。
-
-Word 可使用文内建议和原生悬浮界面；替换会重新核对文档、选段和权限。受保护内容或无法确认的格式可能仅提供预览。WPS 当前采用侧栏主动检查，不支持文内彩色下划线；Mac 内容事件、替换及原生撤销仍需目标机器实测，不能按 Word 的验证范围理解。
-
-## 6. 常用操作
+## 5. 常用操作
 
 | 操作 | 默认入口 |
 | --- | --- |
@@ -176,20 +147,20 @@ Word 可使用文内建议和原生悬浮界面；替换会重新核对文档、
 
 没有可读取选区时，可手动粘贴。系统安全输入、应用未暴露辅助功能文本或读取期间切换文档时，自动读取可能不可用。页面快捷键冲突时，可使用插件按钮；翻译快捷键避免占用提问和页面翻译组合键。
 
-## 7. 数据流、保存与限制
+## 6. 数据流、保存与限制
 
 - **Local 与词典**：本机翻译使用 Apple Translation 和已安装语言包，词典读取随应用打包的 ECDICT 数据。普通选区预热只运行本机处理，不会自动发送到外部模型服务。
 - **短段翻译**：GPT 精译/Explain 发送当前选段与所需上下文，采用当前翻译后端；未填写可选配置时使用 Codex。
-- **问答与写作**：提问发送选段、问题和相应对话上下文，并可进行网页检索；写作润色包含目标文本及必要的邻段上下文。这两类功能继续经过已登录的 Codex CLI。
+- **问答**：提问发送选段、问题和相应对话上下文。普通 Codex 问答支持网页检索。
 - **PDF 翻译**：PDF 在本机提取和排版，独立 helper 将需要翻译的正文和句词映射上下文提交给所选模型服务；不把 PDF 二进制作为模型输入。应仅处理你有权提交给相应服务的内容。
 - **凭据与费用**：API Key 保存在用户指定的本机纯文本密钥文件，由 `apiKeyFile`引用；不把密钥写进 JSON 示例或发布包。使用 API 后，费用和额度计入对应服务账户。CLI 方式沿用各自的认证与账户规则。
-- **本机连接**：阅读插件、PDF 服务和写作桥使用分离的本机端口与认证。连接令牌、API 密钥、证书私钥和私人运行配置不应放入仓库、问题反馈或截图。
+- **本机连接**：阅读插件和 PDF 服务使用分离的本机端口与认证。连接令牌、API 密钥和私人运行配置不应放入仓库、问题反馈或截图。
 - **原文与标注**：原始 PDF 不被覆盖。Zotero 中用户确认的标注会保存到对应文献的标注记录；译文侧选区通过词语映射关联原文。
 - **完成译本**：按源文档哈希、页面范围、语言方向、翻译修订及后端配置摘要隔离复用。完成的本地译本永久保留；未完成、失败或取消的临时目录才受最多64项、7天及768 MiB的清理限制。当前最多同时运行2个文档任务，各自可取消。
 - **无 OCR**：当前面向可提取文本的 PDF。扫描件不支持，图片内文字不翻译；复杂竖排文字和图内文字可能没有可靠的词语对应。排版保留与精确词级标注是不同能力，不能互相替代。
-- **结果检查**：翻译和润色仍需核对数字、公式、术语、引文及原意。首次使用新文档或宿主版本，分别检查处理成功、译文内容、最终显示和修改结果。
+- **结果检查**：翻译仍需核对数字、公式、术语、引文及原意。首次使用新文档或宿主版本，分别检查处理成功、译文内容、最终显示和修改结果。
 
-## 8. 验证与源码依据
+## 7. 验证与源码依据
 
 核心测试入口：
 
@@ -203,12 +174,12 @@ Word 可使用文内建议和原生悬浮界面；替换会重新核对文档、
 SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk ./scripts/test
 ```
 
-浏览器、Zotero 和写作集成测试需要 Node.js。包含 Swift 原生检查的测试同样使用项目 SDK：
+浏览器和 Zotero 集成测试需要 Node.js。包含 Swift 原生检查的测试同样使用项目 SDK：
 
 ```bash
 SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk \
   node --test Integrations/Browser/tests/*.cjs \
-  Integrations/Zotero/tests/*tests.cjs Integrations/Writing/tests/*.test.cjs
+  Integrations/Zotero/tests/*tests.cjs
 ```
 
 准备好 PDF runtime 后，用其锁定依赖运行 Python 检查；部分测试需绑定临时 localhost 端口并写入依赖缓存：
@@ -224,4 +195,4 @@ SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk \
 
 默认 Codex 翻译与阅读流程已有既有运行记录；本次新增 API / Claude Code 接入已构建，未做连通或翻译效果测试。配置文件示例只包含占位值。
 
-安装流程以 [构建脚本](../scripts/build-app)、[签名工具](../scripts/app-signing)、[安装脚本](../scripts/install-app)、[PDF runtime 安装器](../Integrations/PDFLayout/install-runtime) 和 [写作加载项准备器](../scripts/install-writing-addins) 为准。兼容边界见 [本机翻译](../Sources/AskGPTCore/NativeTranslationEngine.swift)、[写作服务入口](../Sources/AskGPT/WritingIntegrationController.swift)、[Chrome manifest](../Integrations/Browser/manifest.json)、[Zotero manifest](../Integrations/Zotero/manifest.json) 和 [WPS adapter](../Integrations/Writing/wps/wps-host.js)。上游来源与许可证见 [BabelDOC provenance](../Integrations/PDFLayout/UPSTREAM.json) 和 [词典 provenance](../Resources/Dictionary/provenance.json)。
+安装流程以 [构建脚本](../scripts/build-app)、[签名工具](../scripts/app-signing)、[安装脚本](../scripts/install-app)和 [PDF runtime 安装器](../Integrations/PDFLayout/install-runtime) 为准。兼容边界见 [本机翻译](../Sources/AskGPTCore/NativeTranslationEngine.swift)、[Chrome manifest](../Integrations/Browser/manifest.json)和 [Zotero manifest](../Integrations/Zotero/manifest.json)。上游来源与许可证见 [BabelDOC provenance](../Integrations/PDFLayout/UPSTREAM.json) 和 [词典 provenance](../Resources/Dictionary/provenance.json)。

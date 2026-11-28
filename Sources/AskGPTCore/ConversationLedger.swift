@@ -41,10 +41,11 @@ public struct ConversationLedger: Sendable {
         messages[index].text += text
     }
 
-    public mutating func finish(_ text: String, ticket: AnswerTicket) {
+    public mutating func finish(_ text: String, ticket: AnswerTicket, paperSources: [PaperEvidence]? = nil) {
         guard ticket == activeTicket, let index = messages.firstIndex(where: { $0.id == ticket.assistantMessageID }) else { return }
         messages[index].text = text
         messages[index].completed = true
+        messages[index].paperSources = paperSources
         activeTicket = nil
     }
 

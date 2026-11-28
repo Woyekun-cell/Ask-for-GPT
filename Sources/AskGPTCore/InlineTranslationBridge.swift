@@ -72,18 +72,19 @@ public struct InlineConnectionConfiguration: Codable, Sendable {
     }
 }
 
-/// Only paired clients can submit bounded paragraphs. The Zotero paper
-/// handoff is a local draft; only the desktop composer can send a model request.
+/// Paired clients submit bounded paragraphs and local Zotero paper requests.
 public actor InlineTranslationBridge {
     typealias Translator = @Sendable (_ text: String, _ source: String, _ target: String) async throws -> String
     typealias TranslatorFactory = @Sendable () -> Translator
     public typealias PaperHandler = @MainActor @Sendable (PaperContext, String?) -> Bool
+    public typealias PaperChatDockHandler = @MainActor @Sendable (PaperChatDockRequest) async throws -> PaperChatDockState
     private let configuration: InlineConnectionConfiguration
     private let port: UInt16
     private let readTimeout: Double
     private let translationTimeout: Double
     private let wordLookupEngine: WordLookupEngine
     private let paperHandler: PaperHandler?
+    private let paperChatDockHandler: PaperChatDockHandler?
     private let translatorFactory: TranslatorFactory
     private var translator: Translator
     private let queue = DispatchQueue(label: "AskGPT.inline.loopback", qos: .userInitiated)
@@ -96,10 +97,12 @@ public actor InlineTranslationBridge {
     private var stopping = false
 
     public init(configuration: InlineConnectionConfiguration, wordLookupEngine: WordLookupEngine = WordLookupEngine(),
-                paperHandler: PaperHandler? = nil) {
+                paperHandler: PaperHandler? = nil,
+                paperChatDockHandler: PaperChatDockHandler? = nil) {
         self.configuration = configuration; port = InlineConnectionConfiguration.port
         self.wordLookupEngine = wordLookupEngine
         self.paperHandler = paperHandler
+        self.paperChatDockHandler = paperChatDockHandler
         readTimeout = 10; translationTimeout = 3
         let factory = Self.nativeTranslatorFactory()
         translatorFactory = factory; translator = factory()
@@ -118,10 +121,13 @@ public actor InlineTranslationBridge {
 
     init(configuration: InlineConnectionConfiguration, port: UInt16, readTimeout: Double = 1,
          translationTimeout: Double = 1, wordLookupEngine: WordLookupEngine = WordLookupEngine(),
-         paperHandler: PaperHandler? = nil, translatorFactory: @escaping TranslatorFactory) {
+         paperHandler: PaperHandler? = nil,
+         paperChatDockHandler: PaperChatDockHandler? = nil,
+         translatorFactory: @escaping TranslatorFactory) {
         self.configuration = configuration; self.port = port
         self.wordLookupEngine = wordLookupEngine
         self.paperHandler = paperHandler
+        self.paperChatDockHandler = paperChatDockHandler
         self.readTimeout = max(0.01, readTimeout); self.translationTimeout = max(0.01, translationTimeout)
         self.translatorFactory = translatorFactory; translator = translatorFactory()
     }
@@ -186,8 +192,9 @@ public actor InlineTranslationBridge {
             }
             let origin = request.headers["origin"]
             let isPaper = request.path == PaperContext.route
+            let isPaperChatDock = request.path == PaperChatDockRequest.route
             let allowedOrigin = "chrome-extension://" + configuration.extensionID
-            guard origin == nil || (!isPaper && origin == allowedOrigin) else {
+            guard origin == nil || (!isPaper && !isPaperChatDock && origin == allowedOrigin) else {
                 throw InlineBridgeFailure(status: 403, code: "invalid_origin", message: "请求来源未配对。")
             }
             if origin != nil { cors = ["Access-Control-Allow-Origin": allowedOrigin, "Vary": "Origin"] }
@@ -214,13 +221,27 @@ public actor InlineTranslationBridge {
             if request.method == "GET", request.path == "/v1/inline/health" {
                 return .json(status: 200, headers: cors, object: ["status": "ready", "protocolVersion": 1])
             }
-            guard request.method == "POST", isPaper || ["/v1/inline/translate", "/v1/inline/lookup"].contains(request.path) else {
+            guard request.method == "POST", isPaper || isPaperChatDock ||
+                    ["/v1/inline/translate", "/v1/inline/lookup"].contains(request.path) else {
                 throw InlineBridgeFailure(status: 404, code: "not_found", message: "不存在此原位翻译接口。")
             }
             let type = request.headers["content-type"]?.split(separator: ";", maxSplits: 1).first?
                 .trimmingCharacters(in: .whitespaces).lowercased()
             guard type == "application/json" else {
                 throw InlineBridgeFailure(status: 415, code: "unsupported_media_type", message: "请求必须为 JSON。")
+            }
+            if isPaperChatDock {
+                let value = try PaperChatDockRequest.decodeRequest(request.body)
+                try Task.checkCancellation()
+                let unavailable = InlineBridgeFailure(status: 503, code: "paper_chat_unavailable",
+                    message: "Reopen Ask GPT for the current paper.")
+                guard let paperChatDockHandler else { throw unavailable }
+                do {
+                    let state = try await paperChatDockHandler(value)
+                    try Task.checkCancellation()
+                    return InlineHTTPResponse(status: 200, headers: [:], body: try JSONEncoder().encode(state))
+                } catch is CancellationError { throw CancellationError() }
+                catch { throw unavailable }
             }
             if isPaper {
                 let nonce = request.headers["x-askgpt-shortcut"]
@@ -387,7 +408,7 @@ struct InlineHTTPParser {
     private var buffer = Data()
     private var header: (method: String, path: String, fields: [String: String], start: Int, length: Int)?
     mutating func append(_ data: Data) throws -> InlineHTTPRequest? {
-        guard data.count <= Self.maximumHeaderBytes + PaperContext.maximumBodyBytes + 4 - buffer.count else {
+        guard data.count <= Self.maximumHeaderBytes + PaperChatDockRequest.maximumBodyBytes + 4 - buffer.count else {
             throw InlineBridgeFailure.tooLarge
         }
         buffer.append(data)
@@ -424,7 +445,12 @@ struct InlineHTTPParser {
                 length = 0
             }
             let path = String(parts[1])
-            let bodyLimit = parts[0] == "POST" && path == PaperContext.route ? PaperContext.maximumBodyBytes : Self.maximumBodyBytes
+            let bodyLimit: Int
+            switch (parts[0], path) {
+            case ("POST", PaperContext.route): bodyLimit = PaperContext.maximumBodyBytes
+            case ("POST", PaperChatDockRequest.route): bodyLimit = PaperChatDockRequest.maximumBodyBytes
+            default: bodyLimit = Self.maximumBodyBytes
+            }
             guard length <= bodyLimit else { throw InlineBridgeFailure.tooLarge }
             header = (String(parts[0]), path, fields, separator.upperBound, length)
         }

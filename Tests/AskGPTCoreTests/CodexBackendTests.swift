@@ -65,6 +65,18 @@ struct CodexBackendTests {
         }
     }
 
+    @Test func turnWithoutDeadlineWaitsForDelayedCompletion() async throws {
+        let fixture = try Fixture(mode: "slowReply")
+        defer { fixture.remove() }
+        let backend = fixture.backend(timeout: 0.4, enforceTurnTimeout: false)
+        let thread = try await backend.startSession(instructions: "Prepare the paper reader")
+        let result = try await backend.send(threadID: thread, text: "Paper excerpt", onDelta: { _ in })
+        #expect(result.text == "权威答案")
+        await backend.shutdown()
+        let requests = try fixture.requests()
+        #expect(!requests.contains { $0["method"] as? String == "turn/interrupt" })
+    }
+
     @Test func testFramerKeepsSplitUTF8AndMultipleLines() throws {
         var framer = RPCLineFramer(maximumLineBytes: 1024)
         let bytes = Data("{\"text\":\"你好\"}\n{\"id\":2}\r\n".utf8)
@@ -534,6 +546,7 @@ private struct Fixture {
                     emit({'method':'item/completed','params':{'threadId':'thread-fixture-1','turnId':tid,'item':{'id':'old','type':'agentMessage','phase':'final_answer','text':'迟到旧答案'}}})
                     emit({'method':'turn/completed','params':{'threadId':'thread-fixture-1','turn':{'id':tid,'status':'interrupted'}}})
                 if MODE=='timeout': continue
+                if MODE=='slowReply': time.sleep(0.7)
                 if MODE=='lateInterrupt' and turn_count==1: continue
                 if MODE=='tool':
                     emit({'method':'item/started','params':{'threadId':'thread-fixture','turnId':'turn-fixture','item':{'id':'x','type':'commandExecution'}}}); continue
@@ -569,8 +582,11 @@ private struct Fixture {
         try Data(script.utf8).write(to: executable)
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: executable.path)
     }
-    func backend(timeout: Double = 2, capabilities: CodexCapabilities = .textOnly) -> CodexBackend {
-        CodexBackend(settings: .init(cliPath: executable.path), timeoutSeconds: timeout, configURL: root.appendingPathComponent("none.toml"), workingDirectory: root, capabilities: capabilities)
+    func backend(timeout: Double = 2, capabilities: CodexCapabilities = .textOnly,
+                 enforceTurnTimeout: Bool = true) -> CodexBackend {
+        CodexBackend(settings: .init(cliPath: executable.path), timeoutSeconds: timeout,
+                     configURL: root.appendingPathComponent("none.toml"), workingDirectory: root,
+                     capabilities: capabilities, enforceTurnTimeout: enforceTurnTimeout)
     }
     func requests() throws -> [[String: Any]] {
         try String(contentsOf: log, encoding: .utf8).split(separator: "\n").map { try JSONSerialization.jsonObject(with: Data($0.utf8)) as! [String: Any] }

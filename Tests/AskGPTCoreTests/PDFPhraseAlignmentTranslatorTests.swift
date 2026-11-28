@@ -10,7 +10,7 @@ struct PDFPhraseAlignmentTranslatorTests {
         #expect(phrase == CodexSettings(cliPath: "/custom/reader/codex", model: "gpt-6.1-sol", reasoningEffort: "low"))
         #expect(question == original)
         #expect(PassageRefinementConfiguration.settings(from: question) == CodexSettings(cliPath: "/custom/reader/codex", model: "gpt-6-luna", reasoningEffort: "low"))
-        #expect(PDFBatchConfiguration.settings(from: question) == CodexSettings(cliPath: "/custom/reader/codex", model: "gpt-6.1-sol", reasoningEffort: "low"))
+        #expect(PDFBatchConfiguration.settings(from: question) == question)
     }
 
     @Test func compactRangesRestoreOriginalLongIDsWithoutSendingThemToModel() async throws {

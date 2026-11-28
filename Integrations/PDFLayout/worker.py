@@ -22,12 +22,13 @@ from types import MappingProxyType
 from layout_common import (BABELDOC_VERSION, MAX_OUTPUT_BYTES, ProtocolFailure, atomic_json, configure_asset_home,
     install_offline_guard, private_directory, translate_protected)
 from gpt_batch import (ERROR_DETAILS, MAX_MESSAGE_BYTES, load_single_page_layout_model, patched_page_translator, validate_segments,
-    validate_translations, validate_context, MAX_CONTEXT_SIDE_SCALARS)
+    validate_translations, validate_context, MAX_CONTEXT_SIDE_SCALARS, translate_resilient_batch)
 from alignment import AlignmentCollector, capture_typesetting
 from page_parallel import MAX_PAGE_WORKERS, NativeHelperPool, parallel_page_translation
 from batch_permits import PERMIT_SUBDIRECTORY
 from batch_checkpoint import BatchCheckpoint
 from preparation import compact_graphic_history
+from pdf_glyph_unicode import repair_verified_font_unicode
 
 if os.environ.get("ASKGPT_PDF_OFFLINE") == "1":
     # multiprocessing's PDF-saving children import this module as __mp_main__.
@@ -393,13 +394,16 @@ class NativeHelper:
                 self._retire_selection_process(); raise ProtocolFailure("selection_invalid") from None
 
 
-def _source_page_prose(page):
+def _source_page_prose(page, back_matter=()):
     """Read native PDF body text; no image payloads, OCR or PDF mutation.
 
     Ambiguous short labels, narrow cells, running margins and captions are
     excluded only from this optional context, never from translation input.
     """
     import pymupdf
+    from pdf_back_matter import in_back_matter
+    if back_matter is None: return ""
+    to_pdf = ~page.transformation_matrix if back_matter else None
     # Native text coordinates are unrotated; page.rect exchanges dimensions on
     # quarter-turn pages, while cropbox retains the extraction coordinate size.
     bounds_page = getattr(page, "cropbox", page.rect)
@@ -413,6 +417,7 @@ def _source_page_prose(page):
         if (len(bounds) != 4 or not all(type(value) in (int, float) and math.isfinite(value) for value in bounds)
                 or bounds[2] - bounds[0] < width * .2 or bounds[1] < height * .04
                 or bounds[3] > height * .96): continue
+        if to_pdf is not None and in_back_matter(pymupdf.Rect(bounds) * to_pdf, back_matter): continue
         lines = []
         for line in block.get("lines", ()):
             text = "".join(span.get("text", "") for span in line.get("spans", ())).strip()
@@ -434,7 +439,7 @@ def _source_page_prose(page):
     return "\n".join(row[2] for _, items in columns for row in sorted(items, key=lambda item:(item[0][1], item[1])))
 
 
-def collect_source_context(input_pdf, selected):
+def collect_source_context(input_pdf, selected, back_matter=None):
     """Immutable bounded context keyed by actual physical source page.
 
     Full, single-page and gapped requests use the same original neighbours.
@@ -442,13 +447,16 @@ def collect_source_context(input_pdf, selected):
     that differs from the real worker's source quotation.
     """
     import pymupdf
+    from pdf_back_matter import back_matter_regions
     with pymupdf.open(input_pdf) as document:
         if (not isinstance(selected, (list, tuple)) or not selected
                 or any(type(page) is not int or not 0 <= page < len(document) for page in selected)
                 or list(selected) != sorted(set(selected))):
             raise ProtocolFailure("invalid_request")
         neighbours = {other for page in selected for other in (page - 1, page + 1) if 0 <= other < len(document)}
-        prose = {page: _source_page_prose(document[page]) for page in sorted(neighbours)}
+        repair_verified_font_unicode(document, neighbours)
+        if back_matter is None: back_matter = back_matter_regions(document)
+        prose = {page: _source_page_prose(document[page], back_matter.get(page, ())) for page in sorted(neighbours)}
         return MappingProxyType({page: MappingProxyType({
             "before": prose.get(page - 1, "")[-MAX_CONTEXT_SIDE_SCALARS:],
             "after": prose.get(page + 1, "")[:MAX_CONTEXT_SIDE_SCALARS],
@@ -588,6 +596,7 @@ def prepare_engine_input(source_path: Path, destination: Path, selected: list[in
                     or any(type(page) is not int or page < 0 or page >= len(document) for page in selected)):
                 raise ProtocolFailure("invalid_request")
             document.select(selected)
+        repair_verified_font_unicode(document)
         for page in document:
             # Do not use remove_rotation here: that transforms all graphic
             # coordinates and reproduces the upstream rotated-page displacement.
@@ -596,11 +605,17 @@ def prepare_engine_input(source_path: Path, destination: Path, selected: list[in
         document.save(destination, garbage=4, deflate=True)
 
 
-def restore_mono_geometry(source_path: Path, engine_mono: Path, selected: list[int], destination: Path):
+def restore_mono_geometry(source_path: Path, engine_mono: Path, selected: list[int], destination: Path,
+                          source_only=()):
     import pymupdf
     with pymupdf.open(source_path) as source, pymupdf.open(engine_mono) as translated:
         if len(translated) != len(selected): raise ProtocolFailure("invalid_output")
         for index, source_index in enumerate(selected):
+            if source_index in source_only:
+                # Keep original fonts, drawings, and text on complete tail pages.
+                translated.delete_page(index)
+                translated.insert_pdf(source, from_page=source_index, to_page=source_index, start_at=index)
+                continue
             original, page = source[source_index], translated[index]
             if (abs(page.mediabox.width - original.mediabox.width) > .1
                     or abs(page.mediabox.height - original.mediabox.height) > .1):
@@ -620,6 +635,7 @@ def translate_job(job_dir: Path, cache_root: Path, helper_path: Path):
     from babeldoc.format.pdf import high_level
     from babeldoc.format.pdf.translation_config import TranslationConfig, WatermarkOutputMode
     from babeldoc.translator.translator import set_translate_rate_limiter
+    from pdf_back_matter import back_matter_regions
     request_path = job_dir / "request.json"
     if request_path.is_symlink() or request_path.stat().st_size > 64 * 1024:
         raise ProtocolFailure("invalid_request")
@@ -635,6 +651,9 @@ def translate_job(job_dir: Path, cache_root: Path, helper_path: Path):
         raise ProtocolFailure("invalid_request")
     input_file = job_dir / "input.pdf"
     if input_file.is_symlink(): raise ProtocolFailure("invalid_request")
+    with pymupdf.open(input_file) as source_pdf:
+        back_matter = back_matter_regions(source_pdf)
+    source_only = {page for page, regions in back_matter.items() if regions is None}
     high_level.init()
     set_translate_rate_limiter(100)
     output_dir = private_directory(job_dir / "outputs")
@@ -648,10 +667,13 @@ def translate_job(job_dir: Path, cache_root: Path, helper_path: Path):
             model_route=request.get("modelRoute")),page_workers,
             global_permit_directory=cache_root/PERMIT_SUBDIRECTORY) as helpers:
         checkpoint = BatchCheckpoint(cache_root, request.get("batchCacheKey"), source, target)
-        translate_batch = (lambda rows, context=None: checkpoint.translate(helpers.translate_batch, rows, context)) if checkpoint.directory else helpers.translate_batch
+        def translate_batch(rows, context=None):
+            return translate_resilient_batch(helpers.translate_batch, rows, context,
+                checkpoint=checkpoint, advanced=progress.start_page)
         translator = make_batch_translator(translate_batch, source, target, progress)
         translator.source_page_indices = tuple(selected)
-        translator.source_context_by_physical = collect_source_context(input_file, selected)
+        translator.back_matter_by_physical = back_matter
+        translator.source_context_by_physical = collect_source_context(input_file, selected, back_matter)
         translator.abort_page_batches=helpers.close
         alignment = AlignmentCollector()
         translator.alignment_collector = alignment
@@ -666,7 +688,7 @@ def translate_job(job_dir: Path, cache_root: Path, helper_path: Path):
             no_dual=True, no_mono=False, only_include_translated_page=True,
             watermark_output_mode=WatermarkOutputMode.NoWatermark,
             auto_extract_glossary=False, save_auto_extracted_glossary=False,
-            disable_rich_text_translate=True, use_alternating_pages_dual=False,
+            disable_rich_text_translate=False, use_alternating_pages_dual=False,
             qps=100, pool_max_workers=1, use_rich_pbar=False,
             skip_clean=False, enhance_compatibility=False,
             skip_scanned_detection=False, ocr_workaround=False,
@@ -693,7 +715,7 @@ def translate_job(job_dir: Path, cache_root: Path, helper_path: Path):
             with pymupdf.open(path) as document:
                 if len(document) != len(selected): raise ProtocolFailure("invalid_output")
             target_path = job_dir / (kind + ".pdf")
-            restore_mono_geometry(input_file, path, selected, target_path)
+            restore_mono_geometry(input_file, path, selected, target_path, source_only)
             if platform.IS_WINDOWS: platform.protect_generated_file(target_path, job_dir, existing_outputs)
             else: platform.protect_path(target_path)
         compose_dual(input_file, job_dir / "mono.pdf", selected, job_dir / "dual.pdf")

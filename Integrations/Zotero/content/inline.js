@@ -10,6 +10,7 @@
   const ResumeStore=root.AskGPTPDFReadingResumeStore||(typeof require==='function'?(()=>{try{return require('./pdf-reading-resume-store.js');}catch(_){return null;}})():null);
   const optional=name=>{if(typeof require==='function')try{return require('./'+name+'.js');}catch(_){}return null;};
   const LocalVersion=root.AskGPTPDFLocalVersion||optional('pdf-local-version');
+  const Bilingual=root.AskGPTPDFStackedView||optional('pdf-stacked-view');
   const TranslatedAnnotations=root.AskGPTPDFTranslatedAnnotations||optional('pdf-translated-annotations');
   const FigureBridge=root.AskGPTPDFFigureBridge||optional('pdf-figure-bridge');
   const FigureRegion=root.AskGPTPDFFigureRegion||optional('pdf-figure-region');
@@ -20,6 +21,11 @@
   const FigureStore=root.AskGPTPDFFigureMarkupStore||optional('pdf-figure-markup-store');
   const AskPaper=root.AskGPTPaper||optional('ask-paper');
   const PaperShortcut=root.AskGPTPaperShortcut||optional('ask-paper-shortcut');
+  const PaperChat=root.AskGPTPaperChatPanel||optional('paper-chat-panel');
+  const PaperCommandParser=root.AskGPTPaperCommandParser||optional('paper-command-parser');
+  const PaperCommands=root.AskGPTPaperCommands||optional('paper-commands');
+  const PaperOutline=root.AskGPTPaperOutline||optional('paper-outline');
+  const PaperHTML=root.AskGPTPaperHTMLVersion||optional('paper-html-version');
   const XHTML='http://www.w3.org/1999/xhtml';
   function element(doc,name,className,text){const node=doc.createElementNS(XHTML,name);if(className)node.className=className;if(text!=null)node.textContent=text;return node;}
   async function readConnection(dependencies){
@@ -31,6 +37,26 @@
     return Core.validateConnection(value);
   }
   function createPDFTransport(dependencies){return PDF.createTransport(dependencies,readConnection);}
+  function createTopicTranslation(dependencies){
+    return async (text,pages)=>{
+      const han=value=>value.match(/\p{Script=Han}/gu)?.length||0;
+      const source=han(text)>0?'zh-Hans':'en';
+      const sample=(pages||[]).slice(0,4).map(page=>page.text).join(' ').slice(0,4000);
+      const hanCount=han(sample),latinCount=sample.match(/\p{Script=Latin}/gu)?.length||0;
+      if(hanCount+latinCount>0 && (hanCount*3>latinCount)===(source==='zh-Hans'))return null;
+      if(!sample && source==='en')return null;
+      const connection=await readConnection(dependencies);
+      const id='topic-'+(globalThis.crypto?.randomUUID?.()||dependencies.Services.uuid.generateUUID().toString());
+      const reply=await dependencies.Zotero.HTTP.request('POST',connection.url,{
+        body:JSON.stringify({id,text,source,target:source==='zh-Hans'?'en':'zh-Hans'}),
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+connection.token},
+        responseType:'text',timeout:2400,followRedirects:false,anon:true,noCache:true,debug:false,logBodyLength:0,
+      });
+      if(reply.status!==200||typeof reply.responseText!=='string'||reply.responseText.length>3000)return null;
+      const value=Core.validateResponse(JSON.parse(reply.responseText),id);
+      return value.length<=150?value:null;
+    };
+  }
   function createWordLookup(dependencies){
     return async word=>{
       if(typeof word!=='string'||word.length>96||!/[A-Za-z]/.test(word)||!/^[A-Za-z.'’‐‑-]+$/.test(word))throw new Core.InlineError('text');
@@ -82,17 +108,27 @@
     const {Zotero,Services,Components,css,pluginID}=dependencies;
     const timers={...dependencies,setTimer:dependencies.setTimer||((fn,ms)=>Zotero.getMainWindow().setTimeout(fn,ms)),clearTimer:dependencies.clearTimer||(id=>Zotero.getMainWindow()?.clearTimeout(id))};
     const localVersions=LocalVersion?.create(dependencies);
+    const buildBilingual=dependencies.buildBilingual||Bilingual?.create(dependencies);
     const transport=createPDFTransport(timers),lookupWord=createWordLookup(timers),lookupFigure=createFigureLookup(timers),contexts=new Map(),mainWindows=new Map();
     const askPaper=AskPaper&&(Services?.appinfo?.OS==='Darwin'||Zotero.isMac===true)
       ? AskPaper.create({...timers,readConnection:()=>readConnection(dependencies),ensureReady:dependencies.ensureAskReady})
       : null;
+    const extractPaper=askPaper&&PaperChat&&AskPaper.createExtractor(timers);
+    const topicTranslation=extractPaper&&createTopicTranslation(dependencies);
+    const paperRequest=extractPaper&&PaperChat.createTransport({Zotero,
+      readConnection:()=>readConnection(dependencies),ensureReady:dependencies.ensureAskReady});
     const chinese=String(Zotero.locale||'').startsWith('zh');
+    const supplements=root.AskGPTPaperSupplements?.create(dependencies);
+    const paperHTML=askPaper&&PaperHTML?.create({...timers,PDF,resolvePDF:Core.resolvePDFContext,supplements,
+      readConnection:()=>readConnection(dependencies)});
+    const supplementPanel=supplements&&root.AskGPTPaperSupplementPanel?.create({...dependencies,supplements,paperHTML,chinese});
     let hoverOn=true;try{hoverOn=Zotero.Prefs?.get?.('extensions.askgpt-inline.hoverGloss',true)!==false;}catch(_){}
     let resumeOn=true;try{resumeOn=Zotero.Prefs?.get?.('extensions.askgpt-inline.readingResume',true)!==false;}catch(_){}
     const resumeStore=ResumeStore?.create?.({Zotero,validateAnchor:Resume?.validateAnchor});
     const figureStore=FigureStore?.create?.({...dependencies,getWindow:()=>Zotero.getMainWindow?.(),reportExportDiagnostic:value=>report('figureExport',{code:'rendered',figureNumbers:{fieldsReady:200+value.phase,opsReady:value.result}})});
     const subscribers=new Set();
     let disposed=false,notifierID=null,sidebar=null,backgroundOwner=null,disposePaperShortcut=null;
+    let disposeReadingActions=null;
     const report=(stage,error)=>{try{void dependencies.reportDiagnostic?.(stage,error);}catch(_){}};
     const cleanup=operation=>{try{return operation();}catch(_){report('nativeDispose',{name:'Error',code:'compatibility'});}};
     const alive=reader=>!disposed&&!reader?._window?.closed;
@@ -113,19 +149,20 @@
       return result;
     }
     function phraseReady(value,page){return value?.phraseAlignmentRevision==='pdf-phrase-semantic-v1'&&value.phraseExtractionRevision==='pdf-glyph-boundary-v2'&&value.phrasePages?.includes(page)===true&&value.phraseExtractedPages?.includes(page)===true&&PDF.sentenceCoverage(value.pages?.find(value=>value.sourcePage===page));}
-    function state(reader){const session=contexts.get(reader)?.session;return {open:Boolean(session),original:session?.mode==='original',busy:Boolean(session?.busy),whole:session?Boolean(session.whole):Boolean(localVersions),mode:session?((session.mode==='original'?session.lastTranslatedMode:session.mode)==='dual'?'dual':'mono'):(localVersions?'dual':'mono'),direction:session?.direction==='zh-en'?'zh-en':'en-zh',progress:session?.busy?progressValue(session.progress):null};}
+    function state(reader){const session=contexts.get(reader)?.session;return {open:Boolean(session),original:session?.mode==='original',busy:Boolean(session?.busy),whole:session?Boolean(session.whole):true,mode:session?(session.mode==='original'?session.lastTranslatedMode:session.mode):'mono',direction:session?.direction==='zh-en'?'zh-en':'en-zh',progress:session?.busy?progressValue(session.progress):null};}
     function notify(context){updateToolbar(context);context.resume?.refresh?.();const value=state(context.reader);for(const callback of subscribers){try{callback(context.reader,value);}catch(_){}}}
     function setProgress(context,session,value){if(context.session!==session)return;session.progress=progressValue(value);session.layer?.setProgress?.(session.progress);notify(context);}
     function stopBackground(session){session?.background?.stop?.();}
+    const showingTranslation=session=>session?.layer?.visible===true;
     function ensureBackground(context,session){
       const reader=context.reader;
-      if(!session||session.localGeometryOnly||!session.native||session.busy||!session.valid?.()||!active(reader)||session.mode==='original'||!session.layer?.visible||typeof session.layer.setAlignmentProgress!=='function'||!(session.alignment||session.layoutAlignment)||session.job?.state!=='complete')return;
+      if(!session||session.localGeometryOnly||session.textVersion?.verifiedRepair||!session.native||session.busy||!session.valid?.()||!active(reader)||session.mode==='original'||session.mode==='stacked'&&session.textVersion||!showingTranslation(session)||typeof session.layer.setAlignmentProgress!=='function'||!(session.alignment||session.layoutAlignment)||session.job?.state!=='complete')return;
       const previous=session.background;
       if(previous&&!previous.stopped&&previous.jobID===session.job.id&&previous.epoch===session.epoch){previous.wake();return;}
       if(backgroundOwner&&backgroundOwner!==previous)backgroundOwner.stop();
       const run={jobID:session.job.id,epoch:session.epoch,sha:(session.layoutAlignment||session.alignment).sourceSHA256,pages:session.job.sourcePages.slice(),completed:new Set(),prepared:new Set(),partial:new Set(),foreground:0,idleUntil:Date.now()+700,timer:null,pollTimer:null,cancelWatch:null,waiters:new Set(),stopped:false,done:false,running:false,eligible:false,received:false,version:null,activePage:null,workState:'unregistered',lastFocus:null,generation:0};
       session.background=run;backgroundOwner=run;
-      run.current=()=>!run.stopped&&!session.localGeometryOnly&&backgroundOwner===run&&context.session===session&&session.valid?.()&&session.job?.id===run.jobID&&session.epoch===run.epoch&&(session.layoutAlignment||session.alignment)?.sourceSHA256===run.sha&&active(reader)&&session.mode!=='original'&&session.layer?.visible===true;
+      run.current=()=>!run.stopped&&!session.localGeometryOnly&&backgroundOwner===run&&context.session===session&&session.valid?.()&&session.job?.id===run.jobID&&session.epoch===run.epoch&&(session.layoutAlignment||session.alignment)?.sourceSHA256===run.sha&&active(reader)&&session.mode!=='original'&&showingTranslation(session);
       const releaseWaiters=()=>{for(const resolve of [...run.waiters])resolve();run.waiters.clear();};
       const armIdle=()=>{if(run.timer!==null)timers.clearTimer(run.timer);run.timer=null;if(!run.current()||run.foreground)return;run.timer=timers.setTimer(()=>{run.timer=null;releaseWaiters();},Math.max(0,run.idleUntil-Date.now()));};
       run.waitIdle=async()=>{while(run.current()&&(run.foreground||Date.now()<run.idleUntil))await new Promise(resolve=>{run.waiters.add(resolve);armIdle();});if(!run.current())throw new PDF.PDFError('stopped');};
@@ -246,6 +283,7 @@
     }
     function resumePresentation(context){
       if(!active(context.reader))return;const session=context.session;notify(context);
+      context.paperPanel?.setActive(true);
       if(session?.pendingDisplay&&!session.busy&&session.job&&session.layer){
         session.pendingDisplay=false;void instance.setMode(context.reader,session.mode);
       }
@@ -255,6 +293,13 @@
       if(contexts.has(reader)){const existing=contexts.get(reader);existing.attachPDF?.();return existing;}
       const context={reader,buttons:new Set(),toolbarSlot:null,toolbarControlsAttached:false,session:null,keyWindows:new Map(),error:null};contexts.set(reader,context);
       const ownsContext=()=>!disposed&&contexts.get(reader)===context;
+      context.paperOutline=askPaper&&PaperOutline?.create({
+        readPDF:()=>{try{return Core.resolvePDFContext(reader);}catch(_){return null;}},
+        isAlive:ownsContext,isCurrent:()=>ownsPaperContext(context),
+        reveal:()=>revealPaperOriginal(reader,true),
+        clone:(value,win)=>Components?.utils?.cloneInto?.(value,win)||value,
+        unwrap:value=>value==null?value:Components?.utils?.waiveXrays?.(value)??value,
+      });
       const attach=win=>{
         if(!win||context.keyWindows.has(win)||!ownsContext())return;
         const handler=event=>{if(ownsContext())handleReaderKey(context,event);};
@@ -267,7 +312,12 @@
         const view=reader._internalReader?._primaryView;
         if(view&&context.initializingView!==view){context.initializingView=view;view.initializedPromise?.then(()=>{if(ownsContext()){attachPDF();attachExistingToolbar();}},()=>{});}
         try{
-        attach(Core.resolvePDFContext(reader).win);
+        const pdf=Core.resolvePDFContext(reader);
+        attach(pdf.win);
+        if(context.paperOutline&&context.outlinePDF!==pdf.pdfDocument){
+          context.outlinePDF=pdf.pdfDocument;
+          timers.setTimer(()=>{if(ownsContext())void context.paperOutline.load().catch(()=>{});},150);
+        }
         if(view?._iframeWindow&&Hover&&context.hoverView!==view){
           context.hover?.dispose();context.hover=null;
           context.hover=Hover.install(view,{lookup:lookupWord,reportDiagnostic:report,enabled:()=>ownsContext()&&hoverOn&&active(reader)&&(!context.session?.native||!context.session?.layer?.visible||context.session.mode!=='mono'),
@@ -293,15 +343,23 @@
       if(!active(reader))return;const context=ensureContext(reader);context.error?.remove();context.error=null;
       context.resume?.flush?.();context.resume?.clear?.();
       context.hover?.clear();
-      if(context.session){const session=context.session;if(session.native&&session.layer?.showOriginal)return instance.setMode(reader,session.mode==='original'?session.lastTranslatedMode:'original');closeSession(context);return;}
       const requestedWhole=options.whole===true,translationAction=options.translationAction===true;
-      if(localVersions)options={whole:true,mode:'dual',...options};
+      if(context.session){
+        const session=context.session;
+        if(session.native&&session.layer?.showOriginal){
+          if(session.mode==='original'&&translationAction)return instance.translate(reader);
+          return instance.setMode(reader,session.mode==='original'?session.lastTranslatedMode:'original');
+        }
+        closeSession(context);return;
+      }
+      if(options.whole===undefined&&(localVersions||translationAction))options={...options,whole:true};
       const explicitWhole=options.whole===true&&(requestedWhole||translationAction);
       let pdf;try{pdf=Core.resolvePDFContext(reader);if(typeof pdf.pdfDocument.getData!=='function')throw new PDF.PDFError('compatibility');}catch(error){report('context',error);showError(context,error);return;}
       const nativeContext={...pdf,reader:reader._internalReader,outerReader:reader,sourceView:reader._internalReader?._primaryView};
       const native=Native?.canMount?.(nativeContext)===true;
       if(nativeContext.sourceView?._options&&!native){showError(context,new PDF.PDFError('compatibility'));return;}
-      const session={pdf,native,localGeometryOnly:false,localSourceSHA256:null,localAlignmentBinding:null,registrationNotice:null,pendingLegacyAdoption:null,registrationGeneration:0,alignment:null,layoutAlignment:null,layoutSignature:null,pageAlignments:new Map(),semanticPages:new Set(),semanticBinding:null,hydration:null,precision:null,translatedAnnotations:null,selectionGeneration:0,selectionPage:null,selectionViewport:null,pendingSelection:null,epoch:0,outputEpoch:0,layer:null,cancelMount:null,cancel:null,job:null,busy:true,pendingDisplay:false,progress:{stage:'preparing'},whole:options.whole===true,direction:options.direction==='zh-en'?'zh-en':'en-zh',mode:options.mode==='dual'?'dual':'mono',lastTranslatedMode:options.mode==='dual'?'dual':'mono',removers:[],data:null,dataPromise:null,outputs:new Map()};context.session=session;notify(context);
+      const initialMode=options.mode==='stacked'&&native?'stacked':options.mode==='dual'||options.mode==='stacked'?'dual':'mono';
+      const session={pdf,native,localGeometryOnly:false,localSourceSHA256:null,localAlignmentBinding:null,registrationNotice:null,pendingLegacyAdoption:null,registrationGeneration:0,alignment:null,layoutAlignment:null,layoutSignature:null,pageAlignments:new Map(),semanticPages:new Set(),semanticBinding:null,hydration:null,precision:null,translatedAnnotations:null,selectionGeneration:0,selectionPage:null,selectionViewport:null,pendingSelection:null,epoch:0,outputEpoch:0,layer:null,cancelMount:null,cancel:null,job:null,busy:true,pendingDisplay:false,progress:{stage:'preparing'},whole:options.whole===true,direction:options.direction==='zh-en'?'zh-en':'en-zh',mode:initialMode,lastTranslatedMode:initialMode,removers:[],data:null,dataPromise:null,outputs:new Map()};context.session=session;notify(context);
       const valid=()=>{if(!alive(reader)||context.session!==session)return false;try{return Core.resolvePDFContext(reader).pdfDocument===pdf.pdfDocument;}catch(_){return false;}};
       function finish(epoch){
         if(context.session!==session||session.epoch!==epoch)return;
@@ -323,7 +381,7 @@
         if(run.targetSHA256!==null&&run.targetSHA256!==checked.targetSHA256)throw new PDF.PDFError('response');run.targetSHA256=checked.targetSHA256;return checked;
       }
       function restoreSelectionLinks(page){
-        if(session.localGeometryOnly||!session.native||!session.job||!Number.isInteger(page)||!session.job.sourcePages.includes(page)||typeof session.layer?.updateSelectionLinks!=='function')return;
+        if(session.localGeometryOnly||session.textVersion&&(session.textVersion.verifiedRepair||session.mode==='stacked')||!session.native||!session.job||!Number.isInteger(page)||!session.job.sourcePages.includes(page)||typeof session.layer?.updateSelectionLinks!=='function')return;
         const run=interactionState();if(run.restored.has(page))return;run.restored.add(page);
         void transport.selectionLinks(run.jobID,page,session.job.sourcePages).then(value=>{if(!valid()||session.interaction!==run||session.job?.id!==run.jobID)return;session.layer?.updateSelectionLinks(acceptSelection(value,run));}).catch(error=>{if(valid()&&session.interaction===run){run.restored.delete(page);report('nativeSelection',error);}});
       }
@@ -528,6 +586,17 @@
         if(typeof frameWindow?.requestAnimationFrame==='function'){const callback=Components.utils?.exportFunction?Components.utils.exportFunction(schedule,frameWindow):schedule;const frame=frameWindow.requestAnimationFrame(callback);run.cancel=()=>frameWindow.cancelAnimationFrame?.(frame);}else schedule();
       }
       session.hydratePage=(page,refresh=false)=>{if(session.layer?.currentSourcePage===page)hydrateAlignment(refresh,[page]);};
+      async function originalData(current){
+        if(session.data)return session.data;
+        const pending=session.dataPromise||(session.dataPromise=pdf.pdfDocument.getData());
+        try{
+          const bytes=await pending;
+          if(!current())throw new PDF.PDFError('stopped');
+          return session.data??=PDF.copyOpenPDFData(bytes,Components);
+        }finally{
+          if(current()&&session.dataPromise===pending)session.dataPromise=null;
+        }
+      }
       async function display(mode){
         if(!valid()||!session.job)return;
         // The job is independent of visibility. Defer PDF.js presentation in
@@ -535,15 +604,39 @@
         if(!active(reader)){session.pendingDisplay=true;return;}
         if(mode==='original'){session.hydration?.cancel?.();session.hydration=null;stopBackground(session);clearSelection();session.outputEpoch++;session.pendingDisplay=false;session.layer.showOriginal();return;}
         const adoption=activateLegacyLayout(),epoch=++session.outputEpoch,previousError=context.error;session.mode=mode;report('outputBegin');session.layer.prepareOutput();setProgress(context,session,{stage:'loading'});
+        const stacked=mode==='stacked';
+        if(stacked){
+          session.hydration?.cancel?.();session.hydration=null;
+          session.precision?.cancel?.();session.precision=null;
+          clearSelection();
+          if(session.textVersion)stopBackground(session);
+        }
         // The bilingual layout uses two real native views: the existing source
         // and this same local translated PDF. Retain its bytes and PDF worker
         // instead of downloading a second, physically combined PDF.
-        const outputKind=session.native?'mono':mode,jobID=session.job.id;
-        try{const [output,mapping]=await Promise.all([
-            session.outputs.get(outputKind)||transport.output(session.job.id,outputKind),
-            session.native&&!session.localGeometryOnly?(session.layoutAlignment?{value:session.layoutAlignment,complete:false}:session.alignment?{value:session.alignment,complete:true}:transport.layoutAlignment(session.job.id,session.job.sourcePages)):null
+        const outputKind=session.native?'mono':mode,job=session.job,jobID=job.id;
+        const textVersion=session.textVersion,localRead=Boolean(textVersion&&(stacked||textVersion.verifiedRepair));
+        const currentDisplay=()=>valid()&&session.job===job&&session.outputEpoch===epoch;
+        try{
+          if(textVersion&&!localRead){
+            await transport.connect(cancel=>{if(currentDisplay())session.cancel=cancel;else cancel?.();});
+            if(!currentDisplay())return;
+          }
+          const loadMapping=async()=>{
+            if(stacked&&session.alignment)return {value:session.alignment,complete:true};
+            if(session.layoutAlignment)return {value:session.layoutAlignment,complete:false};
+            if(session.alignment)return {value:session.alignment,complete:true};
+            if(!localRead)return transport.layoutAlignment(jobID,job.sourcePages);
+            const value=await (session.textAlignment??=textVersion.readAlignment());
+            if(!value&&textVersion.verifiedRepair)throw new PDF.PDFError('response');
+            return value?{value,complete:true}:null;
+          };
+          const [output,mapping]=await Promise.all([
+            session.outputs.get(outputKind)||(textVersion?textVersion.readOutput().then(bytes=>PDF.validPDF(bytes,PDF.MAX_OUTPUT_BYTES)):transport.output(jobID,outputKind)),
+            session.native&&!session.localGeometryOnly
+              ? (stacked?loadMapping().catch(()=>null):loadMapping()) : null
           ]);if(!valid()||session.job?.id!==jobID)return;
-          session.outputs.set(outputKind,output);
+          if(output)session.outputs.set(outputKind,output);
           // A background precision upgrade may finish while another PDF mode
           // is downloading. Keep that newer mapping instead of the snapshot
           // captured when Promise.all started.
@@ -552,10 +645,52 @@
           if(epoch!==session.outputEpoch)return;
           if(!active(reader)){session.pendingDisplay=true;return;}
           session.pendingDisplay=false;report('outputReady');setProgress(context,session,{stage:'loading'});
+          if(stacked){
+            const order=(session.direction==='en-zh')===(session.englishFirst!==false)?'source-first':'target-first';
+            const key='bilingual-'+order;
+            let bilingual=session.outputs.get(key);
+            if(!bilingual){
+              if(!buildBilingual)throw new PDF.PDFError('runtime_missing');
+              const source=await originalData(currentDisplay);
+              if(!currentDisplay())return;
+              const alignment=mapping?.value||{schema:1,coordinateSpace:'pdf',pageCount:job.pageCount,sourcePages:job.sourcePages,
+                sourceSHA256:session.localSourceSHA256||undefined,targetSHA256:session.localAlignmentBinding?.targetSHA256,
+                pages:job.sourcePages.map((sourcePage,outputPage)=>({sourcePage,outputPage,paragraphs:[]}))};
+              bilingual=await buildBilingual(source,output,alignment,job.sourcePages,order,
+                cancel=>{if(currentDisplay())session.cancel=cancel;else cancel?.();});
+              if(!currentDisplay())return;
+              session.outputs.set(key,bilingual);
+            }
+            if(!active(reader)){session.pendingDisplay=true;return;}
+            session.paintEpoch=epoch;
+            await session.layer.showOutput(bilingual.bytes,job.sourcePages,'mono',null,
+              {geometryOnly:true,bilingualPages:bilingual.pages,englishFirst:session.englishFirst!==false});
+            if(currentDisplay()&&bilingual.pairedPages)session.layer.setStatus?.(bilingual.pairedPages+' 页使用整页上下对照');
+            if(session.paintEpoch===epoch)session.paintEpoch=null;
+            if(currentDisplay()&&context.error===previousError){previousError?.remove();context.error=null;}
+            return;
+          }
+          if(textVersion){
+            if(!localRead)await originalData(currentDisplay);
+            if(!currentDisplay())return;
+            if(textVersion.item&&!session.translatedAnnotations){
+              try{
+                const store=await TranslatedAnnotations?.create?.({Zotero,item:textVersion.item});
+                if(!currentDisplay())return;
+                session.translatedAnnotations=store||null;
+              }catch(error){report('translatedAnnotations',error);}
+            }
+            if(!currentDisplay())return;
+            if(!active(reader)){session.pendingDisplay=true;return;}
+          }
           const binding=session.semanticBinding,view=session.layer.nativeView,warm=Boolean(session.native&&view&&binding?.view===view&&binding.jobID===jobID&&binding.epoch===session.epoch&&binding.layout===session.layoutAlignment&&binding.signature===session.layoutSignature&&binding.sourceSHA256===session.layoutAlignment?.sourceSHA256&&binding.sourceSHA256===session.alignment?.sourceSHA256&&session.semanticPages.has(session.layer.currentSourcePage));
           // Retained current-page semantics stay in the native validator's
           // normal path; cold or changed bindings still paint layout first.
-          session.paintEpoch=epoch;if(session.localGeometryOnly)await session.layer.showOutput(output,session.job.sourcePages,mode,null,{geometryOnly:true});else await session.layer.showOutput(output,session.job.sourcePages,mode,warm?session.alignment:session.layoutAlignment||session.alignment);if(session.paintEpoch===epoch)session.paintEpoch=null;
+          const geometryOnly=session.localGeometryOnly||localRead&&!mapping;
+          session.paintEpoch=epoch;
+          await session.layer.showOutput(output,job.sourcePages,mode,
+            geometryOnly?null:warm?session.alignment:session.layoutAlignment||session.alignment,geometryOnly?{geometryOnly:true}:{});
+          if(session.paintEpoch===epoch)session.paintEpoch=null;
           if(valid()&&session.job?.id===jobID&&epoch===session.outputEpoch){if(session.layer.visible===true&&context.error===previousError){previousError?.remove();context.error=null;}if(session.layoutAlignment&&!warm){session.semanticPages.clear();session.semanticBinding=null;}restoreSelectionLinks(session.layer.currentSourcePage);hydrateAlignment();refreshRegistrationNotice();}
         }catch(error){if(session.paintEpoch===epoch)session.paintEpoch=null;report('output',error);if(valid()&&epoch===session.outputEpoch){session.semanticBinding=null;session.layer.restoreOriginal();
           if(adoption&&adoption.current()){session.localGeometryOnly=true;session.layoutAlignment=adoption.rollback.layout;session.alignment=adoption.rollback.alignment;session.layoutSignature=adoption.rollback.signature;session.semanticPages.clear();session.pendingLegacyAdoption=null;registrationFailed(adoption,error);if(session.mode!=='original')await display(session.mode);}
@@ -573,17 +708,18 @@
         run.rollback={layout:session.layoutAlignment,alignment:session.alignment,signature:session.layoutSignature};session.layoutAlignment=run.layout;session.layoutSignature=null;session.alignment=null;session.semanticPages.clear();session.semanticBinding=null;session.localGeometryOnly=false;session.pendingLegacyAdoption=null;return run;
       }
       function adoptLegacyRegistration(){
-        const run=session.pendingLegacyAdoption;if(!run||!run.current()||run.running||session.busy||session.mode==='original'||!session.layer?.visible)return;
+        const run=session.pendingLegacyAdoption;if(!run||!run.current()||run.running||session.busy||session.mode==='original'||!showingTranslation(session))return;
         run.running=true;void(async()=>{
           if(!run.layout){const mapping=await transport.layoutAlignment(run.jobID,session.job.sourcePages);if(!run.current())return;
             const value=mapping.value;if(mapping.complete||value.provenance!=='pdf-glyph-candidates'||value.recoveryRevision!=='pdf-glyph-candidates-v1'||value.sourceSHA256!==run.sourceSHA||value.targetSHA256!==run.binding?.targetSHA256)throw new PDF.PDFError('response');run.layout=value;
           }
-          if(!run.current()||session.busy||session.mode==='original'||!session.layer?.visible)return;
+          if(!run.current()||session.busy||session.mode==='original'||!showingTranslation(session))return;
           const epoch=session.epoch;session.busy=true;setProgress(context,session,{stage:'loading'});
           try{let shown;do{shown=session.mode;await display(shown);}while(run.current()&&session.mode!==shown);}finally{finish(epoch);}
         })().catch(error=>{if(session.pendingLegacyAdoption===run)session.pendingLegacyAdoption=null;registrationFailed(run,error);}).finally(()=>{run.running=false;});
       }
       function registerFullTranslation(){
+        if(session.textVersion?.verifiedRepair)return Promise.resolve();
         const job=session.job;if(!job||job.state!=='complete'||job.sourcePages.length!==job.pageCount||job.sourcePages.some((page,index)=>page!==index)||!session.data)return Promise.resolve();
         if(session.alignmentRegistration?.jobID===job.id&&session.alignmentRegistration.epoch===session.epoch)return session.alignmentRegistration.promise;
         const run={jobID:job.id,epoch:session.epoch,generation:++session.registrationGeneration,geometryOnly:session.localGeometryOnly,sourceSHA:session.localSourceSHA256,binding:session.localAlignmentBinding,promise:null,accepted:false,running:false,layout:null};session.alignmentRegistration=run;
@@ -604,34 +740,43 @@
         const current=()=>valid()&&session.epoch===epoch;
         try{
           report('startBegin');clearSelection();session.busy=true;session.whole=whole;session.outputEpoch++;session.precision?.cancel?.();session.precision=null;session.interaction=null;session.translatedAnnotations=null;const retirement=retireWork(context,session);session.outputs.clear();session.alignment=null;session.layoutAlignment=null;session.layoutSignature=null;session.pageAlignments.clear();session.semanticPages.clear();session.semanticBinding=null;session.alignmentWorkState=null;session.localGeometryOnly=false;session.localSourceSHA256=null;session.localAlignmentBinding=null;session.registrationNotice=null;session.pendingLegacyAdoption=null;
+          session.textVersion=null;session.textAlignment=null;
           session.layer.prepareOutput();setProgress(context,session,{stage:'preparing'});context.error?.remove();context.error=null;
           await retirement;report('retired');if(!current())return;
-          // User-initiated opening also needs the helper for cached layouts.
-          // Background alignment reads never relaunch an app the user quit.
-          await transport.connect(cancel=>{if(current())session.cancel=cancel;else cancel?.();});if(!current())return;
-          if(!session.data){
-            const pending=session.dataPromise||(session.dataPromise=pdf.pdfDocument.getData());
-            try{const returned=await pending;if(!current())return;session.data=PDF.copyOpenPDFData(returned,Components);}
-            // The owned copy replaces the fulfilled promise's whole-PDF buffer.
-            finally{if(current()&&session.dataPromise===pending)session.dataPromise=null;}
-          }if(!current())return;
+          const preferText=whole&&localVersions&&session.mode==='stacked';
+          const readLocal=async (options,repairOnly=false)=>{
+            let version;
+            try{version=await (repairOnly?localVersions.loadRepair?.(reader,session.direction):localVersions.load(reader,session.direction,options));}catch(_){throw new PDF.PDFError('local_version_save');}
+            if(version?.alreadyTranslated)throw new PDF.PDFError('already_translated');
+            return version;
+          };
+          let local=preferText?await readLocal({textOnly:true}):whole&&localVersions&&session.native?await readLocal(undefined,true):null;
+          if(!current())return;
+          const textVersion=typeof local?.readAlignment==='function'&&typeof local?.readOutput==='function'?local:null;
+          if(!textVersion){
+            await transport.connect(cancel=>{if(current())session.cancel=cancel;else cancel?.();});
+            if(!current())return;
+            await originalData(current);
+            if(!current())return;
+          }
           const page=Number.isInteger(session.layer?.currentSourcePage)?session.layer.currentSourcePage+1:pdf.viewer.currentPageNumber;
           if(!Number.isInteger(page)||page<1||page>pdf.pageCount)throw new PDF.PDFError('compatibility');
           const reverse=session.direction==='zh-en';
-          let local=null;if(whole&&localVersions){try{local=await localVersions.load(reader,session.direction);}catch(_){throw new PDF.PDFError('local_version_save');}if(!current())return;if(local?.alreadyTranslated)throw new PDF.PDFError('already_translated');}
+          if(whole&&localVersions&&!preferText&&!local){local=await readLocal();if(!current())return;}
           const job=local?PDF.validateStatus(local.job,null,'all'):await transport.start(session.data,{pages:whole?'all':String(page),source:reverse?'zh-Hans':'en',target:reverse?'en':'zh-Hans'},cancel=>{if(current())session.cancel=cancel;else cancel();},value=>{if(current())setProgress(context,session,value);});
           report('jobReady');
           if(!current()){void transport.cancel(job.id).catch(()=>{});return;}
           session.cancel=null;session.job=job;if(job.pageCount!==pdf.pageCount)throw new PDF.PDFError('response');
           session.localGeometryOnly=local?.alignmentKnownMissing===true;session.localSourceSHA256=local?.sourceSHA256||null;session.localAlignmentBinding=local?.alignmentBinding?{...local.alignmentBinding}:null;if(session.localGeometryOnly)session.layer?.setAlignmentProgress?.(null);
-          if(whole&&action.fullTranslation===true&&(!local||action.explicitWhole===true))void registerFullTranslation();
+          session.textVersion=textVersion;
+          if(!textVersion&&whole&&action.fullTranslation===true&&(!local||action.explicitWhole===true))void registerFullTranslation();
           let localSaveFailed=false,localItem=local?.item||null,annotationSaveUnavailable=false;
-          if(local){session.outputs.set('mono',PDF.validPDF(local.output));if(!session.native)session.outputs.set(session.mode,PDF.validPDF(local.output));report('localVersionReady');}
+          if(local){if(!textVersion){session.outputs.set('mono',PDF.validPDF(local.output));if(!session.native)session.outputs.set(session.mode,PDF.validPDF(local.output));}report('localVersionReady');}
           else if(whole&&localVersions){
             try{localItem=await localVersions.find(reader,session.direction);localSaveFailed=!localItem;}catch(_){localSaveFailed=true;report('localVersionError');}
             if(!current())return;
           }
-          if(session.native&&(localItem||whole&&localVersions)){
+          if(session.native&&!textVersion&&(localItem||whole&&localVersions)){
             try{
               if(!localItem)throw new PDF.PDFError('local_version_save');
               const store=await TranslatedAnnotations?.create?.({Zotero,item:localItem});if(!current())return;
@@ -676,8 +821,12 @@
         const mount=session.native?Native.mount:PDF.mount;
         const startFromToolbar=whole=>{
           if(!valid())return;
-          if(session.native&&!session.busy&&session.job?.state==='complete'&&(session.alignment||session.layoutAlignment)&&session.outputs.has('mono'))return instance.translate(reader,{whole,mode:session.mode==='original'?session.lastTranslatedMode:session.mode,direction:session.direction});
-          if(session.mode==='original'){session.mode=session.lastTranslatedMode;notify(context);}return start(whole,{fullTranslation:whole,explicitWhole:whole});
+          if(session.native&&!session.busy&&session.job?.state==='complete'
+            &&(session.mode==='stacked'||((session.alignment||session.layoutAlignment)&&session.outputs.has('mono')))){
+            return instance.translate(reader,{whole,direction:session.direction});
+          }
+          session.mode='mono';session.lastTranslatedMode='mono';
+          return start(whole,{fullTranslation:whole,explicitWhole:whole});
         };
         const layer=await mount(session.native?nativeContext:pdf,css,{
           current:()=>startFromToolbar(false),whole:()=>startFromToolbar(true),resume:()=>resumeFromToolbar(),
@@ -688,29 +837,37 @@
           failure:error=>{if(!session.native)report('render',error);if(valid())showError(context,error);},
           align:(page,options)=>requestPrecision(page,options),selectionChanged:clearSelection,page:page=>{if(session.selectionPage!==null&&(session.selectionViewport??session.selectionPage)!==page)clearSelection();session.background?.focusPage?.(page);hydrateAlignment(false,[page]);restoreSelectionLinks(page);return requestPrecision(page);},
           alignmentActivity:()=>session.background?.activity?.(),
-          translatedAnnotations:()=>session.translatedAnnotations,
+          inlineOrder:async englishFirst=>{
+            if(!valid()||!active(reader)||session.busy||session.mode!=='stacked'||session.englishFirst===englishFirst)return;
+            session.englishFirst=englishFirst;
+            const epoch=session.epoch;
+            session.busy=true;
+            try{await display('stacked');}finally{finish(epoch);}
+          },
+          translatedAnnotations:()=>session.mode==='stacked'?null:session.translatedAnnotations,
           readingInput:()=>{if(valid()&&session.native&&session.mode==='dual'&&session.layer?.scrollLinked===true)context.resume?.noteInput?.();}
         },{Components,installFigureView:(view,enabled)=>attachFigure(context,view,()=>active(reader)&&enabled()),reportDiagnostic:report,isCurrent:valid,lookupWord,hoverEnabled:()=>hoverOn&&active(reader),toolbarHost:()=>context.toolbarSlot,setCancel:cancel=>{session.cancelMount=cancel;}});
         if(!valid()){layer.dispose();if(context.session===session)closeSession(context,{restorePosition:false});return;}session.layer=layer;attachToolbarControls(context);setProgress(context,session,session.progress);void start(session.whole,{fullTranslation:session.whole,explicitWhole});
       }catch(error){report('mount',error);if(context.session!==session)return;closeSession(context);showError(context,error);}
     }
-    function updateAskButtons(context){
-      for(const node of [context.askButton,context.askPopup]){
-        if(!node)continue;
-        node.disabled=Boolean(context.askRequest);
-        node.setAttribute('aria-busy',String(node.disabled));
-        node.textContent=node.disabled?(chinese?'读取论文…':'Reading paper…'):'Ask GPT';
-      }
-    }
-    function askButton(doc,action){
+    function askButton(doc,onAsk){
       const node=element(doc,'button','toolbar-button askgpt-paper-action','Ask GPT');
-      const label=chinese?'向 GPT 询问这篇论文':'Ask GPT about this paper';
+      const label=onAsk?'Ask GPT':(chinese?'Ask GPT 论文操作':'Ask GPT paper actions');
+      const title=onAsk&&supplementPanel
+        ? (chinese?'Ask GPT · ⌥X · 右键打开论文操作':'Ask GPT · ⌥X · Right-click for paper actions') : label;
       node.setAttribute('type','button');
-      node.setAttribute('title',label);
+      node.setAttribute('title',title);
       node.setAttribute('aria-label',label);
       node.setAttribute('style','width:auto;min-width:max-content;padding-inline:6px');
-      node.addEventListener('pointerdown',event=>{if(event.button===0)event.preventDefault();});
-      node.addEventListener('click',event=>{event.stopPropagation?.();void action();});
+      node.addEventListener('pointerdown',event=>{if(event.button===0&&!event.ctrlKey)event.preventDefault();});
+      if(onAsk){
+        node.setAttribute('aria-keyshortcuts',supplementPanel?'Alt+X Shift+F10':'Alt+X');
+        node.addEventListener('click',event=>{
+          if(event.button!==0||event.ctrlKey||event.defaultPrevented)return;
+          event.stopPropagation?.();
+          onAsk();
+        });
+      }
       return node;
     }
     function focusedPaperReader(){
@@ -723,69 +880,97 @@
       const {reader}=context;
       return contexts.get(reader)===context&&active(reader)&&reader._window?.document?.hasFocus?.()!==false;
     }
+    function paperInputs(context){
+      const layer=context.session?.layer;
+      const selection=layer?.visible?layer.paperSelection:AskPaper.sourceSelection(context.reader);
+      const page=showingTranslation(context.session)?layer.currentSourcePage:
+        context.reader._internalReader?._primaryView?._iframeWindow?.PDFViewerApplication?.pdfViewer?.currentPageNumber-1;
+      return {selection,page};
+    }
+    async function revealPaperOriginal(reader, allModes=false){
+      const reading=state(reader);
+      if(reading.open&&!reading.original&&(allModes||reading.mode==='mono'))await instance.original(reader);
+    }
+    function showPaperDock(context,inputs=paperInputs(context),connection){
+      const {reader}=context;
+      if(!paperRequest||!ownsPaperContext(context))return 'stopped';
+      const doc=context.toolbarSlot?.ownerDocument||reader._iframeWindow?.document;
+      if(!doc?.body)return 'stopped';
+      // Each reader iframe owns its panel and draft. Selecting tabs only pauses polling.
+      if(context.paperPanel?.panel.ownerDocument!==doc){
+        context.paperPanel?.dispose();
+        const uuid=reader._window?.crypto?.randomUUID?.()||Services?.uuid?.generateUUID?.().toString();
+        const clientID=uuid?.replace(/[{}]/g,'');
+        const layoutKey=Number.isSafeInteger(reader.itemID)&&reader.itemID>0
+          ? 'extensions.askgpt-inline.paperChatLayout.'+reader.itemID : null;
+        const commands=PaperCommands?.create({Zotero,Components,reader,revealOriginal:revealPaperOriginal,translateTopic:topicTranslation,
+          isCurrent:()=>ownsPaperContext(context),setTimer:timers.setTimer,clearTimer:timers.clearTimer});
+        context.paperPanel=PaperChat.mount({doc,clientID,chinese,request:paperRequest,commands,
+          parseCommand:PaperCommandParser?.parse,outline:context.paperOutline,
+          extract:async (inputs,isCurrent)=>(await extractPaper(reader,{isActive:isCurrent,
+            selection:inputs.selection,currentPage:inputs.page})).payload,
+          readInputs:()=>paperInputs(context),isCurrent:()=>contexts.get(reader)===context&&alive(reader),
+          openInWindow:inputs=>openPaperWindow(context,inputs),
+          loadLayout:layoutKey?()=>Zotero.Prefs?.get?.(layoutKey,true):null,
+          saveLayout:layoutKey?value=>Zotero.Prefs?.set?.(layoutKey,value,true):null,
+          setTimer:timers.setTimer,clearTimer:timers.clearTimer});
+      }
+      context.paperPanel?.setActive(true);
+      return context.paperPanel?.show(inputs,connection) ? 'ok' : 'stopped';
+    }
     function handlePaperKey(context,event){
       if(!askPaper||!optionX(event)||event.shiftKey||!ownsPaperContext(context))return false;
       event.preventDefault();event.stopImmediatePropagation();
-      void openPaper(context);
+      showPaperDock(context);
       return true;
     }
-    async function openPaper(context,explicitSelection,shortcut){
+    async function openPaperWindow(context,inputs){
       const {reader}=context;
-      const isActive=()=>ownsPaperContext(context)&&(!shortcut||focusedPaperReader()===reader);
+      const isActive=()=>ownsPaperContext(context);
       if(!askPaper)return 'unavailable';
       if(!isActive())return 'stopped';
-      const layer=context.session?.layer;
-      const selection=explicitSelection??(layer?.visible?layer.paperSelection:AskPaper.sourceSelection(reader));
+      const {selection,page:currentPage}=inputs;
       const source=reader._internalReader?._primaryView?._iframeWindow?.PDFViewerApplication;
-      const currentPage=layer?.visible?layer.currentSourcePage:source?.pdfViewer?.currentPageNumber-1;
       const binding=[source?.pdfDocument,currentPage,selection?.text||'',selection?.pageIndex,!!selection?.translated];
       const pending=context.askRequest;
       if(pending){
         const same=binding.every((value,index)=>Object.is(value,pending.binding[index]));
-        return same&&(shortcut||pending.shortcut)?pending.promise:'busy';
+        return same?pending.promise:'busy';
       }
-      const request={binding,shortcut:!!shortcut,promise:null};
+      const request={binding,promise:null};
       context.askRequest=request;
-      updateAskButtons(context);
       request.promise=(async()=>{
         try{
-          await askPaper(reader,{isActive,selection,currentPage,shortcut});
+          await askPaper(reader,{isActive,selection,currentPage});
           return 'ok';
         }catch(error){
           if(error?.code==='stopped')return 'stopped';
-          if(!shortcut&&isActive())
+          if(isActive())
             Services?.prompt?.alert(reader._window,'Ask GPT',AskPaper.errorMessage(error,Zotero.locale));
           return 'unavailable';
         }finally{
           context.askRequest=null;
-          updateAskButtons(context);
         }
       })();
       return request.promise;
     }
-    function openPaperFromShortcut(nonce,connection){
+    function openPaperFromShortcut(_nonce,connection){
       const reader=focusedPaperReader();
-      return reader?openPaper(ensureContext(reader),undefined,{nonce,connection}):'no_reader';
+      return reader?showPaperDock(ensureContext(reader),undefined,connection):'no_reader';
     }
-    const selectionPopup=event=>{
-      const {reader,doc,params}=event;
-      if(!askPaper||reader?.type!=='pdf'||!active(reader))return;
-      const annotation=params?.annotation;
-      if(typeof annotation?.text!=='string'||!annotation.text.trim())return;
-      const context=ensureContext(reader),layer=context.session?.layer;
-      context.askPopup?.remove();
-      context.askPopup=askButton(doc,()=>openPaper(context,layer?.visible?layer.paperSelection:
-        {text:annotation.text,pageIndex:annotation.position?.pageIndex}));
-      updateAskButtons(context);
-      event.append(context.askPopup);
-    };
     const toolbar=event=>{
       if(disposed||event.reader?.type!=='pdf')return;const context=ensureContext(event.reader);
       if(context.toolbarSlot?.ownerDocument!==event.doc){
+        supplementPanel?.dispose(event.reader);
         context.toolbarSlot?.remove();for(const node of context.buttons)node.remove();context.buttons.clear();context.toolbarControlsAttached=false;
         const slot=element(event.doc,'span','askgpt-inline-toolbar-slot');slot.setAttribute('style','display:inline-flex;align-items:center;gap:3px;min-width:0;-webkit-app-region:no-drag');context.toolbarSlot=slot;
         const node=element(event.doc,'button','toolbar-button askgpt-inline-toolbar');node.setAttribute('type','button');node.setAttribute('tabindex','-1');node.addEventListener('click',()=>{void toggle(event.reader,{translationAction:true});});context.buttons.add(node);slot.appendChild(node);
-        if(askPaper){context.askButton=askButton(event.doc,()=>openPaper(context));slot.appendChild(context.askButton);updateAskButtons(context);}
+        if(paperRequest||supplementPanel){
+          const trigger=askButton(event.doc,paperRequest?()=>showPaperDock(context):null);
+          slot.appendChild(trigger);
+          supplementPanel?.render({reader:event.reader,doc:event.doc,append:control=>slot.appendChild(control),
+            trigger,isCurrent:()=>ownsPaperContext(context),primaryMenu:!paperRequest});
+        }
       }
       // Zotero clears CustomSections before each renderToolbar event. Re-append
       // our persistent slot synchronously, including when the fallback slot was
@@ -794,24 +979,26 @@
     };
     function removeContext(reader){
       const context=contexts.get(reader);if(!context||context.removing)return;context.removing=true;
+      cleanup(()=>context.paperPanel?.dispose());context.paperPanel=null;
+      cleanup(()=>supplementPanel?.dispose(reader));
       cleanup(()=>context.resume?.flush?.());contexts.delete(reader);
       clearFigure(context,true);for(const handle of [...(context.figureHandles||[])])cleanup(()=>handle.dispose());context.figureHandles?.clear();context.figureHandle=null;context.figureView=null;
       const resume=context.resume,hover=context.hover;context.resume=null;context.hover=null;
       cleanup(()=>resume?.dispose());cleanup(()=>hover?.dispose());cleanup(()=>closeSession(context));cleanup(()=>context.error?.remove());context.error=null;
-      cleanup(()=>context.askPopup?.remove());context.askPopup=null;context.askButton=null;
       for(const [win,callbacks] of context.keyWindows)for(const [type,callback,capture] of [['keydown',callbacks.handler,true],['focus',callbacks.onFocus,false],['unload',callbacks.onUnload,false]])cleanup(()=>win.removeEventListener(type,callback,capture));
       for(const node of context.buttons)cleanup(()=>node.remove());cleanup(()=>context.toolbarSlot?.remove());context.toolbarSlot=null;context.keyWindows.clear();context.buttons.clear();context.initializingView=null;context.hoverView=null;context.resumeView=null;context.attachPDF=null;
     }
     const instance={
       start(){
         Zotero.Reader.registerEventListener('renderToolbar',toolbar,pluginID);
-        if(askPaper)Zotero.Reader.registerEventListener('renderTextSelectionPopup',selectionPopup,pluginID);
-        notifierID=Zotero.Notifier.registerObserver({notify(event,type,ids){if(type!=='tab')return;for(const [reader,context] of [...contexts]){if(event==='close'&&ids.includes(reader.tabID))removeContext(reader);else if(event==='select'){if(ids.includes(reader.tabID))resumePresentation(context);else{stopBackground(context.session);clearFigure(context);}}}}},['tab'],pluginID);
+        notifierID=Zotero.Notifier.registerObserver({notify(event,type,ids){if(type!=='tab')return;for(const [reader,context] of [...contexts]){if(event==='close'&&ids.includes(reader.tabID))removeContext(reader);else if(event==='select'){if(ids.includes(reader.tabID))resumePresentation(context);else{context.paperPanel?.setActive(false);stopBackground(context.session);clearFigure(context);}}}}},['tab'],pluginID);
         for(const win of Zotero.getMainWindows())instance.attachMainWindow(win);
         for(const reader of Zotero.Reader._readers||[])if(reader.type==='pdf')ensureContext(reader);
         if(Sidebar&&Zotero.ItemPaneManager){sidebar=Sidebar.create({Zotero,pluginID,rootURI:dependencies.rootURI||'',actions:instance});sidebar.start();}
         if(askPaper)disposePaperShortcut=PaperShortcut?.register({Zotero,Services,
           readConnection:()=>readConnection(dependencies),open:openPaperFromShortcut});
+        if(askPaper)disposeReadingActions=root.AskGPTPaperReadingActions?.register({...timers,
+          readConnection:()=>readConnection(dependencies),revealOriginal:revealPaperOriginal});
       },
       attachMainWindow(win){
         if(disposed||mainWindows.has(win))return;
@@ -830,24 +1017,24 @@
       resumeEnabled(){return resumeOn;},
       setResumeEnabled(value){if(typeof value!=='boolean')return resumeOn;resumeOn=value;try{Zotero.Prefs?.set?.('extensions.askgpt-inline.readingResume',value,true);}catch(_){}for(const context of contexts.values()){context.resume?.clear?.();notify(context);}return resumeOn;},
       setHoverEnabled(value){if(typeof value!=='boolean')return hoverOn;hoverOn=value;try{Zotero.Prefs?.set?.('extensions.askgpt-inline.hoverGloss',value,true);}catch(_){}for(const context of contexts.values()){context.hover?.clear();context.session?.layer?.clearHover?.();context.session?.layer?.refreshHover?.();notify(context);}return hoverOn;},
-      async translate(reader,options={}){if(!active(reader))return;const session=contexts.get(reader)?.session;if(!session)return toggle(reader,{...options,translationAction:true});if(session.busy||!session.layer)return;const direction=options.direction==='zh-en'?'zh-en':'en-zh',mode=options.mode==='mono'?'mono':options.mode==='dual'||localVersions?'dual':'mono',whole=options.whole===undefined?Boolean(localVersions):options.whole===true;
+      async translate(reader,options={}){if(!active(reader))return;const session=contexts.get(reader)?.session;if(!session)return toggle(reader,{...options,translationAction:true});if(session.busy||!session.layer)return;const direction=options.direction==='zh-en'?'zh-en':'en-zh',mode=options.mode==='stacked'&&session.native?'stacked':options.mode==='dual'||options.mode==='stacked'?'dual':'mono',whole=options.whole===undefined||options.whole===true;
         const currentPage=Number.isInteger(session.layer?.currentSourcePage)?session.layer.currentSourcePage:session.pdf.viewer.currentPageNumber-1;
-        if(session.native&&session.job?.state==='complete'&&direction===session.direction&&whole===session.whole&&(whole||session.job.sourcePages.includes(currentPage))){await instance.setMode(reader,mode);if(whole)void session.registerFullTranslation?.();return;}
+        if(session.native&&session.job?.state==='complete'&&direction===session.direction&&whole===session.whole&&(whole||session.job.sourcePages.includes(currentPage))){await instance.setMode(reader,mode);if(whole&&mode!=='stacked')void session.registerFullTranslation?.();return;}
         session.direction=direction;session.mode=mode;session.lastTranslatedMode=mode;return session.start(whole,{fullTranslation:whole,explicitWhole:whole});},
       async setMode(reader,mode){
-        if(!active(reader)||!['original','mono','dual'].includes(mode))return;const context=contexts.get(reader),session=context?.session;if(!session)return;
+        if(!active(reader)||!['original','mono','dual','stacked'].includes(mode))return;const context=contexts.get(reader),session=context?.session;if(!session||mode==='stacked'&&!session.native)return;
         context.resume?.flush?.();context.resume?.clear?.();
         context.hover?.clear();session.layer?.clearHover?.();
         if(mode==='original'){
           if(!session.native||!session.layer?.showOriginal){closeSession(context);return;}
           session.hydration?.cancel?.();session.hydration=null;session.paintEpoch=null;stopBackground(session);session.clearSelection?.();session.outputEpoch++;session.mode='original';session.pendingDisplay=false;session.layer.showOriginal();notify(context);return;
         }
-        if(mode===session.mode&&!session.busy&&!session.pendingDisplay&&session.layer?.visible)return;
+        if(mode===session.mode&&!session.busy&&!session.pendingDisplay&&showingTranslation(session))return;
         session.mode=mode;session.lastTranslatedMode=mode;notify(context);
         if(!session.busy&&!session.job)return session.start(session.whole);
         if(!session.busy&&session.job){const epoch=session.epoch;session.busy=true;setProgress(context,session,{stage:'loading'});
           try{
-            await transport.connect(cancel=>{if(session.valid()&&session.epoch===epoch)session.cancel=cancel;else cancel?.();});
+            if(!session.textVersion&&(mode!=='stacked'||!session.outputs.has('mono')))await transport.connect(cancel=>{if(session.valid()&&session.epoch===epoch)session.cancel=cancel;else cancel?.();});
             if(!session.valid()||session.epoch!==epoch||session.mode==='original')return;
             let shown;do{shown=session.mode;await session.display(shown);}while(session.valid()&&session.mode!==shown);
           }catch(error){if(session.valid()&&session.epoch===epoch&&session.mode!=='original'&&error?.code!=='stopped'){session.layer.restoreOriginal();showError(context,error);}}
@@ -856,7 +1043,7 @@
       },
       original(reader){return instance.setMode(reader,'original');},
       restore(reader){const context=contexts.get(reader);if(context&&active(reader))closeSession(context);},
-      shutdown(){disposed=true;disposePaperShortcut?.();disposePaperShortcut=null;sidebar?.shutdown();sidebar=null;if(typeof Zotero.Reader._unregisterEventListenerByPluginID==='function')Zotero.Reader._unregisterEventListenerByPluginID(pluginID);if(notifierID!==null)Zotero.Notifier.unregisterObserver(notifierID);notifierID=null;for(const reader of [...contexts.keys()])removeContext(reader);for(const win of [...mainWindows.keys()])instance.detachMainWindow(win);subscribers.clear();},toggle
+      shutdown(){disposed=true;disposePaperShortcut?.();disposePaperShortcut=null;disposeReadingActions?.();disposeReadingActions=null;paperHTML?.shutdown();supplementPanel?.shutdown();sidebar?.shutdown();sidebar=null;if(typeof Zotero.Reader._unregisterEventListenerByPluginID==='function')Zotero.Reader._unregisterEventListenerByPluginID(pluginID);if(notifierID!==null)Zotero.Notifier.unregisterObserver(notifierID);notifierID=null;for(const reader of [...contexts.keys()])removeContext(reader);for(const win of [...mainWindows.keys()])instance.detachMainWindow(win);subscribers.clear();},toggle
     };return instance;
   }
   root.AskGPTInline={create};

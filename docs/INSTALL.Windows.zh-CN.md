@@ -2,7 +2,7 @@
 
 Windows版面向 x64 电脑，以 Windows 11 为主要目标，Windows 10 22H2 为兼容目标。发行标识为 `0.1.0-preview.1`，构建与检查记录见发行页的 `build-validation.json`。
 
-Windows版提供快捷键划词、离线英汉词典、段落翻译与提问、Chrome/Zotero 阅读集成、PDF 中英对照，以及可配置的 Codex/兼容 API/Claude Code 后端。Word/WPS 写作辅助目前在 macOS版提供。仓库图廊展示 macOS 界面。
+Windows版提供快捷键划词、离线英汉词典、段落翻译与提问、Chrome/Zotero 阅读集成、PDF 中英对照，以及可配置的 Codex/兼容 API/Claude Code 后端。仓库图廊展示 macOS 界面。
 
 ## 下载安装
 

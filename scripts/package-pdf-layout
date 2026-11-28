@@ -11,7 +11,21 @@ root = Path(__file__).resolve().parent.parent
 source = root / "Integrations/PDFLayout"
 destination = Path(sys.argv[1])
 names = ("platform_ops.py", "server.py", "worker.py", "figure_regions.py", "layout_common.py", "gpt_batch.py", "page_parallel.py", "batch_permits.py", "batch_checkpoint.py", "preparation.py", "alignment.py", "legacy_alignment.py", "sentence_alignment.py", "phrase_alignment.py", "sentence_service.py", "selection_service.py", "layout_quality.py", "paragraph_continuity.py", "prepare-assets.py", "install-runtime",
-         "requirements.in", "requirements.lock", "UPSTREAM.json", "LICENSE-BabelDOC-AGPL-3.0.txt")
+         "requirements.in", "requirements.lock", "UPSTREAM.json", "LICENSE-BabelDOC-AGPL-3.0.txt",
+         "paper_html_jobs.py", "paper_html_workflow.py", "paper_html_fragment.py", "paper_skill_source.py",
+         "paper_html_tables.py",
+         "pdf_glyph_unicode.py", "pdf_back_matter.py",
+         "install-paper-html-runtime")
+paper_files = (
+    "SKILL.md", "UPSTREAM.json", "references/build.md", "references/review.md", "assets/reader.src.html",
+    "scripts/extract_pdf.py", "scripts/prepare_html.py", "scripts/verify_evidence.py", "scripts/verify_browser.mjs",
+    "visual-explainer/LICENSE", "visual-explainer/plan/render.mjs",
+    *("visual-explainer/kit/" + name for name in (
+        "ask.css", "ask.js", "ask.mjs", "defs.svg", "files.mjs", "flow.mjs", "html.mjs", "kit.css", "kit.js",
+        "machine.mjs", "mermaid.css", "render.mjs", "reply.js", "tags.mjs", "vendor/PELE-LICENSE", "vendor/pele.mjs",
+    )),
+)
+names += tuple("PaperReadingWorkflow/" + name for name in paper_files)
 for name in names:
     path = source / name
     if path.is_symlink() or not path.is_file():
@@ -21,7 +35,9 @@ with tempfile.TemporaryDirectory(prefix=".pdf-layout-package-", dir=destination.
     stage = Path(temporary) / "PDFLayout"
     stage.mkdir()
     for name in names:
-        shutil.copyfile(source / name, stage / name)
+        target = stage / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / name, target)
     manifest = {"protocolVersion": 1, "engine": "BabelDOC", "engineVersion": "0.6.4",
                 "files": {name: hashlib.sha256((stage / name).read_bytes()).hexdigest() for name in names},
                 "containsCredentials": False, "containsDocuments": False}

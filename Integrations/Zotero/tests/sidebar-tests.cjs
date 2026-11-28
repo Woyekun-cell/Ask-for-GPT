@@ -112,6 +112,14 @@ function fixture() {
     assert.deepEqual(f.calls, [{ action: 'mode', reader: f.reader, mode: 'dual' }]);
     p.control('translate').emit('command'); await tick();
     assert.deepEqual(f.calls[1], { action: 'translate', reader: f.reader, options: { whole: true, mode: 'dual', direction: 'zh-en' } });
+    const stacked = p.control('mode').allNodes().find(node => node.getAttribute('value') === 'stacked');
+    assert.equal(stacked.getAttribute('label'), '页内双语');
+    p.control('mode').value = 'stacked'; p.control('mode').emit('command');
+    p.control('translate').emit('command'); await tick();
+    assert.deepEqual(f.calls.slice(2), [
+      { action: 'mode', reader: f.reader, mode: 'stacked' },
+      { action: 'translate', reader: f.reader, options: { whole: true, mode: 'stacked', direction: 'zh-en' } }
+    ]);
     f.module.shutdown();
   });
   await check('translation disables immediately and busy original button cancels without progress text', async () => {
@@ -165,9 +173,21 @@ function fixture() {
     f.notify(f.reader, { open: true, busy: false, whole: false, mode: 'dual', direction: 'en-zh' });
     assert.equal(p.control('scope').value, 'whole'); assert.equal(p.control('direction').value, 'zh-en');
     p.control('translate').emit('command'); await tick();
-    assert.deepEqual(f.calls.at(-1).options, { whole: true, mode: 'dual', direction: 'zh-en' }); f.module.shutdown();
+    assert.deepEqual(f.calls.at(-1).options, { whole: true, mode: 'mono', direction: 'zh-en' }); f.module.shutdown();
   });
   await check('a chosen initial side by side mode survives unrelated state updates before translation starts',async()=>{const f=fixture(),p=f.render();p.control('mode').value='dual';p.control('mode').emit('command');f.notify(f.reader,{open:false,busy:false,whole:false,mode:'mono',direction:'en-zh'});assert.equal(p.control('mode').value,'dual');p.control('translate').emit('command');await tick();assert.equal(f.calls.at(-1).options.mode,'dual');f.module.shutdown();});
+  await check('sidebar Translate requests the full translated PDF after a bilingual view or explicit current-page request', async () => {
+    const f = fixture(), p = f.render();
+    f.notify(f.reader, { open: true, busy: false, whole: false, mode: 'stacked', direction: 'en-zh' });
+    assert.equal(p.control('scope').value, 'whole');
+    p.control('scope').value = 'current'; p.control('scope').emit('command');
+    p.control('translate').emit('command'); await tick();
+    p.control('translate').emit('command'); await tick();
+    assert.deepEqual(f.calls.map(call => call.options), [
+      { whole: false, mode: 'mono', direction: 'en-zh' }, { whole: true, mode: 'mono', direction: 'en-zh' }
+    ]);
+    f.module.shutdown();
+  });
   await check('completion from a replaced render cannot clear the current panels busy state', async () => {
     const f = fixture(), pending = deferred(); f.setTranslate(() => pending.promise); const p = f.render();
     p.control('translate').emit('command'); f.options.onRender(p.props);

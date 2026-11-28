@@ -1,3 +1,5 @@
+import Foundation
+
 public protocol ModelBackend: PassageRefinementBackend {
     func validateConnection() async throws -> BackendConnectionInfo
     func send(threadID: String, text: String, onActivity: (@Sendable (CodexActivity) -> Void)?,
@@ -11,8 +13,12 @@ public extension ModelBackend {
 }
 
 public enum ModelBackendFactory {
-    public static func make(settings: CodexSettings, capabilities: CodexCapabilities = .textOnly) -> any ModelBackend {
-        if let profile = settings.apiProfile { return APIModelBackend(profile: profile) }
-        return CodexBackend(settings: settings, capabilities: capabilities)
+    public static func make(settings: CodexSettings, capabilities: CodexCapabilities = .textOnly,
+                            turnTimeout: TimeInterval? = nil, enforceTurnTimeout: Bool = true) -> any ModelBackend {
+        if let profile = settings.apiProfile {
+            return APIModelBackend(profile: profile, turnTimeout: enforceTurnTimeout ? turnTimeout ?? 120 : nil)
+        }
+        return CodexBackend(settings: settings, capabilities: capabilities, turnTimeout: turnTimeout,
+                            enforceTurnTimeout: enforceTurnTimeout)
     }
 }

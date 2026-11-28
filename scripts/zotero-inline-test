@@ -4,8 +4,22 @@ task_root="$(cd "$(dirname "$0")/.." && pwd)"
 node "$task_root/Integrations/Zotero/tests/inline-tests.cjs"
 node --test "$task_root/Integrations/Zotero/tests/ask-paper-tests.cjs"
 node --test "$task_root/Integrations/Zotero/tests/ask-paper-shortcut-tests.cjs"
+node --test "$task_root/Integrations/Zotero/tests/paper-chat-panel-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-outline-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-command-parser-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-topic-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-commands-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-command-integration-tests.cjs"
+node --test "$task_root/Integrations/Zotero/tests/paper-reading-actions-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-supplements-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-supplement-panel-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-html-version-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-native-menu-tests.cjs" \
+  "$task_root/Integrations/Zotero/tests/paper-html-appearance-tests.cjs"
 node --check "$task_root/Integrations/Zotero/content/ask-paper.js"
 node --check "$task_root/Integrations/Zotero/content/ask-paper-shortcut.js"
+node --check "$task_root/Integrations/Zotero/content/paper-chat-panel.js"
+node --check "$task_root/Integrations/Zotero/content/paper-html-version.js"
 node "$task_root/Integrations/Zotero/tests/connection-security-tests.cjs"
 node "$task_root/Integrations/Zotero/tests/pdf-bootstrap-diagnostic-tests.cjs"
 node "$task_root/Integrations/Zotero/tests/pdf-local-version-tests.cjs"
@@ -50,6 +64,7 @@ node "$task_root/Integrations/Zotero/tests/pdf-scroll-sync-tests.cjs"
 node "$task_root/Integrations/Zotero/tests/pdf-translated-annotations-tests.cjs"
 node --check "$task_root/Integrations/Zotero/content/pdf-translated-annotations.js"
 node "$task_root/Integrations/Zotero/tests/pdf-native-view-tests.cjs"
+node --test "$task_root/Integrations/Zotero/tests/pdf-stacked-view-tests.cjs"
 node "$task_root/Integrations/Zotero/tests/pdf-selection-interactive-tests.cjs"
 node "$task_root/Integrations/Zotero/tests/pdf-annotation-mirrors-tests.cjs"
 node "$task_root/Integrations/Zotero/tests/pdf-alignment-progress-tests.cjs"
@@ -67,6 +82,9 @@ with zipfile.ZipFile(destination,'w',zipfile.ZIP_DEFLATED) as archive:
     for file in sorted(source.rglob('*')):
         if file.is_file() and not file.is_symlink() and 'tests' not in file.relative_to(source).parts and file.suffix in {'.json','.js','.css','.svg','.ftl'}:
             archive.write(file,str(file.relative_to(source)))
+    archive.write(root/'Integrations/PDFLayout/inline_bilingual_pdf.py','content/inline-bilingual-pdf.py')
+    archive.write(root/'Integrations/PDFLayout/pdf_glyph_unicode.py','content/pdf-glyph-unicode.py')
+    archive.write(root/'Integrations/PDFLayout/pdf_back_matter.py','content/pdf-back-matter.py')
 record={'xpi':str(destination),'version':manifest['version'],
     'sha256':hashlib.sha256(destination.read_bytes()).hexdigest(),
     'update_url':manifest['applications']['zotero']['update_url'],

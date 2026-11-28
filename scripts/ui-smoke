@@ -34,7 +34,8 @@ def main() -> int:
     work = root / "work/ui-smoke"
     work.mkdir(parents=True, exist_ok=True)
     sources = [root / "Sources/AskGPT" / name for name in (
-        "ReaderStore.swift", "PanelController.swift", "Views.swift", "GlassStyle.swift")]
+        "ReaderStore.swift", "PanelController.swift", "Views.swift", "GlassStyle.swift",
+        "AppUpdateController.swift", "PinnedAppUpdateInstaller.swift")]
     with tempfile.TemporaryDirectory(prefix="run-", dir=work) as temporary:
         binary = pathlib.Path(temporary) / "ui-smoke"
         subprocess.run([

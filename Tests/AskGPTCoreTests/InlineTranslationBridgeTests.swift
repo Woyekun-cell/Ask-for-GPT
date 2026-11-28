@@ -147,6 +147,99 @@ struct InlineTranslationBridgeTests {
         await bridge.shutdown()
     }
 
+    @Test @MainActor func paperChatDockAcceptsBoundedZoteroContextAndRejectsEveryBrowserOrigin() async throws {
+        var handled: [PaperChatDockRequest] = []
+        let configuration = try InlineConnectionConfiguration(token: token, extensionID: extensionID)
+        let bridge = InlineTranslationBridge(configuration: configuration, port: 0, paperChatDockHandler: { value in
+            handled.append(value)
+            let context = try #require(value.context)
+            return PaperChatDockState(title: context.title, attachmentID: context.attachmentID, scope: .nearby,
+                model: "Fixture", messages: [.init(id: UUID(), role: .assistant, text: "A grounded answer", completed: true,
+                    sources: [.init(page: 2, marker: "p2.1", label: "PDF p. 2", quote: context.selection)])],
+                isSending: false)
+        }, translatorFactory: { { _, _, _ in
+            Issue.record("Paper dock must not enter the translation queue")
+            return "unused"
+        } })
+        let context = PaperContext(attachmentID: "1:TESTKEY1", title: "Synthetic paper", abstract: "", doi: "",
+            selection: "A chosen passage", currentPage: 2, pageCount: 2,
+            pages: [.init(number: 1, text: String(repeating: "\\", count: 63_000)),
+                    .init(number: 2, text: "A chosen passage with its context.")], complete: true)
+        let opened = PaperChatDockRequest(action: .open, clientID: UUID(), context: context)
+        let body = try JSONEncoder().encode(opened)
+        let path = PaperChatDockRequest.route
+        #expect(body.count > InlineHTTPParser.maximumBodyBytes)
+        for headers in [["origin": origin], ["origin": "https://example.org"], ["origin": "null"]] {
+            #expect(await bridge.handleRequest(request(path: path, headers: headers, body: body)).status == 403)
+        }
+        #expect(await bridge.handleRequest(request(path: path, headers: ["authorization": "Bearer invalid"], body: body)).status == 401)
+        #expect(await bridge.handleRequest(request(method: "OPTIONS", path: path,
+            headers: ["origin": origin, "access-control-request-method": "POST"])).status == 403)
+        #expect(await bridge.handleRequest(request(path: path,
+            body: Data(repeating: 32, count: PaperChatDockRequest.maximumBodyBytes + 1))).status == 413)
+        #expect(handled.isEmpty)
+
+        try await bridge.start()
+        let port = try #require(await bridge.listeningPort)
+        var query = socketRequest(port: port)
+        query.url = URL(string: "http://127.0.0.1:\(port)" + path)
+        query.httpBody = body
+        let (data, response) = try await URLSession.shared.data(for: query)
+        let http = try #require(response as? HTTPURLResponse)
+        #expect(http.statusCode == 200 && http.value(forHTTPHeaderField: "Access-Control-Allow-Origin") == nil)
+        let state = try JSONDecoder().decode(PaperChatDockState.self, from: data)
+        #expect(state.attachmentID == context.attachmentID && state.title == context.title)
+        #expect(state.messages.first?.sources?.first?.quote == context.selection)
+        #expect(handled == [opened])
+        #expect(!String(decoding: data, as: UTF8.self).contains(token))
+
+        let sent = PaperChatDockRequest(action: .send, clientID: opened.clientID, context: context,
+            question: String(repeating: "a", count: 12_000))
+        query.httpBody = try JSONEncoder().encode(sent)
+        #expect((query.httpBody?.count ?? 0) > PaperContext.maximumBodyBytes)
+        let (_, sentResponse) = try await URLSession.shared.data(for: query)
+        #expect((sentResponse as? HTTPURLResponse)?.statusCode == 200)
+        #expect(handled == [opened, sent])
+        await bridge.shutdown()
+    }
+
+    @Test func paperChatDockChecksActionSpecificKeysAndMarker() throws {
+        let clientID = UUID()
+        for input in [
+            PaperChatDockRequest(action: .send, clientID: clientID, question: "Explain this paragraph"),
+            PaperChatDockRequest(action: .summarize, clientID: clientID),
+            PaperChatDockRequest(action: .state, clientID: clientID),
+            PaperChatDockRequest(action: .stop, clientID: clientID),
+            PaperChatDockRequest(action: .update, clientID: clientID),
+            PaperChatDockRequest(action: .scope, clientID: clientID, scope: .whole),
+            PaperChatDockRequest(action: .jump, clientID: clientID, messageID: UUID(), marker: "p10.3"),
+        ] {
+            #expect(try PaperChatDockRequest.decodeRequest(JSONEncoder().encode(input)) == input)
+        }
+        for invalid: [String: Any] in [
+            ["action": "open"], ["action": "send", "question": " "],
+            ["action": "send", "question": "a\u{0}b"],
+            ["action": "send", "question": "Valid", "context": NSNull()],
+            ["action": "send", "question": "Valid", "context": ["filePath": "/private/example.pdf"]],
+            ["action": "state", "clientID": "not-a-uuid"], ["action": "summarize", "question": "Injected"],
+            ["action": "scope", "scope": "full"], ["action": "stop", "context": [:]],
+            ["action": "update", "downloadURL": "https://example.org/other.dmg"],
+            ["action": "update", "updateVersion": "1.2.3"],
+            ["action": "jump", "messageID": UUID().uuidString, "marker": "p10.3\n"],
+            ["action": "jump", "messageID": UUID().uuidString, "marker": "p2001.3"],
+            ["action": "jump", "messageID": UUID().uuidString, "marker": "p1.0"],
+        ] {
+            let object = invalid.merging(["clientID": clientID.uuidString]) { supplied, _ in supplied }
+            #expect(throws: InlineBridgeFailure.self) {
+                try PaperChatDockRequest.decodeRequest(JSONSerialization.data(withJSONObject: object))
+            }
+        }
+
+        let state = PaperChatDockState(title: "Paper", attachmentID: "1:TESTKEY1", scope: .nearby,
+            model: "Fixture", messages: [], isSending: false, updateVersion: "1.2.3", updating: true)
+        #expect(try JSONDecoder().decode(PaperChatDockState.self, from: JSONEncoder().encode(state)) == state)
+    }
+
     @Test func lookupValidUnlistedWordReturnsAnEmptyEntryWithoutTranslation() async throws {
         let calls = InlineTestCalls()
         let bridge = try makeBridge { text in await calls.record(text); return "must not translate" }
@@ -497,6 +590,15 @@ struct InlineTranslationBridgeTests {
         let (_, foreign) = try await session.data(for: query)
         #expect((foreign as? HTTPURLResponse)?.statusCode == 403)
         query.setValue(origin, forHTTPHeaderField: "Origin")
+        let retiredPath = "/v1/inline/web-chat"
+        var retiredQuery = query
+        retiredQuery.url = URL(string: "http://127.0.0.1:\(port)" + retiredPath)
+        let (_, retired) = try await session.data(for: retiredQuery)
+        #expect((retired as? HTTPURLResponse)?.statusCode == 404)
+        let preflight = request(method: "OPTIONS", path: retiredPath, port: port,
+            headers: ["origin": origin, "access-control-request-method": "POST"])
+        #expect(await bridge.handleRequest(preflight).status == 403)
+
         let (data, response) = try await session.data(for: query)
         let http = try #require(response as? HTTPURLResponse)
         #expect(http.statusCode == 200)

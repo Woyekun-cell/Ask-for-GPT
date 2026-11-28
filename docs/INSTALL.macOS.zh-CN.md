@@ -2,11 +2,11 @@
 
 [下载最新版](https://github.com/Woyekun-cell/Ask-for-GPT/releases/latest) · [Zotero 图文指南](https://github.com/Woyekun-cell/Ask-for-GPT/blob/main/docs/ZOTERO.zh-CN.md) · [翻译后端配置](TRANSLATION-BACKENDS.zh-CN.md)
 
-macOS 1.1.67 安装包包含 Ask for GPT、离线词典和阅读插件。安装后可选择用 ChatGPT 登录连接 Codex，或在应用里配置 API 服务。PDF 翻译组件按需准备。
+macOS 1.2.7 安装包包含 Ask for GPT、离线词典和阅读插件。安装后可选择用 ChatGPT 登录连接 Codex，或在应用里配置 API 服务。PDF 翻译组件按需准备。
 
 ## 先选对下载文件
 
-在 GitHub Releases 的 **Assets** 中下载 [macOS 1.1.67 DMG](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.67/Ask-for-GPT-1.1.67-macOS-arm64.dmg)。也可下载同版本的 [ZIP](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.67/Ask-for-GPT-1.1.67-macOS-arm64.zip)，解压后安装。
+在 GitHub Releases 的 **Assets** 中下载 [macOS 1.2.7 DMG](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg)。也可下载同版本的 [ZIP](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.zip)，解压后安装。
 
 当前安装版适用于 **Apple Silicon Mac（M1、M2、M3、M4 等 M 系列芯片）**。可以在苹果菜单 **关于本机**中查看芯片。完整 PDF 支持需要 macOS 15 或更新版本；Apple 本机短段翻译需要 macOS 26 和对应语言包。Intel Mac 暂无此安装包。
 
@@ -20,7 +20,7 @@ macOS 1.1.67 安装包包含 Ask for GPT、离线词典和阅读插件。安装�
 
 | 文件 | 什么时候运行 |
 |---|---|
-| `01-登录ChatGPT.command` | 首次配置 Codex 翻译、问答与写作时 |
+| `01-登录ChatGPT.command` | 首次配置 Codex 翻译与问答时 |
 | `02-准备PDF翻译.command` | 首次准备 PDF 的 Python、排版模型和字体时 |
 
 双击后会打开终端显示进度。完成时会提示按回车关闭窗口。它们是配置工具，正常阅读时不需要反复运行。
@@ -33,7 +33,7 @@ macOS 1.1.67 安装包包含 Ask for GPT、离线词典和阅读插件。安装�
 
 ## 2. 配置模型连接
 
-问答、AI 精译和 Zotero/PDF 翻译使用当前选择的模型连接。Word/WPS 写作审阅使用 Codex。
+问答、AI 精译和 Zotero/PDF 翻译使用当前选择的模型连接。
 
 ### 默认路径：登录自己的 ChatGPT 账号
 
@@ -49,7 +49,7 @@ macOS 1.1.67 安装包包含 Ask for GPT、离线词典和阅读插件。安装�
 
 ![旧版设置截图：Codex CLI 路径与可选翻译配置文件](images/settings.png)
 
-截图来自历史版本。1.1.67 使用英文设置界面，按本指南中的 **Profile**、**Add profile** 和 **Save & use** 操作。
+截图来自历史版本。1.2.7 使用英文设置界面，按本指南中的 **Profile**、**Add profile** 和 **Save & use** 操作。
 
 在问答窗口底部点击模型名，选择 **Codex (ChatGPT)**，即可查看当前账号可用的模型。选好模型与其支持的 **Reasoning** 档位后，点击 **Use model**。如需确认连接，在设置中保存后点击 **Test connection**。该操作会发送一条简短的测试消息，使用账号的模型额度。
 
@@ -65,13 +65,15 @@ API Key 保存在当前用户的本机文件中，并绑定到该服务地址。
 
 ## 3. 允许读取你选中的文字
 
-在 **系统设置 → 隐私与安全性 → 辅助功能**中允许 Ask for GPT。该权限用于读取你主动选中的文本，以及与阅读、写作窗口交互。
+在 **系统设置 → 隐私与安全性 → 辅助功能**中允许 Ask for GPT。该权限用于读取你主动选中的文本，以及与阅读窗口交互。
 
 打开一段英文，选中一个单词，再按 `Option+D`。应该出现查词浮窗。也可以先在浮窗里手动粘贴文字，检查基本界面。
 
 ![旧版查词浮窗](images/translation.png)
 
-截图来自历史版本。1.1.67 的划词窗口名为 **Quick Translate**，控件文案为英文。
+截图来自历史版本。1.2.7 的划词窗口名为 **Quick Translate**，控件文案为英文。
+
+有更新时，**Quick Translate**（⌥D）和 **Ask GPT**（⌥X）的标题栏会显示下载图标，Zotero 中使用快捷键也一样。点击图标下载并验证新版，确认 **Restart & Update** 后应用会重新打开。Zotero 插件如有新版，请从新应用的 **Page Translation…** 打开随附的 XPI，在 Zotero 插件管理器中安装。
 
 本地词典已经包含在安装包中。需要 Apple 本机短段翻译时，使用 macOS 26，并按系统提示准备相应语言资源。选择 **GPT** 或 **Explain** 时使用当前模型连接。
 
@@ -94,7 +96,7 @@ PDF 在本机提取与排版，需要翻译的正文和句词对应上下文会�
 ## 5. 在 Zotero 安装插件
 
 1. 启动 Ask for GPT，点击菜单栏气泡图标，选择 **Page Translation…**。
-2. 点击 **Zotero 插件文件**，找到随 1.1.67 提供的 `askgpt-inline-zotero.xpi`（0.3.98）。
+2. 点击 **Zotero 插件文件**，找到随 1.2.7 提供的 `askgpt-inline-zotero.xpi`（0.3.143）。
 3. 在 Zotero 9 或 10.0.x 的插件管理界面选择从文件安装，选中这个 XPI，并按提示重启 Zotero。
 4. 打开一份有文字层的 PDF，在右侧 **PDF 翻译**面板选择 **当前页**、语言方向和显示方式，再点击 **翻译**。
 
@@ -104,13 +106,12 @@ PDF 在本机提取与排版，需要翻译的正文和句词对应上下文会�
 
 ## 6. Chrome 与其他阅读器
 
-需要网页翻译时，在 **Page Translation…** 中点击 **浏览器扩展目录**。打开 Chrome 的 `chrome://extensions`，开启开发者模式，再加载应用导出的目录。在网页中按 `Option+Shift+X`即可翻译或恢复原页面。本地 PDF 还需在扩展详情中允许访问文件网址。
+需要网页翻译时，在 **Page Translation…** 中点击 **浏览器扩展目录**。打开 Chrome 的 `chrome://extensions`，开启开发者模式，再加载应用导出的目录。点击扩展图标或按 `Option+Shift+X`，开始翻译当前网页，再点一次恢复原文。本地 PDF 还需在扩展详情中允许访问文件网址。
 
-请加载应用导出的目录，而不是源码目录；导出时才会生成你自己的本机连接配置。更新应用后，在 Chrome 扩展管理页手动重载一次。
+请加载应用导出的目录，导出时会生成你的本机连接配置。更新应用后，在 `chrome://extensions` 找到 **Ask for GPT Inline** 并重载。
 
 Preview 或 WPS PDF 可以通过菜单栏 **PDF · Native Reader** 使用译本。若应用无法取得当前 PDF 地址，手动选择本机文件即可，原 PDF 会保留。
 
-Word/WPS 写作加载项还需要单独的 localhost HTTPS 配置。若需要写作功能，按[完整手册](https://github.com/Woyekun-cell/Ask-for-GPT/blob/main/docs/HANDBOOK.zh-CN.md#5-word--wps-写作加载项)准备；阅读、词典和 Zotero 功能不依赖这个步骤。
 
 ## 常见问题
 
@@ -135,5 +136,5 @@ Word/WPS 写作加载项还需要单独的 localhost HTTPS 配置。若需要写
 每次 Release 附带 `SHA256SUMS.txt`。下载后可以在终端检查安装包，输出应与文件内对应行相同：
 
 ```bash
-shasum -a 256 ~/Downloads/Ask-for-GPT-1.1.67-macOS-arm64.dmg
+shasum -a 256 ~/Downloads/Ask-for-GPT-1.2.7-macOS-arm64.dmg
 ```

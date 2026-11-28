@@ -1,56 +1,48 @@
 <div align="center">
 
-**English · [中文](README.zh-CN.md)**
+**[中文](README.md) · English**
 
 <img src="Resources/AppIcon.png" width="96" alt="Ask for GPT icon">
 
 # 📖 Ask for GPT
 
-**Read, ask, and write with fewer interruptions.**
+**Read the paper. Switch fewer windows.**
 
-Look up words, ask about a passage, and read web pages and PDFs in two languages. Keep your reading notes in Zotero, then refine your wording as you write.
+Look up words, ask about a passage, and read web pages and PDFs in two languages. Keep your reading notes in Zotero.
 
-[![Download macOS DMG](https://img.shields.io/badge/Download_macOS-DMG-28527A?style=for-the-badge&logo=apple)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.67/Ask-for-GPT-1.1.67-macOS-arm64.dmg)
-[![Download ZIP](https://img.shields.io/badge/Download-ZIP-4F8F8A?style=for-the-badge)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.67/Ask-for-GPT-1.1.67-macOS-arm64.zip)
+[![Download macOS DMG](https://img.shields.io/badge/Download_macOS-DMG-28527A?style=for-the-badge&logo=apple)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg)
+[![Download ZIP](https://img.shields.io/badge/Download-ZIP-4F8F8A?style=for-the-badge)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.zip)
 
 [![Download Windows](https://img.shields.io/badge/Download_Windows-x64-0078D4?style=for-the-badge&logo=windows)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.38/Ask-for-GPT-0.1.0-preview.1-Windows-x64-Setup.exe)
 
-**macOS v1.1.67 · Apple Silicon · macOS 15+ | Windows x64 v0.1.0-preview.1**
+**macOS v1.2.7 · Apple Silicon · macOS 15+ | Windows x64 v0.1.0-preview.1**
 
 [macOS setup (中文)](docs/INSTALL.macOS.zh-CN.md) · [Windows setup (中文)](docs/INSTALL.Windows.zh-CN.md) · [Zotero guide (中文)](docs/ZOTERO.zh-CN.md) · [Translation backends (中文)](docs/TRANSLATION-BACKENDS.zh-CN.md) · [Interface gallery](docs/GALLERY.md) · [Releases](https://github.com/Woyekun-cell/Ask-for-GPT/releases) · [Issues](https://github.com/Woyekun-cell/Ask-for-GPT/issues)
 
 </div>
 
-Ask for GPT comes in Windows and macOS versions, bringing word lookup, passage-based questions, and bilingual web and PDF reading together while keeping annotations and notes in Zotero. The macOS version also provides Word/WPS writing assistance. I continue to develop it around the practical needs of reading and academic writing.
+Ask for GPT comes in Windows and macOS versions, bringing word lookup, passage-based questions, and bilingual web and PDF reading together while keeping annotations and notes in Zotero.
 
-The app works with your Zotero attachment and annotations, the page open in Chrome, or a manuscript in Word. English word lookup uses a local dictionary.
+The app works with your Zotero attachment and annotations or the page open in Chrome. English word lookup uses a local dictionary.
 
-## Read, ask, and choose your model
+## What's new in 1.2.7
 
-- **Ask about the paper:** In Zotero, select text and press **⌥X** to bring the current PDF and selection into Ask GPT. Choose nearby pages or the extracted text of the whole paper, then ask a question or request a summary.
-- **Continue where you left off:** Completed conversations are stored on your Mac by PDF, scope, and connection.
-- **Choose the model:** Switch between your Codex (ChatGPT) connection and saved API providers, select a model, and adjust its supported reasoning level.
-- **Read and write:** Look up words, compare translations in Zotero or Chrome, and use Word/WPS writing assistance on macOS.
+macOS 1.2.7 includes Zotero add-on **0.3.143**, with updates to paper navigation, chat, notes, and translation. The Windows x64 preview remains a separate build.
 
-These paper chat and model-switching features are included in **macOS 1.1.67** with **Zotero add-on 0.3.98**. The Windows preview is a separate build.
+- **Nested paper outline.** Build a collapsible outline from PDF bookmarks and headings identified in the text. Grayscale and indentation show the hierarchy. Click a heading to jump to the original PDF.
+- **Per-paper chat and evidence.** Each paper keeps its movable chat panel, draft, history, and search. Long chats compact earlier context. Sources appear next to the claims they support. Click a source to jump to the passage and briefly highlight it.
+- **Native Zotero edits from chat.** Ask for highlights, underlines, inline comments, or a child note under the current paper. You can undo recent edits and preview or edit a reading card before saving it.
+- **PDF translation and stacked bilingual reading.** Read both languages in one pane, switch their order, and reuse existing translations. Completed work is retained by page so retriable tasks can resume. Recognized running headers, footers, references, and end matter keep their original text. Typesetting preserves the original styling where possible.
+- **PaperLens and supplements.** Generate an offline bilingual HTML reading edition with figures, captions, and source quotations. Follow progress in the Zotero toolbar and find the HTML alongside the original and translated PDFs. Find, download, and preview supplements on demand.
+- **Model selection and update alerts.** PDF translation and paper chat share the app's selected Codex or API connection. The macOS quick translation and chat panels show an update control when a new app release is available.
 
-![Zotero bilingual PDF reading with the original and translated text side by side](docs/images/zotero/live-bilingual.jpg)
+## Version 1.1.55 walkthrough
 
-*An earlier live Zotero capture using Liao et al., [A draft human pangenome reference](https://doi.org/10.1038/s41586-023-05896-x) (Nature, 2023; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The Chinese text is a machine translation.*
-
-![Selection translation panel](docs/images/translation.png)
-
-*Translation panel shown in an earlier interface capture. The current model controls are described below.*
-
-[Set up macOS](docs/INSTALL.macOS.zh-CN.md) · [Choose a model connection](#model-connections-and-switching) · [Ask about a PDF](#ask-summarize-and-resume-a-chat-with-the-current-pdf)
-
-## Full feature walkthrough
-
-[![Ask for GPT full feature walkthrough: lookup, translation, questions, web and PDF reading, annotations, figures and writing](docs/images/feature-overview-cover.png)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.55/Ask-for-GPT-feature-overview-en.mp4)
+[![Ask for GPT 1.1.55 walkthrough](docs/images/feature-overview-cover.png)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.55/Ask-for-GPT-feature-overview-en.mp4)
 
 **[▶ Watch the full video · English narration · about 3 minutes](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.55/Ask-for-GPT-feature-overview-en.mp4)**
 
-Recorded for version 1.1.55, this walkthrough covers word lookup, passage translation and contextual questions, Chrome translation, Zotero bilingual reading, phrase correspondence, native annotations, linked or independent scrolling, figure previews, and writing suggestions. Real captures and recordings are combined with clearly labeled native interface previews. [Transcript and capture details](docs/GALLERY.md#feature-overview).
+This earlier version shows word lookup, passage translation and contextual questions, Chrome translation, Zotero bilingual reading, phrase correspondence, native annotations, linked or independent scrolling and figure previews. The video also shows the retired writing review. Real captures and recordings are combined with clearly labeled native interface previews. [Transcript and capture details](docs/GALLERY.md#feature-overview).
 
 ## Download and install
 
@@ -58,12 +50,13 @@ The Windows preview is a separately validated `0.1.0-preview.1` build (source `0
 
 **Windows version (x64):** [Windows installer and portable ZIP](https://github.com/Woyekun-cell/Ask-for-GPT/releases/tag/v1.1.38) · [Setup guide (中文)](docs/INSTALL.Windows.zh-CN.md). Provides selection lookup, an offline dictionary, passage translation and questions, Chrome/Zotero reading integration, bilingual PDFs, and configurable translation backends. [Build and check records](https://github.com/Woyekun-cell/Ask-for-GPT/actions/workflows/windows-preview.yml) are available in the workflow. The interface examples below use the macOS version.
 
-The macOS installer includes roughly 400,000 English dictionary entries, the Chrome and Zotero integrations, and writing integration resources.
+The macOS installer includes roughly 400,000 English dictionary entries, and the Chrome and Zotero integrations.
 
 | Download | How to use it |
 | --- | --- |
-| [DMG installer](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.67/Ask-for-GPT-1.1.67-macOS-arm64.dmg) | Recommended. Open the disk image, drag the app to Applications, and follow the included setup instructions |
-| [ZIP archive](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.67/Ask-for-GPT-1.1.67-macOS-arm64.zip) | Extract and install; contains the same app and setup scripts |
+| [DMG installer](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg) | Recommended. Open the disk image, drag the app to Applications, and follow the included setup instructions |
+| [ZIP archive](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.zip) | Extract and install; contains the same app and setup scripts |
+| [Zotero add-on 0.3.143](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/AskGPT-Zotero-0.3.143.xpi) | Update the add-on in Zotero when Ask for GPT is already installed |
 | [Source code](https://github.com/Woyekun-cell/Ask-for-GPT/archive/refs/heads/main.zip) | Build the app, inspect the implementation, or adapt an integration; see the [developer handbook](docs/HANDBOOK.zh-CN.md) |
 
 First setup on macOS takes four steps:
@@ -88,7 +81,7 @@ See the [model and translation backend guide](docs/TRANSLATION-BACKENDS.zh-CN.md
 
 ### Ask, summarize, and resume a chat with the current PDF
 
-Select text in a Zotero PDF and press **⌥X** to open Ask GPT with the current attachment and selection. You can also open **Ask GPT** from the PDF toolbar or selection popup.
+Select text in a Zotero PDF and press **⌥X** or left-click **Ask GPT** in the toolbar to open the chat with the current attachment and selection. After minimizing the panel, press **⌥X** to resume in the same position.
 
 | Scope | Text used for questions and summaries |
 | --- | --- |
@@ -97,17 +90,31 @@ Select text in a Zotero PDF and press **⌥X** to open Ask GPT with the current 
 
 Choose a scope and click **Summarize** to submit a summary request. For a custom question, type it and click **Send**. Either action sends the available material for the selected scope and the context needed for the conversation to your chosen model.
 
-Completed conversations stay on your Mac, separated by PDF attachment, scope, and model connection. Return to the same PDF and press **⌥X** to resume its conversation under the same connection.
+Each PDF tab keeps its panel and draft when you switch tabs. Completed conversations stay on your Mac, separated by PDF attachment, scope, and model connection. Sources follow the claims they support. Choose a passage to jump to the original text and highlight it for three seconds.
+
+### Jump to a section in the PDF
+
+Click **Outline** in Ask GPT. The add-on reads PDF bookmarks and fills in headings it can identify from the text. The paper title has the strongest contrast, followed by sections such as Abstract, Results, and Methods. Indented, collapsible subsections use progressively softer shades. Click a heading to jump to its location in the PDF. Switch back to **Chat** to continue editing your draft.
+
+### Generate an HTML reading edition
+
+Right-click **Ask GPT** in the original PDF toolbar and choose **Generate HTML Version**. Progress and completion appear in the toolbar. The HTML is stored under the paper and opens in the default browser for language switching, image zoom, and source quotes. Each job uses your installed PaperLens skill and the selected model connection. See the [Zotero reading guide](docs/ZOTERO.zh-CN.md#生成-html-阅读版).
 
 ### Start with one page, then translate the document
 
 Open a PDF in Zotero. The **PDF 翻译** sidebar offers scope, view, and language direction. Start with **当前页** (current page), **中英对照** (side by side), and **EN → 中** to read an abstract or key result. When the paper is relevant, choose **整篇** (whole document) to continue. **中 → EN** is also available for Chinese documents.
+
+![Zotero bilingual reading with the English original and Chinese translation side by side](docs/images/zotero/live-bilingual.jpg)
+
+*Zotero bilingual reading · Liao et al., [A draft human pangenome reference](https://doi.org/10.1038/s41586-023-05896-x) (Nature, 2023; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Ask for GPT generated and typeset the Chinese machine translation on the right.*
 
 The translation appears in the existing attachment tab. Progress stays visible in the sidebar and toolbar while you read the original or switch to another paper. Each document has its own task; up to two can run at once and can be stopped separately.
 
 ### Switch between the original, translation, and side-by-side views
 
 The toolbar offers **原文 / 译文 / 对照**: original, translated, and side by side. Translated text is laid out within the PDF pages, preserving the relationship between text, figures, and tables. Side-by-side mode uses two native PDF panes, with the original on the left and the translation on the right.
+
+Choose **页内双语** (stacked bilingual) to read both languages in one PDF pane. You can switch which language appears first. With paragraph alignment, the view pairs text paragraph by paragraph. Older cached translations can use whole-page pairs. Recognized references and end matter stay in the original language.
 
 ![Translated PDF view: the completed first page](docs/images/zotero/live-translated.jpg)
 
@@ -177,6 +184,8 @@ Select text in an app that exposes its selection and press **`⌥D`** to open th
 
 **GPT** and **Explain** start a model request when you click them. Use **Stop / Retry** to control a request.
 
+![Translation panel](docs/images/translation.png)
+
 Choose **EN → 中** or **中 → EN** for the language direction. **Auto** detects the source language and translates into Chinese. Expand the original to compare wording, select result text and copy it with the system shortcut, or adjust the text color. You can also paste text into **Paste text** and click **Translate**. Enable automatic selection translation for continuous reading, or use the shortcut when needed.
 
 ## Ask a specific question with the passage attached
@@ -187,23 +196,17 @@ General Codex chat supports web search and source links when you need supporting
 
 ## Follow translations on the original web page
 
-Use the Chrome extension button or **`⌥⇧X`** to insert translations paragraph by paragraph, with the original above and translation below. Translation starts near the current viewport and continues as you scroll. The reading controls provide language direction, text color, **Pause translation / Resume translation**, and **Restore original**.
+Click the Chrome extension icon or press **`⌥⇧X`** to translate the current page. Click again to restore the original. Translations appear below each paragraph. The extension starts near the viewport and continues through the rest of the readable text. The reading controls offer language direction, text color, and pause and resume.
 
 Chrome PDFs use a layout-preserving reader in the current tab, with **Page / Document** range and **Translation / Original + Translation / Original** display options. The toolbar keeps page numbers, language direction, progress, **Translate**, and **Cancel** together. Local PDFs require file URL access in the extension settings; see the [installation guide](docs/INSTALL.macOS.zh-CN.md).
 
 On macOS, the **PDF · 原阅读器** menu supports PDFs open in Preview or WPS. Choose current-page or whole-document translation, translation-only or bilingual output, and either language direction. The generated PDF opens in the original reader; the menu also offers the most recent translation, a return to the original PDF, and cancellation.
 
-## Review writing suggestions before applying them
-
-The Word integration provides spelling checks and GPT writing suggestions. The suggestion card shows the original and revision together, with actions to replace, ignore, or add to the dictionary. Choose minimal edits or clearer expression, and set US or UK spelling preferences.
-
-![Writing suggestion with the original, revision, and user-controlled replacement](docs/images/writing.png)
-
-Reading and writing share the same app settings, making it easy to move from understanding a paper to expressing your own ideas. Word/WPS add-ins require additional local connection and HTTPS setup, covered in the [developer handbook](docs/HANDBOOK.zh-CN.md#5-word--wps-写作加载项). WPS offers explicit checking in a sidebar; its current scope is listed below.
-
 ## Settings and shortcuts
 
-For model setup, see [Model connections and switching](#model-connections-and-switching).
+The current macOS interface uses English labels. The screenshot below is from an earlier version. For model setup, see [Model connections and switching](#model-connections-and-switching).
+
+![Settings for CLI connection, translation, questions, and shortcuts](docs/images/settings.png)
 
 | Default shortcut | Action |
 | --- | --- |
@@ -213,6 +216,8 @@ For model setup, see [Model connections and switching](#model-connections-and-sw
 | `⌘,` | Open settings |
 | `Enter` / `Shift+Enter` | Send / new line in questions |
 
+On macOS builds with in-app updates, a new version adds a download icon to the **Quick Translate** and **Ask GPT** title bars. Click the icon to download, then choose **Restart & Update** to install. [Installation and updates](docs/INSTALL.macOS.zh-CN.md)
+
 ## Compatibility and data handling
 
 | Component | Current scope |
@@ -220,13 +225,12 @@ For model setup, see [Model connections and switching](#model-connections-and-sw
 | macOS version | Apple Silicon Mac; the full PDF environment requires macOS 15+; this release is not Apple-notarized |
 | Windows version | Windows x64; selection lookup, translation, questions, and Chrome/Zotero bilingual PDFs; see the [Windows guide (中文)](docs/INSTALL.Windows.zh-CN.md) for setup and platform scope |
 | Apple on-device passage translation | macOS 26+ with the relevant language packs |
-| AI connections (macOS) | Codex CLI with ChatGPT sign-in or an API service. Word/WPS writing review uses Codex |
+| AI connections (macOS) | Codex CLI with ChatGPT sign-in or an API service |
 | Zotero | Zotero 9.x or 10.0.x (add-on activation verified on 9.0.6; PDF translation verified on 10.0.6 and 10.0.7); PDF translation requires the included PDF setup step |
 | Chrome | Chrome 106+; local PDFs require file URL permission |
 | PDF content | Requires a text layer; scans need OCR first, and image text stays unchanged; complex vertical figure text may lack exact phrase correspondence |
-| Word / WPS (macOS) | Word offers inline suggestions; WPS currently uses explicit sidebar checks without inline colored underlines, and replacement and undo need testing in the target host version |
 
-Dictionary lookup, Apple translation, PDF extraction, and layout run on your device. AI translation, sentence and phrase mapping, and chat send the relevant text and context to the selected service. Writing review sends the relevant text to Codex. Use content you have permission to submit to the selected service.
+Dictionary lookup, Apple translation, PDF extraction, and layout run on your device. AI translation, sentence and phrase mapping, and chat send the relevant text and context to the selected service. Use content you have permission to submit to the selected service.
 
 Original PDFs are preserved. Manually saved Zotero annotations belong to the original attachment. Completed translations remain stored locally, while unfinished working files have separate cleanup rules. Check terminology, numbers, equations, and meaning before quoting a translation. Physical modifier-wheel gestures, displayed frame rates, and a complete fresh-Mac installation still need further live testing.
 
@@ -234,12 +238,12 @@ Sources for the reading interface and feature demonstrations are linked in the [
 
 ## Source and development
 
-The app uses Swift, AppKit, and SwiftUI. Sources for the reading integrations, writing integrations, and PDF engine are included.
+The app uses Swift, AppKit, and SwiftUI. Sources for the reading integrations and PDF engine are included.
 
 ```text
 Sources/       macOS app and core logic
-Integrations/  Chrome, Zotero, Word/WPS, and the PDF engine
-Resources/     Icons, local dictionary, and writing rules
+Integrations/  Chrome, Zotero, and the PDF engine
+Resources/     Icons and local dictionary
 Tests/         Swift core tests
 scripts/       Build, install, package, and check tools
 docs/          Guides, interface sources, and release manifest

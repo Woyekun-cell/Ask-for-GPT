@@ -32,6 +32,9 @@ def main():
                         '-module-name', 'AskGPTReaderLifecycle', '-sdk', str(sdk),
                         '-module-cache-path', str(debug / 'ModuleCache'),
                         '-I', str(debug / 'Modules'), str(root / 'Sources/AskGPT/ReaderStore.swift'),
+                        str(root / 'Sources/AskGPT/PaperChatDockController.swift'),
+                        str(root / 'Sources/AskGPT/AppUpdateController.swift'),
+                        str(root / 'Sources/AskGPT/PinnedAppUpdateInstaller.swift'),
                         str(root / 'scripts/tests/reader-lifecycle.swift'), *map(str, objects),
                         '-o', str(binary)], check=True, timeout=180)
         return subprocess.run([str(binary), str(directory)], timeout=70).returncode

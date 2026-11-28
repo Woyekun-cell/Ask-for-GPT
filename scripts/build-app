@@ -26,6 +26,8 @@ if [[ ! -f "$task_icon" ]]; then
     exit 1
 fi
 cp "$task_icon" "$task_app/Contents/Resources/AppIcon.icns"
+mkdir -p "$task_app/Contents/Resources/Reading"
+cp Resources/Reading/AGENTS.md "$task_app/Contents/Resources/Reading/AGENTS.md"
 python3 scripts/package-dictionary "$task_app/Contents/Resources/Dictionary"
 python3 - "$task_app" <<'PY'
 import os,plistlib,re,sys
@@ -67,11 +69,8 @@ if not re.fullmatch(version_pattern, info['CFBundleVersion']):
 PY
 python3 scripts/package-inline-integrations "$task_app/Contents/Resources/InlineIntegrations"
 python3 scripts/package-pdf-layout "$task_app/Contents/Resources/PDFLayout"
-python3 scripts/package-writing-integrations "$task_app/Contents/Resources/Integrations/Writing"
-mkdir -p "$task_app/Contents/Resources/Writing"
-# Only bundled policy resources enter the package. TLS identity and runtime token stay private.
-rm -rf "$task_app/Contents/Resources/Writing/skill"
-cp -R Resources/Writing/skill "$task_app/Contents/Resources/Writing/skill"
+# Strip obsolete resources from reused build output.
+rm -rf -- "$task_app/Contents/Resources/Integrations/Writing" "$task_app/Contents/Resources/Writing"
 python3 scripts/app-signing sign "$task_app"
 codesign --verify --strict --verbose=2 "$task_app"
 printf '%s\n' "$task_app"

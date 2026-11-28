@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import AskGPTCore
+import Combine
 import os
 
 final class ReaderPanel: NSPanel {
@@ -18,9 +19,12 @@ final class ReaderPanel: NSPanel {
 
 @MainActor final class PanelController: NSObject, NSToolbarDelegate, NSWindowDelegate {
     var onOpenDocument: (() -> Void)?
-    var onZoteroPaperShortcut: ((String) async -> Void)?
+    var onZoteroPaperShortcut: ((String) async -> Bool)?
     private let store: ReaderStore
     private let capture: SelectionCapture
+    private let updates: AppUpdateController
+    private var updateObservation: AnyCancellable?
+    private static let updateAccessory = NSUserInterfaceItemIdentifier("AskGPTReader.update")
     private var reader: ReaderPanel!
     private var settings: NSWindow?
     private var translation: ReaderPanel?
@@ -33,8 +37,9 @@ final class ReaderPanel: NSPanel {
     private var paperShortcutGate = ZoteroPaperShortcutGate()
     private let windowLog = Logger(subsystem: "local.askgpt.reader", category: "window")
 
-    init(store: ReaderStore, capture: SelectionCapture) {
+    init(store: ReaderStore, capture: SelectionCapture, updates: AppUpdateController? = nil) {
         self.store = store; self.capture = capture
+        self.updates = updates ?? AppUpdateController()
         super.init()
         reader = ReaderPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 490),
             styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
@@ -55,6 +60,11 @@ final class ReaderPanel: NSPanel {
         reader.contentMinSize = NSSize(width: 380, height: 400)
         applyGlass(to: reader)
         reader.setContentSize(NSSize(width: 400, height: 490))
+        updateObservation = self.updates.$offer.combineLatest(self.updates.$busy).sink { [weak self] offer, busy in
+            guard let self else { return }
+            showUpdate(offer, busy: busy, in: reader)
+            if let translation { showUpdate(offer, busy: busy, in: translation) }
+        }
         NotificationCenter.default.addObserver(self, selector: #selector(translationMenuDidBeginTracking(_:)),
             name: NSMenu.didBeginTrackingNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(translationMenuDidEndTracking(_:)),
@@ -104,9 +114,9 @@ final class ReaderPanel: NSPanel {
                 }
             }
             if let nonce, let requestPaper {
-                await requestPaper(nonce)
+                let handled = await requestPaper(nonce)
                 guard !Task.isCancelled, generation == shortcutCaptureGeneration,
-                      consumePaperShortcut(nonce) else { return }
+                      consumePaperShortcut(nonce), !handled else { return }
             }
             let selected = await capture.captureForShortcut()
             guard !Task.isCancelled, generation == shortcutCaptureGeneration,
@@ -150,6 +160,7 @@ final class ReaderPanel: NSPanel {
         NSApp.activate(ignoringOtherApps: true)
         reader.makeKeyAndOrderFront(nil)
         store.refreshPermission()
+        updates.check()
     }
 
     func showSettings() {
@@ -210,12 +221,56 @@ final class ReaderPanel: NSPanel {
             applyGlass(to: panel)
             panel.setContentSize(NSSize(width: 360, height: 250))
             translation = panel
+            showUpdate(updates.offer, busy: updates.busy, in: panel)
         }
         if translation?.isMiniaturized == true { translation?.deminiaturize(nil) }
         place(translation!, anchor: anchor)
         translation?.orderFrontRegardless()
         startTranslationClickMonitors()
+        updates.check()
     }
+
+    private func showUpdate(_ offer: AppUpdate?, busy: Bool, in panel: NSWindow) {
+        let existing = panel.titlebarAccessoryViewControllers.firstIndex { $0.identifier == Self.updateAccessory }
+        guard let offer else {
+            if let existing { panel.removeTitlebarAccessoryViewController(at: existing) }
+            return
+        }
+        let controller: NSTitlebarAccessoryViewController
+        if let existing {
+            controller = panel.titlebarAccessoryViewControllers[existing]
+        } else {
+            controller = NSTitlebarAccessoryViewController()
+            controller.identifier = Self.updateAccessory
+            controller.layoutAttribute = .left
+            controller.view = NSView(frame: NSRect(x: 0, y: 0, width: 30, height: 24))
+        }
+
+        let accessory = controller.view
+        accessory.subviews.forEach { $0.removeFromSuperview() }
+        if busy {
+            let progress = NSProgressIndicator(frame: NSRect(x: 7, y: 4, width: 16, height: 16))
+            progress.style = .spinning
+            progress.controlSize = .small
+            progress.setAccessibilityLabel("Preparing Ask for GPT \(offer.version)")
+            accessory.addSubview(progress)
+            progress.startAnimation(nil)
+        } else if let image = NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil) {
+            let label = "Update Ask for GPT to \(offer.version)"
+            let button = NSButton(image: image, target: self, action: #selector(installAppUpdate(_:)))
+            button.frame = NSRect(x: 1, y: 0, width: 28, height: 24)
+            button.isBordered = false
+            button.contentTintColor = .controlAccentColor
+            button.toolTip = label
+            button.setAccessibilityLabel(label)
+            accessory.addSubview(button)
+        }
+        if existing == nil { panel.addTitlebarAccessoryViewController(controller) }
+    }
+
+    @objc private func installAppUpdate(_ sender: NSButton) { updates.start(from: sender.window) }
+
+    func stopUpdates() { updates.stop() }
 
     func askAboutTranslation() {
         guard let excerpt = store.automaticExcerpt else { return }

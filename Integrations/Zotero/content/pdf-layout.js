@@ -5,13 +5,13 @@
   const MAX_OUTPUT_BYTES = 450 * 1024 * 1024;
   const MAX_ALIGNMENT_BYTES = 32 * 1024 * 1024;
   const XHTML = 'http://www.w3.org/1999/xhtml';
-  const knownErrors = new Set(['job_conflict', 'connection', 'permissions', 'runtime_missing', 'already_translated', 'local_version_save', 'translation_failed', 'gpt_unavailable', 'batch_invalid', 'batch_limit', 'translation_timeout', 'formula_placeholder_mismatch', 'invalid_pdf', 'pdf', 'direction', 'response', 'stopped', 'timeout', 'compatibility', 'limit', 'bridge', 'job_missing', 'alignment_unavailable', 'alignment_timeout', 'alignment_invalid', 'selection_busy', 'selection_timeout', 'selection_invalid', 'selection_unavailable', 'annotation_sentence', 'annotation_mapping', 'rendered', 'recycled', 'layout']);
+  const knownErrors = new Set(['job_conflict', 'connection', 'permissions', 'runtime_missing', 'bilingual_layout', 'already_translated', 'local_version_save', 'translation_failed', 'gpt_unavailable', 'batch_invalid', 'batch_limit', 'translation_timeout', 'formula_placeholder_mismatch', 'invalid_pdf', 'pdf', 'direction', 'response', 'stopped', 'timeout', 'compatibility', 'limit', 'bridge', 'job_missing', 'alignment_unavailable', 'alignment_timeout', 'alignment_invalid', 'selection_busy', 'selection_timeout', 'selection_invalid', 'selection_unavailable', 'annotation_sentence', 'annotation_mapping', 'rendered', 'recycled', 'layout']);
   const validationDetails=new Set(['jsonObject','count','rowShape','id','empty','formula','content','notFunction','missingProperty','permission','other','nativeInitialize','nativePaint','hoverAttach','hoverInput','hoverDisabled','hoverSelection','hoverGeometry','hoverLookup','hoverRender','hoverEvent','resumeAttach','resumeSave','resumeRestore','resumeLoad','resumeCapture','figureBinding','figureRender','figureNativeAttach','figureInactive','figureInput','figureSelection','figureTool','figureTarget','figurePoint','figureGlyph','figureDrag','figurePrevented']);
   const nativeErrorProperties=new Set(['map','flatMap','some','apply','cloneInto','setSelectedAnnotationIDs','_onSelectAnnotations','setAnnotations','_onAddAnnotation','_onUpdateAnnotations','_onDeleteAnnotations','_getPageLabel','getAnnotations','then','slice','filter','find','every','other']);
   class PDFError extends Error { constructor(code) { super(code); this.code = code; } }
   function errorMessage(error) {
     const messages = { job_conflict: '已有相同翻译正在进行，或同时处理数量已达上限，请稍后重试', connection: '请启动 Ask for GPT 并开启页面翻译连接', permissions: '页面翻译连接权限异常',
-      job_missing: '这份中文版的对应数据不可用，已有 PDF 已保留', local_version_save: '译文版本未能保存或打开，请检查文献库的写入权限与磁盘空间；已有缓存已保留', already_translated: '当前 PDF 已是译文，可直接阅读，无需重复翻译', runtime_missing: '保版翻译组件尚未就绪', translation_failed: '保版翻译失败，请重试', invalid_pdf: '无法读取这份 PDF', pdf: '无法读取这份 PDF',
+      job_missing: '这份中文版的对应数据不可用，已有 PDF 已保留', local_version_save: '译文版本未能保存或打开，请检查文献库的写入权限与磁盘空间；已有缓存已保留', already_translated: '当前 PDF 已是译文，可直接阅读，无需重复翻译', runtime_missing: '保版翻译组件尚未就绪', bilingual_layout: '暂时无法生成页内双语，原 PDF 已保留', translation_failed: '保版翻译失败，请重试', invalid_pdf: '无法读取这份 PDF', pdf: '无法读取这份 PDF',
       gpt_unavailable: 'GPT 翻译连接不可用，请在 Ask for GPT 设置中测试连接', batch_invalid: '页面翻译校验失败，请重试', batch_limit: '当前页文字超出批量翻译上限', translation_timeout: 'GPT 翻译超时，请重试', formula_placeholder_mismatch:'公式标记校验失败，请重试',
       direction: '仅支持英语与中文互译', response: 'PDF 翻译结果无效，请重试', stopped: '', timeout: 'PDF 翻译连接超时，请重试',
       alignment_unavailable: '词语对应尚未就绪，可重试', alignment_timeout: '词语对应准备超时，可重试', alignment_invalid: '词语对应校验失败，可重试', selection_busy: '词语对应正在准备，请稍后重试', selection_timeout: '词语对应准备超时，可重试', selection_invalid: '词语对应校验失败，可重试', selection_unavailable: '这几个词暂无精确对应', compatibility: 'PDF 阅读接口暂不可用，请重新打开 PDF', limit: '这份 PDF 超出本地处理上限', bridge: '无法连接本机 PDF 翻译服务' };
@@ -82,7 +82,7 @@
       || new Set(value.sourcePages).size !== value.sourcePages.length) throw new PDFError('response');
     if (selection === 'all' && (value.sourcePages.length !== value.pageCount || value.sourcePages.some((x,i) => x !== i))) throw new PDFError('response');
     if (selection && selection !== 'all' && (value.sourcePages.length !== 1 || value.sourcePages[0] !== Number(selection)-1)) throw new PDFError('response');
-    const legacy=value.state==='complete'&&value.reusedLegacy===true&&typeof value.translationRevision==='string'&&value.translationRevision.length<=256&&/^pdf-layout-gpt-(?:v4-aligned|v5-aligned-visual|v6-paragraph-isolated)(?:-backend-[0-9a-f]{64})?$/.test(value.translationRevision);
+    const legacy=value.state==='complete'&&value.reusedLegacy===true&&typeof value.translationRevision==='string'&&value.translationRevision.length<=256&&/^pdf-layout-gpt-(?:v4-aligned|v5-aligned-visual|v6-paragraph-isolated|v7-context-paragraph)(?:-backend-[0-9a-f]{64})?$/.test(value.translationRevision);
     return { id: value.id, state: value.state, sourcePages: value.sourcePages.slice(), pageCount: value.pageCount,
       ...(legacy?{reusedLegacy:true,translationRevision:value.translationRevision}:{}),
       error: typeof value.error === 'string' && knownErrors.has(value.error) ? value.error : 'translation_failed',
@@ -402,9 +402,7 @@
           let state=validateStatus(response,null,options.pages);control.id=state.id;
           if(!control.aborted&&state.state==='running')onProgress(state.progress||{stage:'preparing'});
           if(control.aborted){await removeJob();throw new PDFError('stopped');}
-          const deadline=Date.now()+30*60*1000;
           while(state.state==='running'){
-            if(Date.now()>deadline){await removeJob();throw new PDFError('timeout');}
             await new Promise((resolve,reject)=>{control.rejectDelay=reject;control.timer=setTimer(()=>{control.timer=null;control.rejectDelay=null;resolve();},500);});
             if(control.aborted)throw new PDFError('stopped');
             response=await request('GET','/'+state.id,connection,null,{},control);

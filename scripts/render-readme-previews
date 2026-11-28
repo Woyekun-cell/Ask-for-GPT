@@ -32,7 +32,7 @@ if not sdk.is_dir():
         ["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip())
 sources = [root / "Sources/AskGPT" / name for name in (
     "ReaderStore.swift", "PanelController.swift", "Views.swift", "GlassStyle.swift",
-    "WordWritingPopoverView.swift")]
+    "AppUpdateController.swift", "PinnedAppUpdateInstaller.swift")]
 entry = root / "docs/demo-source/READMEPreviews.swift"
 with tempfile.TemporaryDirectory(prefix="render-", dir=work) as temporary:
     binary = pathlib.Path(temporary) / "readme-previews"
@@ -48,14 +48,13 @@ report = {
     "renderer": "macOS AppKit NSHostingView.cacheDisplay of current source SwiftUI views",
     "fixtures": {
         "translation.png": "AutomaticTranslationView; evidence dictionary card; deterministic injected DemoWordProvider and DemoTranslationDriver; no real engine/model",
-        "settings.png": "SettingsView; in-memory UserDefaults; default public CLI/model settings",
-        "writing.png": "WordWritingPopoverView; synthetic writting to writing correction; inert action closures"
+        "settings.png": "SettingsView; in-memory UserDefaults; default public CLI/model settings"
     },
     "sideEffects": "No app control, desktop capture, service startup, real translation engine/model call, document mutation, or permission request. ReaderStore/SettingsView read this renderer process's accessibility trust status. App preferences are in-memory overrides.",
     "validationScope": "Native view demonstration renders only; not end-to-end or installed-app testing.",
     "sources": {str(path.relative_to(root)): digest(path) for path in sources + [entry] + core_sources},
     "images": {name: {"sha256": digest(output / name), "bytes": (output / name).stat().st_size}
-        for name in ("translation.png", "settings.png", "writing.png")}
+        for name in ("translation.png", "settings.png")}
 }
 historical = output / "bilingual-reading.jpg"
 if historical.is_file():

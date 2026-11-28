@@ -108,7 +108,7 @@ def check(directory):
             raise ValueError("Hash or size mismatch: " + name)
     required = {"Resources/Dictionary/words.sqlite", "Resources/Dictionary/LICENSE",
                 "Resources/Dictionary/provenance.json", "Integrations/PDFLayout/LICENSE-BabelDOC-AGPL-3.0.txt",
-                "docs/images/translation.png", "docs/images/settings.png", "docs/images/writing.png",
+                "docs/images/translation.png", "docs/images/settings.png",
                 "docs/images/bilingual-reading.jpg", "docs/images/provenance.json"}
     if not required <= set(actual):
         raise ValueError("Required release files missing: " + repr(sorted(required - set(actual))))

@@ -8,6 +8,7 @@ import AskGPTCore
     @Published private(set) var status = "正在准备页面内翻译…"
     private var bridge: InlineTranslationBridge?
     var onPaperContext: ((PaperContext, String?) -> Bool)?
+    var paperChatDock: PaperChatDockController?
     private var startupTask: Task<Void, Never>?
     private var window: NSWindow?
     private var browserDirectory: URL?
@@ -46,6 +47,9 @@ import AskGPTCore
             let bridge = InlineTranslationBridge(configuration: configuration, paperHandler: { [weak self] context, nonce in
                 guard let self, !shuttingDown, !Task.isCancelled else { return false }
                 return onPaperContext?(context, nonce) ?? false
+            }, paperChatDockHandler: { [weak self] request in
+                guard let self, !shuttingDown, let paperChatDock else { throw PaperReadingFailure.connection }
+                return try await paperChatDock.handle(request)
             })
             self.bridge = bridge
             startupTask = Task { [weak self] in
@@ -69,9 +73,22 @@ import AskGPTCore
         }
     }
 
-    func requestZoteroPaperShortcut(_ nonce: String) async {
-        guard !shuttingDown, let shortcutConfiguration else { return }
-        try? await ZoteroPaperShortcut.send(configuration: shortcutConfiguration, nonce: nonce)
+    func requestZoteroPaperShortcut(_ nonce: String) async -> Bool {
+        guard !shuttingDown, let shortcutConfiguration else { return false }
+        do {
+            try await ZoteroPaperShortcut.send(configuration: shortcutConfiguration, nonce: nonce)
+            return true
+        } catch { return false }
+    }
+
+    @discardableResult func requestZoteroReadingAction(_ action: ZoteroReadingAction, activate: Bool = true) async throws -> String? {
+        guard !shuttingDown, let shortcutConfiguration else { throw PaperReadingFailure.connection }
+        let precision = try await ZoteroReadingClient.send(configuration: shortcutConfiguration, action: action)
+        if activate, case .jump = action {
+            NSRunningApplication.runningApplications(withBundleIdentifier: ZoteroPaperShortcutGate.bundleIdentifier)
+                .first?.activate()
+        }
+        return precision
     }
 
     private func startPDFConnection(configurationURL: URL) async {
@@ -160,6 +177,7 @@ import AskGPTCore
         shortcutConfiguration = nil
         startupTask?.cancel()
         if let bridge { await bridge.shutdown() }
+        await paperChatDock?.shutdown()
         await PDFLayoutService.shared.shutdown()
         await startupTask?.value
         startupTask = nil

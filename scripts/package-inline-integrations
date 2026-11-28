@@ -64,6 +64,11 @@ def main():
     zotero_manifest = json.loads((zotero / "manifest.json").read_text())
     assert zotero_manifest.get("applications", {}).get("zotero")
     zotero_files = list(runtime_files(zotero))
+    bilingual = integrations / "PDFLayout" / "inline_bilingual_pdf.py"
+    assert bilingual.is_file() and not bilingual.is_symlink()
+    for companion in (bilingual.with_name("pdf_glyph_unicode.py"), bilingual.with_name("pdf_back_matter.py"), bilingual):
+        assert companion.is_file() and not companion.is_symlink()
+        zotero_files.append((companion, Path("content") / companion.name.replace("_", "-")))
     assert {"bootstrap.js", "manifest.json"} <= {str(relative) for _, relative in zotero_files}
     with zipfile.ZipFile(target / "askgpt-inline-zotero.xpi", "w", zipfile.ZIP_DEFLATED) as package:
         for source, relative in zotero_files:

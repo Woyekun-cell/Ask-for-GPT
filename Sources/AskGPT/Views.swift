@@ -9,6 +9,8 @@ struct ReaderView: View {
     @State private var inputFocused = false
     @State private var excerptExpanded = false
     @State private var modelPickerPresented = false
+    @State private var readingCard: ReadingCardRequest?
+    @AppStorage("paperContextExpanded") private var paperContextExpanded = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -43,10 +45,22 @@ struct ReaderView: View {
                                         Text("Incomplete").font(.caption).foregroundStyle(.orange)
                                     }
                                     Spacer()
+                                    if let paper = store.paperContext, message.role == .assistant,
+                                       message.completed, !message.text.isEmpty {
+                                        Button {
+                                            readingCard = ReadingCardRequest(paper: paper, message: message,
+                                                                             settings: store.appliedSettings)
+                                        } label: {
+                                            Image(systemName: "note.text.badge.plus").font(.system(size: 12))
+                                                .frame(width: 24, height: 24)
+                                        }
+                                        .buttonStyle(.borderless).foregroundStyle(.secondary)
+                                        .help("Save as Zotero reading card").accessibilityLabel("Save as Zotero reading card")
+                                    }
                                     if !message.text.isEmpty {
                                         Button {
                                             NSPasteboard.general.clearContents()
-                                            NSPasteboard.general.setString(message.text, forType: .string)
+                                            NSPasteboard.general.setString(store.paperAnswer(message, links: false), forType: .string)
                                         } label: {
                                             Image(systemName: "doc.on.doc").font(.system(size: 12))
                                                 .frame(width: 24, height: 24)
@@ -58,7 +72,7 @@ struct ReaderView: View {
                                 if message.text.isEmpty && store.isSending {
                                     ProgressView().controlSize(.small)
                                 } else {
-                                    Text(.init(Self.readableAnswer(message.text))).font(.system(size: 14))
+                                    Text(.init(Self.readableAnswer(store.paperAnswer(message, links: true)))).font(.system(size: 14))
                                         .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).lineSpacing(5)
                                 }
                                 if let sources = store.chatSources[message.id], !sources.isEmpty {
@@ -93,9 +107,32 @@ struct ReaderView: View {
         .frame(minWidth: 380, minHeight: 400)
         .background { GlassBackdrop(opaque: true) }
         .environment(\.openURL, OpenURLAction { url in
-            ["http", "https"].contains(url.scheme?.lowercased() ?? "")
+            if url.scheme == "askgpt-paper-source" { return store.openPaperSource(url) ? .handled : .discarded }
+            return ["http", "https"].contains(url.scheme?.lowercased() ?? "")
                 && url.host != nil && url.user == nil && url.password == nil ? .systemAction : .discarded
         })
+        .sheet(item: $readingCard) { request in
+            ReadingCardPreview(request: request) { action in
+                guard let save = store.onZoteroReadingAction else { throw PaperReadingFailure.connection }
+                try await save(action)
+            }
+        }
+        .sheet(isPresented: Binding(get: { !store.paperSourceChoices.isEmpty },
+                                    set: { if !$0 { store.dismissPaperSourceChoices() } })) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("PDF p. \(store.paperSourceChoices.first?.page ?? 0)").font(.headline)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(store.paperSourceChoices, id: \.marker) { source in
+                            Button { store.jumpToPaperSource(source) } label: {
+                                Text(source.quote).frame(maxWidth: .infinity, alignment: .leading)
+                            }.buttonStyle(.link)
+                        }
+                    }.padding(2)
+                }
+                Button("Close") { store.dismissPaperSourceChoices() }.keyboardShortcut(.cancelAction)
+            }.padding(16).frame(width: 420, height: 260)
+        }
         .onAppear { inputFocused = true; store.refreshPermission() }
     }
 
@@ -120,30 +157,49 @@ struct ReaderView: View {
 
     private func paperCard(_ paper: PaperContext) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 8) {
-                Label(paper.title, systemImage: "doc.text")
-                    .font(.system(size: 13, weight: .semibold)).lineLimit(2)
-                    .help(paper.title)
-                Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                Button { paperContextExpanded.toggle() } label: {
+                    HStack(spacing: 8) {
+                        Label(paper.title, systemImage: "doc.text")
+                            .font(.system(size: 13, weight: .semibold))
+                            .lineLimit(paperContextExpanded ? 2 : 1)
+                            .foregroundStyle(.primary)
+                        Spacer(minLength: 0)
+                        Image(systemName: paperContextExpanded ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(minHeight: 22)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .help(paper.title)
+                .accessibilityLabel(paper.title)
+                .accessibilityValue(paperContextExpanded ? "Expanded" : "Collapsed")
+                .accessibilityHint(paperContextExpanded ? "Hide paper controls" : "Show paper controls")
+
                 Button { store.detachPaperContext() } label: {
                     Image(systemName: "xmark.circle").frame(width: 22, height: 22)
                 }
                 .buttonStyle(.borderless).help("Remove paper context")
                 .accessibilityLabel("Remove paper context")
             }
-            Picker("Paper scope", selection: Binding(get: { store.paperScope }, set: { store.setPaperScope($0) })) {
-                ForEach(PaperScope.allCases, id: \.self) { scope in Text(scope.title).tag(scope) }
+            if paperContextExpanded {
+                Picker("Paper scope", selection: Binding(get: { store.paperScope }, set: { store.setPaperScope($0) })) {
+                    ForEach(PaperScope.allCases, id: \.self) { scope in Text(scope.title).tag(scope) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .help(paperScopeHelp(paper))
+                .disabled(store.isSending || store.isTesting)
+                Button("Summarize") { store.summarizePaper() }
+                    .buttonStyle(GlassButtonStyle())
+                    .disabled(!store.canSummarizePaper)
+                    .help("Send a summary request for the selected paper range.")
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .help(paperScopeHelp(paper))
-            .disabled(store.isSending || store.isTesting)
-            Button("Summarize") { store.summarizePaper() }
-                .buttonStyle(GlassButtonStyle())
-                .disabled(!store.canSummarizePaper)
-                .help("Send a summary request for the selected paper range.")
         }
-        .padding(10).frame(maxWidth: .infinity, alignment: .leading).glassCard(radius: 12)
+        .padding(.horizontal, 10).padding(.vertical, paperContextExpanded ? 10 : 6)
+        .frame(maxWidth: .infinity, alignment: .leading).glassCard(radius: 12)
     }
 
     private func paperScopeHelp(_ paper: PaperContext) -> String {
@@ -212,6 +268,88 @@ struct ReaderView: View {
                 .disabled(store.isSending || store.isTesting || store.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }.padding(10).glassCard(radius: 14)
+    }
+}
+
+private struct ReadingCardRequest: Identifiable {
+    let id = UUID()
+    let paper: PaperContext
+    let message: ChatMessage
+    let settings: CodexSettings
+}
+
+@MainActor private struct ReadingCardPreview: View {
+    let request: ReadingCardRequest
+    let save: (ZoteroReadingAction) async throws -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var card: PaperReadingCard?
+    @State private var failure: String?
+    @State private var attempt = 0
+    @State private var saving = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("阅读卡").font(.headline)
+            Text(request.paper.title).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+            if let card = Binding($card) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        field("主要发现", text: card.findings)
+                        field("实验设计", text: card.design)
+                        field("局限", text: card.limitations)
+                        field("原文出处", text: card.sources)
+                    }
+                }.frame(maxHeight: 420)
+            } else if failure == nil {
+                ProgressView("正在整理这条回答…").frame(maxWidth: .infinity, minHeight: 110)
+            }
+            if let failure {
+                Label(failure, systemImage: "exclamationmark.circle").font(.callout).foregroundStyle(.red)
+            }
+            HStack {
+                Button("取消") { dismiss() }.keyboardShortcut(.cancelAction).disabled(saving)
+                Spacer()
+                if card == nil && failure != nil {
+                    Button("重试") { failure = nil; attempt += 1 }
+                }
+                Button(saving ? "正在保存…" : "保存到 Zotero") { saveCard() }
+                    .buttonStyle(.borderedProminent).disabled(card?.isValid != true || saving)
+            }
+        }
+        .padding(18)
+        .frame(width: 460)
+        .interactiveDismissDisabled(saving)
+        .task(id: attempt) {
+            do {
+                card = try await PaperReadingCard.prepare(from: request.message, settings: request.settings)
+            } catch {
+                if !Task.isCancelled { failure = error.localizedDescription }
+            }
+        }
+    }
+
+    private func field(_ title: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.subheadline.weight(.semibold))
+            TextEditor(text: text).font(.body)
+                .frame(minHeight: 60, maxHeight: 110)
+                .padding(4)
+                .border(Color.secondary.opacity(0.25))
+                .accessibilityLabel(title)
+        }
+    }
+
+    private func saveCard() {
+        guard let card, card.isValid, !saving else { return }
+        saving = true
+        failure = nil
+        Task {
+            defer { saving = false }
+            do {
+                try await save(.saveNote(attachmentID: request.paper.attachmentID, requestID: request.id, sections: card))
+                dismiss()
+            } catch { failure = error.localizedDescription }
+        }
     }
 }
 
@@ -696,6 +834,7 @@ struct SettingsView: View {
     @State private var modelLookup: Task<Void, Never>?
     @State private var modelLookupStatus: String?
     @State private var removeConfirmation = false
+    @State private var summaryPromptsShown = false
     private let keys: [(String, UInt32)] = [("A",0),("B",11),("C",8),("D",2),("E",14),("F",3),("G",5),("H",4),("I",34),("J",38),("K",40),("L",37),("M",46),("N",45),("O",31),("P",35),("Q",12),("R",15),("S",1),("T",17),("U",32),("V",9),("W",13),("X",7),("Y",16),("Z",6)]
     var body: some View {
         ScrollView {
@@ -708,6 +847,8 @@ struct SettingsView: View {
                         .toggleStyle(.switch).controlSize(.small).font(.system(size: 12))
                         .help("Show translations after selecting text. The shortcut remains available when this is off.")
                 }
+                Button("Summary prompts…") { summaryPromptsShown = true }
+                    .buttonStyle(.bordered)
                 Divider()
                 providerSettings
                 Divider()
@@ -764,6 +905,12 @@ struct SettingsView: View {
         .onChange(of: store.settings.apiProfile?.id) { _ in resetAPIDraft() }
         .onChange(of: store.settings.apiProfile?.baseURL) { _ in resetAPIDraft() }
         .onChange(of: apiKey) { _ in resetModelLookup() }
+        .sheet(isPresented: $summaryPromptsShown) {
+            let prompts = Dictionary(uniqueKeysWithValues: PaperScope.allCases.map { scope in
+                (scope, store.summaryPrompt(for: scope))
+            })
+            SummaryPromptEditor(prompts: prompts, save: store.saveSummaryPrompts)
+        }
         .confirmationDialog("Remove this API profile and its saved key?", isPresented: $removeConfirmation) {
             Button("Remove profile", role: .destructive) {
                 if let id = store.settings.apiProfile?.id { store.removeProfile(id) }
@@ -950,5 +1097,56 @@ struct SettingsView: View {
             settingsLabel(title)
             TextField(title, text: text).textFieldStyle(.roundedBorder)
         }
+    }
+}
+
+private struct SummaryPromptEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var scope: PaperScope = .nearby
+    @State private var drafts: [PaperScope: String]
+    let save: ([PaperScope: String]) -> Void
+
+    init(prompts: [PaperScope: String], save: @escaping ([PaperScope: String]) -> Void) {
+        _drafts = State(initialValue: prompts)
+        self.save = save
+    }
+
+    var body: some View {
+        let selectedScope = scope
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Summary prompts").font(.headline)
+            Picker("Summary scope", selection: $scope) {
+                ForEach(PaperScope.allCases, id: \.self) { scope in Text(scope.title).tag(scope) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .accessibilityLabel("Summary scope")
+
+            TextEditor(text: Binding(
+                get: { drafts[selectedScope] ?? selectedScope.defaultSummaryPrompt },
+                set: { drafts[selectedScope] = $0 }
+            ))
+            .id(selectedScope)
+            .font(.system(size: 13))
+            .scrollContentBackground(.hidden)
+            .frame(height: 190)
+            .padding(5)
+            .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+            .accessibilityLabel("Summary prompt")
+
+            HStack(spacing: 8) {
+                Button("Restore default") { drafts[scope] = scope.defaultSummaryPrompt }
+                    .disabled(drafts[scope] == scope.defaultSummaryPrompt)
+                Spacer(minLength: 0)
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    save(drafts)
+                    dismiss()
+                }.buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(18)
+        .frame(width: 500)
     }
 }

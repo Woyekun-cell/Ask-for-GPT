@@ -4,7 +4,7 @@
   const XUL = 'http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul';
   const labels = {
     scope: ['范围', 'Scope'], current: ['当前页', 'Current page'], whole: ['整篇', 'Whole document'],
-    mode: ['显示', 'View'], mono: ['译文', 'Translation'], dual: ['中英对照', 'Side by side'],
+    mode: ['显示', 'View'], mono: ['译文', 'Translation'], dual: ['中英对照', 'Side by side'], stacked: ['页内双语', 'Bilingual on the page'],
     direction: ['方向', 'Direction'], 'en-zh': ['EN → 中', 'EN → 中'], 'zh-en': ['中 → EN', '中 → EN'],
     translate: ['翻译', 'Translate'], original: ['原文', 'Original'], hover: ['悬停释义', 'Hover dictionary'], resume: ['重开时提示阅读位置', 'Highlight reading position on reopen'],
     'progress-preparing': ['准备中', 'Preparing'], 'progress-translating': ['翻译中', 'Translating'],
@@ -22,8 +22,9 @@
       }
       return result;
     }
+    const displayMode = value => ['dual', 'stacked'].includes(value) ? value : 'mono';
     const normalized = value => ({ open: Boolean(value?.open), busy: Boolean(value?.busy), whole: Boolean(value?.whole),
-      mode: value?.mode === 'dual' ? 'dual' : 'mono', direction: value?.direction === 'zh-en' ? 'zh-en' : 'en-zh', progress: progressValue(value?.progress) });
+      mode: displayMode(value?.mode), direction: value?.direction === 'zh-en' ? 'zh-en' : 'en-zh', progress: progressValue(value?.progress) });
     const state = reader => normalized(actions.state(reader));
     function readerFor(body) {
       const details = body?.closest('item-details'), id = details?.tabID || details?.dataset?.tabId;
@@ -39,7 +40,7 @@
     function settings(reader) {
       if (!preferences.has(reader)) {
         const value = state(reader);
-        preferences.set(reader, { whole: value.whole, mode: value.mode, direction: value.direction });
+        preferences.set(reader, { whole: true, mode: value.mode, direction: value.direction });
         draftFields.set(reader, new Set());
       }
       return preferences.get(reader);
@@ -65,7 +66,7 @@
       const choice = settings(panel.reader);
       if (syncPreferences) {
         const drafts = draftFields.get(panel.reader);
-        for (const key of ['whole', 'mode', 'direction']) if (!drafts.has(key)) choice[key] = panel.state[key];
+        for (const key of ['mode', 'direction']) if (!drafts.has(key)) choice[key] = panel.state[key];
         panel.pending = false;
       }
       panel.scope.value = choice.whole ? 'whole' : 'current'; panel.mode.value = choice.mode; panel.direction.value = choice.direction;
@@ -110,7 +111,7 @@
       panel.progressMeter = doc.createElementNS('http://www.w3.org/1999/xhtml', 'progress'); panel.progressMeter.setAttribute('data-askgpt-control', 'progress-meter');
       panel.progressMeter.setAttribute('max', '100'); panel.progressMeter.setAttribute('style', 'width: 100%;');
       panel.progressGroup.append(panel.progressLabel, panel.progressMeter); container.appendChild(panel.progressGroup);
-      panel.mode = menu('mode', [['mono', 'mono'], ['dual', 'dual']]);
+      panel.mode = menu('mode', [['mono', 'mono'], ['dual', 'dual'], ['stacked', 'stacked']]);
       panel.direction = menu('direction', [['en-zh', 'en-zh'], ['zh-en', 'zh-en']]);
       panel.hover = localized(xul(doc,'checkbox'),'hover','label');
       panel.hover.setAttribute('data-askgpt-control','hover');container.appendChild(panel.hover);
@@ -128,14 +129,19 @@
       listen(panel, panel.direction, 'command', () => { if (current(panel)) { choice.direction = panel.direction.value === 'zh-en' ? 'zh-en' : 'en-zh'; draftFields.get(reader).add('direction'); } });
       listen(panel, panel.mode, 'command', () => {
         if (!current(panel)) return;
-        choice.mode = panel.mode.value === 'dual' ? 'dual' : 'mono'; draftFields.get(reader).add('mode'); actions.setMode(reader, choice.mode);
+        choice.mode = displayMode(panel.mode.value);
+        if (!state(reader).open) draftFields.get(reader).add('mode');
+        actions.setMode(reader, choice.mode);
       });
       listen(panel, panel.translate, 'command', () => {
         if (!current(panel) || panel.pending || state(reader).busy) return;
         panel.pending = true; update(panel);
-        draftFields.get(reader).clear();
+        const drafts = draftFields.get(reader);
+        const request = { ...choice, mode: drafts.has('mode') ? choice.mode : 'mono' };
+        choice.whole = true;
+        drafts.clear();
         let result;
-        try { result = actions.translate(reader, { ...choice }); }
+        try { result = actions.translate(reader, request); }
         catch (_) { panel.pending = false; update(panel); return; }
         void Promise.resolve(result).catch(() => {}).finally(() => { panel.pending = false; update(panel); });
       });

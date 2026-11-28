@@ -129,7 +129,7 @@ class ServiceFailureDiagnosticTests(unittest.TestCase):
     def monitor(self, result):
         job = self.manager.begin()
         job.source_pages, job.page_count = [1, 10], 12
-        job.process = SimpleNamespace(wait=lambda: 1, stdin=None)
+        job.process = SimpleNamespace(wait=lambda timeout: 1, stdin=None)
         atomic_json(job.directory / "result.json", result)
         with patch.object(server, "_finish_owned_group"):
             self.manager._monitor(job)

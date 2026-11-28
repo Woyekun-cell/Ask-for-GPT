@@ -2,17 +2,17 @@
 
 [返回首页](../README.md) · [macOS 安装](INSTALL.macOS.zh-CN.md) · [Windows 安装](INSTALL.Windows.zh-CN.md) · [Zotero 完整指南](ZOTERO.zh-CN.md) · [翻译后端配置](TRANSLATION-BACKENDS.zh-CN.md)
 
-Ask for GPT 提供 Windows 和 macOS 两个版本，把查词、翻译和提问放在当前阅读环境中。下面按使用流程查看 macOS版的阅读与写作界面，Windows版的安装与功能范围见[Windows 指南](INSTALL.Windows.zh-CN.md)。
+Ask for GPT 提供 Windows 和 macOS 两个版本，把查词、翻译和提问放在当前阅读环境中。下面按使用流程查看 macOS版的阅读界面，Windows版的安装与功能范围见[Windows 指南](INSTALL.Windows.zh-CN.md)。
 
 <a id="feature-overview"></a>
 
-## 全功能概览 · English narration
+## 1.1.55 版功能概览 · English narration
 
 [![观看完整功能介绍](images/feature-overview-cover.png)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.55/Ask-for-GPT-feature-overview-en.mp4)
 
 [播放 / 下载完整视频](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.55/Ask-for-GPT-feature-overview-en.mp4) · [English transcript](demo-source/feature-overview-en.md) · [素材与版本记录](images/feature-overview-provenance.json)
 
-视频按完整使用流程介绍查词、Local/GPT/Explain、选段提问、Chrome 网页翻译、Zotero 原文/译文/对照、词组对应、原生标注、阅读控制、图表预览与写作建议。英文旁白为本机 Samantha 合成。镜头中的 `Earlier Zotero capture` 为此前真实宿主截图；`Native interface preview` 为注入演示数据的原生视图渲染；`Feature guide` 用于说明问答和 Chrome 流程。素材身份始终保留，未将预览当作实际 AI 结果。
+这段历史视频介绍查词、Local/GPT/Explain、选段提问、Chrome 网页翻译、Zotero 原文/译文/对照、词组对应、原生标注、阅读控制和图表预览。视频中的写作建议为旧版功能。英文旁白为本机 Samantha 合成。镜头中的 `Earlier Zotero capture` 为此前真实宿主截图；`Native interface preview` 为注入演示数据的原生视图渲染；`Feature guide` 用于说明问答和 Chrome 流程。素材身份始终保留，未将预览当作实际 AI 结果。
 
 Zotero 较早截图使用 Liao et al., [A draft human pangenome reference](https://doi.org/10.1038/s41586-023-05896-x), Nature (2023), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)；右侧为机器译文及排版改编。当前阅读操作片段沿用下方 1.1.55 实录及论文署名。完整视频为 macOS 产品介绍，Windows 下载与验证范围仍见独立指南。Apple Local 翻译需受支持的 macOS 与系统语言资源；AI 功能使用个人 Codex 连接。
 
@@ -98,12 +98,6 @@ Chrome 网页在原段落旁插入译文，优先处理视口附近内容，向�
 
 macOS 的 **PDF · 原阅读器**菜单把生成的 PDF 交回 Preview 或 WPS 打开，支持本页或整份、只看译文或原文＋译文、两个翻译方向，以及最近译文、恢复原文和取消翻译。
 
-## 写作时查看一处修改
-
-![Word 原生拼写建议卡](images/writing.png)
-
-建议卡展示原文与拟替换内容。你可以替换、忽略或加入词典；处理正文前先看清修改。Word 和 WPS 的具体功能范围见安装手册。
-
 ## 设置模型与快捷键
 
 ![Ask for GPT 设置](images/settings.png)
@@ -116,4 +110,4 @@ macOS 的 **PDF · 原阅读器**菜单把生成的 PDF 交回 Preview 或 WPS �
 
 双语阅读实机图取自 Liao 等的 [A draft human pangenome reference](https://doi.org/10.1038/s41586-023-05896-x)（Nature, 2023；[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），中文译文与排版由 Ask for GPT 生成。原文和许可见[官方 PMC 全文](https://pmc.ncbi.nlm.nih.gov/articles/PMC10172123/)；截图环境见[实机图来源](images/zotero/live-provenance.json)。
 
-本页 PDF 图全部来自真实文献窗口。此次补拍了双向划词与原生八色面板、独立图片预览、放大及导出成功状态。未为截图保存新标注；悬停释义弹窗与重开位置提示仍未补拍。截图环境为 macOS / Ask for GPT 1.1.37 / Zotero 9.0.6 / 插件 0.3.76，显示已有的单页中文译本，不代表整篇翻译验收。主程序与写作图保留原来源记录：[主程序图来源](images/provenance.json)。安装包和版本信息见[发行页](https://github.com/Woyekun-cell/Ask-for-GPT/releases/tag/v1.1.38)。
+本页 PDF 图全部来自真实文献窗口。此次补拍了双向划词与原生八色面板、独立图片预览、放大及导出成功状态。未为截图保存新标注；悬停释义弹窗与重开位置提示仍未补拍。截图环境为 macOS / Ask for GPT 1.1.37 / Zotero 9.0.6 / 插件 0.3.76，显示已有的单页中文译本，不代表整篇翻译验收。主程序图保留原来源记录：[主程序图来源](images/provenance.json)。安装包和版本信息见[发行页](https://github.com/Woyekun-cell/Ask-for-GPT/releases/tag/v1.1.38)。

@@ -25,12 +25,12 @@ async function until(condition, message, timeout = 4000) {
 }
 function event() { let callback; return { addListener(value) { callback = value; }, fire(...args) { return callback?.(...args); } }; }
 function workerHarness(options = {}) {
-  const values = {}, calls = [], deliveries = [], outputs = [];
+  const values = {}, calls = [], deliveries = [], outputs = [], badges = [], titles = [];
   const tab = { id: 7, active: true, url: 'https://fixture.test/paper' };
   const tabs = new Map([[tab.id, tab]]);
   const events = { message: event(), action: event(), command: event(), removed: event(), updated: event(), activated: event() };
   const chrome = {
-    runtime: { id: identity.chromeExtensionID, getURL: name => `chrome-extension://${identity.chromeExtensionID}/${name}`, onMessage: events.message },
+    runtime: { id: identity.chromeExtensionID, getManifest: () => manifest, getURL: name => `chrome-extension://${identity.chromeExtensionID}/${name}`, onMessage: events.message },
     storage: { session: {
       async get(key) { return key == null ? structuredClone(values) : { [key]: structuredClone(values[key]) }; },
       async set(next) { Object.assign(values, structuredClone(next)); },
@@ -43,7 +43,7 @@ function workerHarness(options = {}) {
       await options.inject?.(tabs.get(input.target.tabId));
       return [{ frameId: 0, documentId: 'doc-' + input.target.tabId }];
     } },
-    action: { onClicked: events.action, async setBadgeText() {}, async setTitle() {} },
+    action: { onClicked: events.action, async setBadgeText(value) { badges.push(value); }, async setTitle(value) { titles.push(value); } },
     commands: { onCommand: events.command }
   };
   const configuration = { version: 1, endpoint: 'http://127.0.0.1:43792', token: SECRET,
@@ -76,7 +76,7 @@ function workerHarness(options = {}) {
   function translation(session, extra = {}) {
     return { type: 'INLINE_TRANSLATE', sessionId: session.id, id: 'fixture-1', text: 'The response was not significant (P > 0.05).', source: 'en', target: 'zh-Hans', ...extra };
   }
-  return { values, tab, tabs, events, calls, deliveries, outputs, request, start, translation };
+  return { values, tab, tabs, events, calls, deliveries, outputs, badges, titles, request, start, translation };
 }
 function heldFetch(_url, init) {
   return new Promise((_resolve, reject) => {
@@ -85,6 +85,32 @@ function heldFetch(_url, init) {
   });
 }
 async function workerChecks() {
+  const oneClick = workerHarness();
+  await oneClick.start();
+  oneClick.events.action.fire(oneClick.tab);
+  await until(() => oneClick.deliveries.some(value => value.message.type === 'INLINE_RESTORE'), 'second click did not restore the current page');
+  assert.equal(Object.keys(oneClick.values).length, 0);
+  oneClick.events.command.fire('toggle-inline', oneClick.tab);
+  await until(() => oneClick.deliveries.filter(value => value.message.type === 'INLINE_START').length === 2,
+    'translation shortcut did not start the same action');
+  assert.equal(await oneClick.request({ type: 'WEB_OPEN' }), null);
+  assert.equal(await oneClick.request({ type: 'WEB_CHAT' }), null);
+  checks.worker_click_starts_second_click_restores_shortcut_uses_same_action = true;
+
+  const local = workerHarness();
+  local.tab.url = 'file:///fixture/bilingual-paper.html';
+  local.events.action.fire(local.tab);
+  await until(() => local.titles.length > 0, 'local HTML did not update the action tooltip');
+  assert.match(local.titles.at(-1).title, /中文／EN／对照/);
+  assert.equal(local.badges.at(-1).text, '');
+  assert.equal(local.deliveries.length, 0);
+  assert.equal(local.calls.length, 0);
+  local.tab.url = 'https://fixture.test/article';
+  local.events.updated.fire(local.tab.id, { status: 'loading' }, local.tab);
+  await until(() => local.titles.at(-1).title === manifest.action.default_title, 'tab navigation did not clear the old tooltip');
+  await local.start();
+  await until(() => local.badges.at(-1).text === 'ON', 'web translation did not activate after leaving local HTML');
+  checks.local_html_has_language_hint_and_leaves_web_translation_available = true;
   const harness = workerHarness();
   const noSession = await harness.request(harness.translation({ id: 'invented' }));
   assert.equal(noSession.code, 'INACTIVE'); assert.equal(harness.calls.length, 0);
@@ -394,6 +420,23 @@ async function domChecks(JSDOM) {
     assert.equal(basic.window.document.querySelectorAll('[data-askgpt-inline-owned]').length, 0);
     assert.equal(a.outerHTML, original); assert.equal(a.firstChild, node);
     checks.dom_restore_removes_only_owned_nodes_and_injection_is_idempotent = true;
+    const wholePage = fixture('<main><p id="far">Far below the fold.</p><p id="current">Currently visible paragraph.</p><p id="next">Nearby paragraph.</p></main>');
+    const rect = wholePage.window.Element.prototype.getBoundingClientRect;
+    wholePage.window.Element.prototype.getBoundingClientRect = function () {
+      if (this.tagName !== 'P') return rect.call(this);
+      const top = { far: 5100, current: 38, next: 880 }[this.id];
+      return { top, bottom: top + 28, left: 0, right: 300, width: 300, height: 28 };
+    };
+    wholePage.start();
+    await until(() => wholePage.translations().length === 3, 'whole page did not translate without scrolling');
+    assert.deepEqual(wholePage.calls.map(call => call.text),
+      ['Currently visible paragraph.', 'Nearby paragraph.', 'Far below the fold.']);
+    wholePage.window.dispatchEvent(new wholePage.window.Event('scroll'));
+    await wait(150);
+    assert.equal(wholePage.calls.length, 3, 'scrolling repeated an already translated paragraph');
+    wholePage.send({ type: 'INLINE_RESTORE', sessionId: 'synthetic-session' });
+    assert.equal(wholePage.translations().length, 0);
+    checks.dom_single_start_translates_page_without_scrolling_prioritizes_viewport_and_does_not_repeat_work = true;
     const exclusions = fixture(`<main>
       <p>Ordinary visible response 0.05.</p><nav><p>Navigation secret text</p></nav>
       <section style="display:none"><p style="display:block">Hidden ancestor secret text</p></section>
@@ -629,6 +672,10 @@ async function domChecks(JSDOM) {
   assert(!manifest.web_accessible_resources); assert(!fs.existsSync(path.join(browser, 'connection.local.json')));
   assert(!contentSource.includes('innerHTML')); assert(!contentSource.includes('connection.local.json'));
   checks.manifest_stable_identity_minimal_permissions_no_real_token_and_syntax = true;
+  assert(!Object.hasOwn(manifest.action, 'default_popup'));
+  assert.deepEqual(Object.keys(manifest.commands), ['toggle-inline']);
+  assert.equal(manifest.commands['toggle-inline'].suggested_key.mac, 'Alt+Shift+X');
+  checks.manifest_action_is_direct_and_only_translation_shortcut_is_exposed = true;
   await workerChecks();
   let JSDOM;
   try { ({ JSDOM } = require(path.join(root, 'work/browser-inline-test/node_modules/jsdom'))); }

@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import os
 
 public enum ZoteroPaperShortcut {
     private static let endpoint = URL(string: "http://127.0.0.1:23119/askgpt/paper")!
@@ -19,8 +20,12 @@ public enum ZoteroPaperShortcut {
         let session = URLSession(configuration: options, delegate: NoRedirects(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let (bytes, response) = try await session.bytes(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200,
-              response.expectedContentLength <= maximumAcknowledgmentBytes else { throw Failure.response }
+        guard let http = response as? HTTPURLResponse else { throw Failure.response }
+        Logger(subsystem: "local.askgpt.reader", category: "hotkey")
+            .info("Zotero paper shortcut response status=\(http.statusCode, privacy: .public)")
+        guard http.statusCode == 200, response.expectedContentLength <= maximumAcknowledgmentBytes else {
+            throw Failure.response
+        }
         var data = Data()
         for try await byte in bytes {
             guard data.count < maximumAcknowledgmentBytes else { throw Failure.response }
@@ -54,7 +59,7 @@ public enum ZoteroPaperShortcut {
 
     private enum Failure: Error { case challenge, response }
 
-    private final class NoRedirects: NSObject, URLSessionTaskDelegate {
+    final class NoRedirects: NSObject, URLSessionTaskDelegate {
         func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                         newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
             completionHandler(nil)

@@ -7,12 +7,14 @@ struct PDFBatchTranslatorTests {
         String(decoding: try JSONSerialization.data(withJSONObject: ["translations": rows]), as: UTF8.self)
     }
 
-    @Test func scientificPDFUsesThePreciseModelWithBoundedReasoningAndExistingCLI() {
-        let chat = CodexSettings(cliPath: "/custom/reader/codex", model: "gpt-6.1-sol", reasoningEffort: "high")
-        let configured = PDFBatchConfiguration.settings(from: chat)
-        #expect(configured.cliPath == chat.cliPath)
-        #expect(configured.model == "gpt-6.1-sol" && configured.reasoningEffort == "low")
-        #expect(chat.reasoningEffort == "high")
+    @Test func scientificPDFUsesTheActiveModelAndReasoning() {
+        var chat = CodexSettings(cliPath: "/custom/reader/codex", model: "gpt-6.2-sol", reasoningEffort: "medium")
+        let submitted = PDFBatchConfiguration.settings(from: chat)
+        #expect(submitted == chat)
+        chat.model = "another-model"
+        chat.reasoningEffort = "high"
+        #expect(PDFBatchConfiguration.settings(from: chat) == chat)
+        #expect(submitted.model == "gpt-6.2-sol" && submitted.reasoningEffort == "medium")
     }
 
     @Test func wholeParagraphOutputMovesAnchorsWithThePredicateInsteadOfUsingFixedFragmentPositions() throws {
@@ -37,6 +39,19 @@ struct PDFBatchTranslatorTests {
             #expect(throws: PDFBatchTranslationError.invalidResponse) { try PDFBatchTranslator.decode(response(["p0000": bad]), source: source) }
         }
         #expect(throws: PDFBatchTranslationError.invalidResponse) { try PDFBatchTranslator.decode(response(["p0000": "<i>译文</i>"]), source: [.init(id: "a", text: "Source.")]) }
+    }
+
+    @Test func richTextKeepsVisibleEmphasisAndSameFormulaOwnership() throws {
+        let source = [PDFTranslationSegment(id: "a", text: "Use <b0>red labels</b0>, <b2>italic labels</b2> and {v3}.")]
+        let valid = "用<b2>斜体标记</b2>和<b0>红色标记</b0>，还有{v3}。"
+        #expect(try PDFBatchTranslator.decode(response(["p0000": valid]), source: source)[0].text == valid)
+        for bad in ["用<b2>斜体标记</b2>和<b0> </b0>红色标记，另有{v3}。",
+                    "用<b0>红色标记<b2>斜体标记</b2></b0>，还有{v3}。",
+                    "用<b2>斜体标记{v3}</b2>和<b0>红色标记</b0>。"] {
+            #expect(throws: PDFBatchTranslationError.invalidResponse) {
+                try PDFBatchTranslator.decode(response(["p0000": bad]), source: source)
+            }
+        }
     }
 
     @Test func unbalancedOrUnknownOriginalStylesRemainConservativelyCompatible() throws {
@@ -96,17 +111,64 @@ struct PDFBatchTranslatorTests {
         #expect(throws: PDFBatchTranslationError.invalidResponse) { try PDFBatchTranslator.decode(response(["p0000": "有2万个样本。"]), source: [.init(id: "a", text: "There were 20,000 samples.")]) }
     }
 
-    @Test func numericFailureRetriesOnceWithOnlyTheOwningParagraphHint() async throws {
-        let backend = PDFBatchBackendFixture(responses: [try response(["p0000": "有2个样本。"]), try response(["p0000": "有20,000个样本。"])]), translator = PDFBatchTranslator(backend: backend)
-        let result = try await translator.translate([.init(id: "private-source-id", text: "There were 20,000 samples.")], source: "en", target: "zh-Hans")
-        #expect(result.translations[0].text == "有20,000个样本。")
+    @Test func signedScientificExponentsAreValidatedAndRestoredAsOneLiteral() async throws {
+        let source = [PDFTranslationSegment(id: "a", text: "P = 2.4 × 10−5 and Q = １．５Ｅ−４.")]
+        let equivalent = "P=2.4×10⁻⁵，Q=1.5e-4。"
+        #expect(try PDFBatchTranslator.decode(response(["p0000": equivalent]), source: source)[0].text == equivalent)
+        #expect(throws: PDFBatchTranslationError.invalidResponse) {
+            try PDFBatchTranslator.decode(response(["p0000": "P=2.4×10+5，Q=1.5e-4。"]), source: source)
+        }
+        let backend = PDFBatchBackendFixture(responses: [
+            try response(["p0000": "P=2.4×10+5，Q=1.5e-4。"]),
+            try response(["p0000": "P={n0000_0}，Q={n0000_1}。"])
+        ])
+        let translator = PDFBatchTranslator(backend: backend)
+        let translated = try await translator.translate(source, source: "en", target: "zh-Hans")
+        #expect(translated.translations[0].text == "P=2.4 × 10−5，Q=１．５Ｅ−４。")
+        #expect(await backend.inputs.count == 2)
+        await translator.shutdown()
+    }
+
+    @Test func numericalRepairUsesOnlyFailedParagraphsAndRestoresExactSourceLiterals() async throws {
+        let source: [PDFTranslationSegment] = [
+            .init(id: "first", text: "Figure 3 shows two cohorts."),
+            .init(id: "private-source-id", text: "Chr 6: 32,477,000–32,477,500; <b2>−1.50</b2> {v3}."),
+            .init(id: "third", text: "Samples LSCC1, -3 and -6; score > 1.40.")
+        ]
+        let first = try response(["p0000": "图3显示两个队列。", "p0001": "染色体6上的32,477,000–32,477,400；<b2>−1.50</b2> {v3}。", "p0002": "样本LSCC1、LSCC3和LSCC6；得分大于1.4。"])
+        let repair = try response(["p0001": "染色体{n0001_0}上的{n0001_1}–{n0001_2}；<b2>{n0001_3}</b2> {v3}。", "p0002": "样本{n0002_0}、{n0002_1}和{n0002_2}；得分大于{n0002_3}。"])
+        let backend = PDFBatchBackendFixture(responses: [first, repair])
+        let translator = PDFBatchTranslator(backend: backend)
+        let result = try await translator.translate(source, source: "en", target: "zh-Hans")
+        #expect(result.translations.map(\.id) == source.map(\.id))
+        #expect(result.translations.map(\.text) == ["图3显示两个队列。", "染色体6上的32,477,000–32,477,500；<b2>−1.50</b2> {v3}。", "样本LSCC1、-3和-6；得分大于1.40。"])
         let inputs = await backend.inputs, instructions = await backend.instructions
-        #expect(inputs.count == 2 && inputs[0] == inputs[1])
-        try #require(instructions.count == 2)
-        #expect(instructions[0] != instructions[1] && instructions[1].contains("violated numeric ownership in paragraph p0000"))
+        try #require(inputs.count == 2 && instructions.count == 2)
+        let retry = try #require(JSONSerialization.jsonObject(with: Data(inputs[1].utf8)) as? [String: Any])
+        let rows = try #require(retry["quoted_segments"] as? [[String: Any]])
+        #expect(rows.compactMap { $0["id"] as? String } == ["p0001", "p0002"])
+        #expect(rows[0]["numeric_anchors"] as? [String: String] == [
+            "{n0001_0}": "6", "{n0001_1}": "32,477,000", "{n0001_2}": "32,477,500", "{n0001_3}": "−1.50"
+        ])
         #expect(!instructions[1].contains("private-source-id"))
+        #expect(await backend.released == ["page-1", "page-2"])
         #expect(await translator.lastValidationReason == nil)
         await translator.shutdown()
+    }
+
+    @Test func numericalRepairRejectsMissingForeignDuplicatedAndInventedValues() async throws {
+        let first = try response(["p0000": "观察到33个病例。"])
+        for broken in ["观察到病例。", "观察到{n0001_0}个病例。", "观察到{n0000_0}、{n0000_0}个病例。", "观察到{n0000_0}个病例，另有88例。"] {
+            let backend = PDFBatchBackendFixture(responses: [first, try response(["p0000": broken])])
+            let translator = PDFBatchTranslator(backend: backend)
+            do {
+                _ = try await translator.translate([.init(id: "a", text: "Observed 34 cases.")], source: "en", target: "zh-Hans")
+                Issue.record("Numerically unsafe repair was accepted")
+            } catch { #expect(error as? PDFBatchTranslationError == .invalidResponse) }
+            #expect(await translator.lastValidationReason == .content)
+            #expect(await backend.inputs.count == 2)
+            await translator.shutdown()
+        }
     }
 
     @Test func numericOnlyParagraphsRemainExactWithoutAModelSession() async throws {

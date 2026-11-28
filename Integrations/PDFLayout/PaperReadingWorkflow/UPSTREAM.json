@@ -1,0 +1,14 @@
+{
+  "workflow": {
+    "name": "paper-reading-workflow",
+    "source": "User-provided paper-reading-workflow.zip, 2026-11-21",
+    "copied": ["SKILL.md", "references", "assets", "scripts"],
+    "localAdaptation": "The evidence checker recognizes standalone English number words from zero to nineteen in exact source witnesses."
+  },
+  "renderer": {
+    "repo": "https://github.com/nicobailon/visual-explainer",
+    "revision": "9d5f880b7e8e0a9a80c890b8e1bb6918b68481ad",
+    "license": "MIT",
+    "notes": "Paper renderer and its kit/plan runtime dependencies, unmodified. Includes the upstream Pele bundle with its license."
+  }
+}

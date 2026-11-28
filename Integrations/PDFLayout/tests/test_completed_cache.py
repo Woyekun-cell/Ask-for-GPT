@@ -92,6 +92,16 @@ class WholeDocumentRangeCacheTests(unittest.TestCase):
             self.assertEqual((whole.directory / "mono.pdf").read_bytes(), translated)
             self.assertIsNotNone(manager._cached_job(whole.cache_info["cacheKey"]))
 
+    def test_pre_style_output_stays_downloadable_but_is_not_reused_for_a_new_translation(self):
+        whole = self.install_whole(revision=server.PRE_STYLE_OUTPUT_REVISION)
+        manager = server.JobManager(self.root / "cache", Path(sys.executable),
+            worker_script=self.worker, ready_override=True)
+        self.managers.append(manager)
+        self.assertTrue(manager.get(whole.id).reused_legacy)
+        placeholder, result = self.submit("all", manager=manager)
+        self.assertEqual(result["id"], placeholder.id)
+        self.assertNotEqual(result["id"], whole.id)
+
     def test_export_guard_allows_reverse_translation_and_rejects_changed_cache_proof(self):
         whole = self.install_whole(alignment=True)
         translated = (whole.directory / "mono.pdf").read_bytes()
@@ -191,6 +201,20 @@ class WholeDocumentRangeCacheTests(unittest.TestCase):
         with patch.object(server, "_open_pdf_descriptor", side_effect=lambda handle: open_verified(handle, windows=True)) as opened:
             server.JobManager._validate_legacy_outputs(whole.directory, [0, 1, 2, 3], signatures, None)
         self.assertEqual(opened.call_count, 2)
+
+    def test_historical_back_matter_is_readable_but_a_new_request_does_not_reuse_it(self):
+        import pymupdf
+        with pymupdf.open(stream=self.pdf, filetype="pdf") as document:
+            document[3].insert_text((25, 135), "References", fontname="hebo")
+            self.pdf = document.tobytes()
+        old = self.install_whole(revision=server.PRE_BODY_ONLY_OUTPUT_REVISION)
+        legacy = self.install_whole(revision=server.LEGACY_OUTPUT_REVISIONS[0])
+        fresh = server.JobManager(self.manager.cache_root, Path(sys.executable),
+            worker_script=self.worker, ready_override=True)
+        self.managers.append(fresh)
+        for job in (old, legacy):
+            self.assertEqual(fresh.get(job.id).cache_info["revision"], job.cache_info["revision"])
+        self.assert_miss(manager=fresh, pages="all")
 
     def test_verified_old_generations_reopen_without_retranslation_and_keep_their_provenance(self):
         for revision in ("pdf-layout-gpt-v4-aligned", "pdf-layout-gpt-v5-aligned-visual", "pdf-layout-gpt-v6-paragraph-isolated"):

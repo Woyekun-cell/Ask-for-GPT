@@ -7,13 +7,16 @@ public struct PaperChatRecord: Codable, Equatable, Sendable {
     public var nearby: [ChatMessage]
     public var whole: [ChatMessage]
     public var documentDigest: String?
+    public var contextCheckpoints: [String: ChatContextCheckpoint]?
 
     public init(lastScope: String = "nearby", nearby: [ChatMessage] = [],
-                whole: [ChatMessage] = [], documentDigest: String? = nil) {
+                whole: [ChatMessage] = [], documentDigest: String? = nil,
+                contextCheckpoints: [String: ChatContextCheckpoint]? = nil) {
         self.lastScope = lastScope
         self.nearby = nearby
         self.whole = whole
         self.documentDigest = documentDigest
+        self.contextCheckpoints = contextCheckpoints
     }
 }
 

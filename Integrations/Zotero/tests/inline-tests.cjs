@@ -189,7 +189,7 @@ function transportFixture(request) {
   assert.equal(layer.frame.parentNode,null);assert.equal(f.viewer.style.getPropertyValue('visibility'),'visible');assert.equal(f.renders.length,0);assert(f.destroyed.includes('output'));f.restore();
  });
  async function settle(predicate){for(let i=0;i<100;i++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,2));}assert.fail('PDF fixture did not settle');}
- function controllerFixture(request,{preferences=null,controllerAdapter=adapter,scheduler=null,readText=null,alignmentWork=false,ensurePDFReady=null,mac=false}={}){
+ function controllerFixture(request,{preferences=null,controllerAdapter=adapter,scheduler=null,readText=null,alignmentWork=false,ensurePDFReady=null,mac=false,buildBilingual=null}={}){
   // Historical controller fixtures predate the layout route. Make their
   // old-service behavior an explicit 404 rather than malformed modern JSON.
   const transport=transportFixture(async(method,url,options)=>{if(url.endsWith('/alignment-work')&&!alignmentWork)return json({error:'not_found'},404);if(!url.endsWith('/alignment-layout.json'))return request(method,url,options);let response;try{response=await request(method,url,options);}catch(error){if(!String(error.message).startsWith('Unexpected'))throw error;return {status:404,responseText:'{"error":"not_found"}'};}let value;try{value=JSON.parse(response.responseText);}catch(_){}return value?.id&&value?.state&&!value.schema?{status:404,responseText:'{"error":"not_found"}'}:response;}),layout=layoutFixture(),main=new DOM.Window(),events=new Map(),readerEvents=new Map(),reads=[],diagnostics=[];
@@ -209,6 +209,7 @@ function transportFixture(request) {
   if(scheduler){deps.setTimer=scheduler.set;deps.clearTimer=scheduler.clear;}
   if(readText)deps.readText=readText;
   if(ensurePDFReady)deps.ensurePDFReady=ensurePDFReady;
+  if(buildBilingual)deps.buildBilingual=buildBilingual;
   const plugin=controllerAdapter.create(deps);return {...layout,transport,plugin,reader,events,readerEvents,reads,pdf,alerts,diagnostics,server:deps.Zotero.Server,focus:deps.Services.focus,tabEvent:(event,ids=[reader.tabID])=>observer?.notify(event,'tab',ids),get unregister(){return unregister;}};
  }
  function retainedInputFixture(request,options={}){
@@ -241,10 +242,10 @@ function transportFixture(request) {
   const f=localVersionFixture(async()=>assert.fail('cached opening cannot submit a translation'),async()=>{loads++;return storedVersion();},undefined,null,{ensurePDFReady:async(_connection,isCurrent)=>{current=isCurrent;entered.resolve();await gate.promise;}});
   try{f.plugin.start();await f.plugin.toggle(f.reader);await entered.promise;assert.equal(loads,0);assert.equal(f.plugin.state(f.reader).busy,true);f.plugin.restore(f.reader);assert.equal(current(),false);gate.resolve();await new Promise(setImmediate);assert.equal(loads,0);assert.equal(f.plugin.state(f.reader).open,false);assert.equal(f.transport.requests.length,0);}finally{gate.resolve();f.plugin.shutdown();f.restore();}
  });
- await check('saved Chinese version loads in the existing side by side session without a new tab or translation job',async()=>{
+ await check('saved Chinese version opens as the full translated PDF without a new tab or translation job',async()=>{
   const f=localVersionFixture(async()=>{throw Error('local PDF must not use transport');},async()=>storedVersion());
   f.output.numPages=3;f.plugin.start();await f.plugin.toggle(f.reader);await settle(()=>!f.plugin.state(f.reader).busy);
-  assert.equal(f.plugin.state(f.reader).mode,'dual');assert.equal(f.plugin.state(f.reader).whole,true);assert.equal(f.plugin.state(f.reader).open,true);
+  assert.equal(f.plugin.state(f.reader).mode,'mono');assert.equal(f.plugin.state(f.reader).whole,true);assert.equal(f.plugin.state(f.reader).open,true);
   assert.equal(f.opened.length,0);assert.equal(f.transport.requests.length,0);assert.equal(f.viewer.style.getPropertyValue('visibility'),'hidden');
   f.plugin.shutdown();f.restore();
  });
@@ -255,16 +256,16 @@ function transportFixture(request) {
   const toolbar=toolbarFixture(f),controls=toolbar.doc.createElementNS('http://www.w3.org/1999/xhtml','span');let disposals=0;
   const layer={visible:false,currentSourcePage:1,prepareOutput(){},setProgress(){},setAnnotationStatus(){},attachToolbar(host){host.appendChild(controls);return true;},async showOutput(data,pages,mode,mapping){shows.push({data,pages,mode,mapping});this.visible=true;},showOriginal(){this.visible=false;},restoreOriginal(){this.visible=false;},dispose(){disposals++;controls.remove();}};
   native.canMount=()=>true;native.mount=async()=>layer;f.reader._iframeWindow.requestAnimationFrame=fn=>{frames.push(fn);return frames.length;};f.reader._iframeWindow.cancelAnimationFrame=()=>{};
-  try{f.plugin.start();await f.plugin.toggle(f.reader);await settle(()=>!f.plugin.state(f.reader).busy);assert.equal(shows[0].mode,'dual');assert.deepEqual([...shows[0].data],[...bytes()]);assert.equal(controls.parentNode,toolbar.host.children[0]);assert.equal(disposals,0);assert.equal(f.opened.length,0);assert.equal(frames.length,1);
+  try{f.plugin.start();await f.plugin.toggle(f.reader,{mode:'dual'});await settle(()=>!f.plugin.state(f.reader).busy);assert.equal(shows[0].mode,'dual');assert.deepEqual([...shows[0].data],[...bytes()]);assert.equal(controls.parentNode,toolbar.host.children[0]);assert.equal(disposals,0);assert.equal(f.opened.length,0);assert.equal(frames.length,1);
    await f.plugin.setMode(f.reader,'original');assert.equal(controls.parentNode,toolbar.host.children[0]);await f.plugin.setMode(f.reader,'dual');assert.equal(shows[1].data,shows[0].data);assert.equal(probes,2,'explicit cached-mode opening rechecks the helper after an update');assert.equal(f.transport.requests.filter(r=>r.method==='POST'||r.url.endsWith('.pdf')).length,0);
   }finally{native.canMount=original.canMount;native.mount=original.mount;f.plugin.shutdown();f.restore();}
  });
- await check('passive legacy local Chinese PDF opens native dual with no missing-job request or model and keeps its own annotations',async()=>{
+ await check('passive legacy local Chinese PDF opens native mono with no missing-job request or model and keeps its own annotations',async()=>{
   const native=require('../content/pdf-native-view.js'),original={canMount:native.canMount,mount:native.mount},shows=[],progress=[],store={key:'owned-chinese-store'};let actions;
   const f=localVersionFixture(async()=>assert.fail('legacy local PDF cannot use backend'),async()=>({...storedVersion(),alignmentKnownMissing:true}),async()=>({id:42}),async()=>store),toolbar=toolbarFixture(f),control=toolbar.doc.createElementNS('http://www.w3.org/1999/xhtml','span');
   const layer={visible:false,currentSourcePage:1,nativeView:{},scrollLinked:true,prepareOutput(){},setProgress(){},setAnnotationStatus(){},setAlignmentProgress(value){progress.push(value);},attachToolbar(host){host.appendChild(control);return true;},async showOutput(data,pages,mode,mapping,options){shows.push({data,pages,mode,mapping,options});this.visible=true;},showOriginal(){this.visible=false;},restoreOriginal(){this.visible=false;},dispose(){this.visible=false;control.remove();},retrySelection(){return false;}};
   native.canMount=()=>true;native.mount=async(_context,_css,value)=>{actions=value;return layer;};
-  try{f.plugin.start();await f.plugin.toggle(f.reader);await settle(()=>!f.plugin.state(f.reader).busy);assert.equal(shows.length,1,'legacy local bytes must reach the native dual reader');assert.equal(shows[0].mode,'dual');assert.equal(shows[0].mapping,null);assert.deepEqual({...shows[0].options},{geometryOnly:true});assert.equal(actions.translatedAnnotations(),store);assert.equal(control.parentNode,toolbar.host.children[0]);assert.equal(actions.align(1,{explicit:true,selection:{page:1,paragraph:'p',side:'source',text:'text',rects:[[0,0,10,10]]}}),'unavailable');actions.page(2);await actions.resume();await f.plugin.setMode(f.reader,'original');await f.plugin.setMode(f.reader,'mono');await f.plugin.setMode(f.reader,'dual');assert.equal(f.transport.requests.length,0);assert.equal(f.opened.length,0);assert(shows.every(value=>value.mapping===null&&value.options?.geometryOnly===true));assert(shows.every(value=>value.data===shows[0].data));assert(progress.every(value=>value===null),'legacy has no invented background progress');assert.equal(control.parentNode,toolbar.host.children[0]);}finally{native.canMount=original.canMount;native.mount=original.mount;f.plugin.shutdown();f.restore();}
+  try{f.plugin.start();await f.plugin.toggle(f.reader);await settle(()=>!f.plugin.state(f.reader).busy);assert.equal(shows.length,1,'legacy local bytes must reach the native mono reader');assert.equal(shows[0].mode,'mono');assert.equal(shows[0].mapping,null);assert.deepEqual({...shows[0].options},{geometryOnly:true});assert.equal(actions.translatedAnnotations(),store);assert.equal(control.parentNode,toolbar.host.children[0]);assert.equal(actions.align(1,{explicit:true,selection:{page:1,paragraph:'p',side:'source',text:'text',rects:[[0,0,10,10]]}}),'unavailable');actions.page(2);await actions.resume();await f.plugin.setMode(f.reader,'original');await f.plugin.setMode(f.reader,'mono');await f.plugin.setMode(f.reader,'dual');assert.equal(f.transport.requests.length,0);assert.equal(f.opened.length,0);assert(shows.every(value=>value.mapping===null&&value.options?.geometryOnly===true));assert(shows.every(value=>value.data===shows[0].data));assert(progress.every(value=>value===null),'legacy has no invented background progress');assert.equal(control.parentNode,toolbar.host.children[0]);}finally{native.canMount=original.canMount;native.mount=original.mount;f.plugin.shutdown();f.restore();}
  });
  await check('closing a legacy local load fences its late result without a reader or server side effect',async()=>{
   const native=require('../content/pdf-native-view.js'),original={canMount:native.canMount,mount:native.mount},gate=deferred(),entered=deferred(),shows=[];
@@ -287,7 +288,7 @@ function transportFixture(request) {
   try{f.plugin.start();await f.plugin.translate(f.reader,{whole:true});await settle(()=>!f.plugin.state(f.reader).busy);}catch(error){native.canMount=original.canMount;native.mount=original.mount;f.plugin.shutdown();f.restore();throw error;}
   return {...f,local,layer,shows,statuses,progress,events,get actions(){return actions;},get mounts(){return mounts;},releasePost(){postGate.resolve();},releaseLayout(){layoutGate.resolve();},retryAllowed(){fail=false;},done(){postGate.resolve();layoutGate.resolve();native.canMount=original.canMount;native.mount=original.mount;f.plugin.shutdown();f.restore();}};
  }
- await check('explicit whole legacy cache enrolls exact mono binding then adopts candidate metadata in the same PDF and own store',async()=>{const f=await legacyEnrollmentFixture();try{await settle(()=>f.shows.some(value=>value.mapping?.provenance==='pdf-glyph-candidates'));assert.equal(f.events.filter(e=>e.method==='POST').length,1);const posted=f.events.find(e=>e.method==='POST');assert.equal(posted.headers['X-AskGPT-Source-Language'],'en');assert.equal(posted.headers['X-AskGPT-Target-Language'],'zh-Hans');assert.equal(posted.headers['X-AskGPT-Target-SHA256'],f.local.alignmentBinding.targetSHA256);assert.equal(posted.headers['X-AskGPT-Target-Bytes'],String(f.local.output.byteLength));assert.equal(f.shows[0].mapping,null);assert.equal(f.shows[0].settings.geometryOnly,true);assert(f.shows.every(value=>value.data===f.shows[0].data));assert(f.shows.every(value=>value.mode==='dual'));assert.equal(f.mounts,1);assert.equal(f.actions.translatedAnnotations().key,'legacy-own-store');assert.equal(f.opened.length,0);await settle(()=>f.progress.some(value=>value?.state==='partial'));}finally{f.done();}});
+ await check('explicit whole legacy cache enrolls exact mono binding then adopts candidate metadata in the same PDF and own store',async()=>{const f=await legacyEnrollmentFixture();try{await settle(()=>f.shows.some(value=>value.mapping?.provenance==='pdf-glyph-candidates'));assert.equal(f.events.filter(e=>e.method==='POST').length,1);const posted=f.events.find(e=>e.method==='POST');assert.equal(posted.headers['X-AskGPT-Source-Language'],'en');assert.equal(posted.headers['X-AskGPT-Target-Language'],'zh-Hans');assert.equal(posted.headers['X-AskGPT-Target-SHA256'],f.local.alignmentBinding.targetSHA256);assert.equal(posted.headers['X-AskGPT-Target-Bytes'],String(f.local.output.byteLength));assert.equal(f.shows[0].mapping,null);assert.equal(f.shows[0].settings.geometryOnly,true);assert(f.shows.every(value=>value.data===f.shows[0].data));assert(f.shows.every(value=>value.mode==='mono'));assert.equal(f.mounts,1);assert.equal(f.actions.translatedAnnotations().key,'legacy-own-store');assert.equal(f.opened.length,0);await settle(()=>f.progress.some(value=>value?.state==='partial'));}finally{f.done();}});
  await check('legacy enrollment or candidate binding failures stay readable and show a bottom notice without false correspondence',async()=>{for(const options of [{failPost:true},{badMapping:'target'},{badMapping:'source'},{badMapping:'revision'}]){const f=await legacyEnrollmentFixture(options);try{await settle(()=>f.statuses.some(value=>typeof value==='string'&&value.includes('对应')));assert.equal(f.layer.visible,true);assert(f.shows.every(value=>value.mapping===null&&value.settings?.geometryOnly===true));assert(!f.win.document.body.allNodes().some(node=>node.className==='askgpt-pdf-error'));assert(!f.events.some(e=>e.method==='POST'&&!e.url.endsWith('/alignment-work')));await f.plugin.setMode(f.reader,'original');await f.plugin.setMode(f.reader,'dual');assert.equal(f.layer.visible,true);assert(f.statuses.at(-1).includes('对应'));}finally{f.done();}}});
  await check('native rejection of adopted candidates restores the same readable geometry PDF and its independent notes',async()=>{const f=await legacyEnrollmentFixture({rejectCandidate:true});try{await settle(()=>f.shows.some(value=>value.mapping?.provenance==='pdf-glyph-candidates')&&!f.plugin.state(f.reader).busy);assert.equal(f.layer.visible,true);assert.equal(f.shows.at(-1).mapping,null);assert.equal(f.shows.at(-1).settings.geometryOnly,true);assert(f.shows.every(value=>value.data===f.shows[0].data));assert.equal(f.actions.translatedAnnotations().key,'legacy-own-store');assert.equal(f.mounts,1);assert(f.statuses.at(-1).includes('对应'));assert(!f.win.document.body.allNodes().some(node=>node.className==='askgpt-pdf-error'));assert.equal(f.events.filter(e=>e.method==='POST').length,1);assert(!f.events.some(e=>e.method==='DELETE'));}finally{f.done();}});
  await check('closing an accepted legacy registration cannot load or apply its late candidate view',async()=>{const f=await legacyEnrollmentFixture({holdPost:true});try{await settle(()=>f.events.some(e=>e.method==='POST'));f.plugin.restore(f.reader);f.releasePost();await new Promise(resolve=>setTimeout(resolve,5));assert.equal(f.shows.length,1);assert(!f.events.some(e=>e.url.endsWith('/alignment-layout.json')));assert(!f.events.some(e=>e.method==='DELETE'));assert.equal(f.plugin.state(f.reader).open,false);}finally{f.done();}});
@@ -296,7 +297,7 @@ function transportFixture(request) {
  await check('a new whole translation saves its Chinese version while keeping the existing reading session',async()=>{
   let saves=0;const f=localVersionFixture(async(method,url)=>url.endsWith('.pdf')?{status:200,response:bytes().buffer}:json(job('complete',[0,1,2])),async()=>null,async()=>{saves++;return {id:43};});
   f.output.numPages=3;f.plugin.start();await f.plugin.toggle(f.reader);await settle(()=>!f.plugin.state(f.reader).busy);
-  assert.equal(saves,1);assert.equal(f.opened.length,0);assert.equal(f.plugin.state(f.reader).mode,'dual');assert.equal(f.plugin.state(f.reader).open,true);
+  assert.equal(saves,1);assert.equal(f.opened.length,0);assert.equal(f.plugin.state(f.reader).mode,'mono');assert.equal(f.plugin.state(f.reader).open,true);
   assert.equal(f.transport.requests.filter(r=>r.method==='POST'&&!r.url.endsWith('/alignment-work')).length,1);f.plugin.shutdown();f.restore();
  });
  await check('translated annotations bind to the saved translated attachment before its native output opens',async()=>{
@@ -347,10 +348,10 @@ function transportFixture(request) {
   f.plugin.start();await f.plugin.toggle(f.reader);await settle(()=>!f.plugin.state(f.reader).busy);assert.equal(f.transport.requests.length,0);assert.equal(f.opened.length,0);
   assert(f.win.document.body.allNodes().some(n=>n.className==='askgpt-pdf-error'));f.plugin.shutdown();f.restore();
  });
- await check('failure to save a new translation leaves its completed side by side output readable',async()=>{
+ await check('failure to save a new translation leaves its completed Chinese PDF readable',async()=>{
   const f=localVersionFixture(async(method,url)=>url.endsWith('.pdf')?{status:200,response:bytes().buffer}:json(job('complete',[0,1,2])),async()=>null,async()=>{throw Error('disk full');});
   f.output.numPages=3;f.plugin.start();await f.plugin.toggle(f.reader);await settle(()=>!f.plugin.state(f.reader).busy);
-  assert.equal(f.viewer.style.getPropertyValue('visibility'),'hidden');assert.equal(f.opened.length,0);assert.equal(f.plugin.state(f.reader).mode,'dual');f.plugin.shutdown();f.restore();
+  assert.equal(f.viewer.style.getPropertyValue('visibility'),'hidden');assert.equal(f.opened.length,0);assert.equal(f.plugin.state(f.reader).mode,'mono');f.plugin.shutdown();f.restore();
  });
  await check('already translated attachment does not retranslate itself or redirect to another tab',async()=>{
   const f=localVersionFixture(async()=>{throw Error('must not translate');},async()=>({alreadyTranslated:true}));
@@ -702,8 +703,25 @@ function transportFixture(request) {
   assert.equal(toolbar.host.children.length,1);toolbar.render();toolbar.render();assert.equal(toolbar.host.children.length,1);
   assert.equal(toolbar.host.children[0].isConnected,true);assert.equal(f.transport.requests.length,0);f.plugin.shutdown();f.restore();
  });
- await check('macOS Ask GPT toolbar and native selection popup hand off only on explicit action',async()=>{
-  const f=controllerFixture(async()=>json({ok:true}),{mac:true}),toolbar=toolbarFixture(f);
+ function dockFixtureReply(){
+  let context;
+  return async(_method,url,options)=>{
+   if(url.endsWith('/ask-paper'))return json({ok:true});
+   assert(url.endsWith('/v1/inline/paper-chat'));
+   const request=JSON.parse(options.body);
+   context=request.context||context;
+   return json({title:context.title,attachmentID:context.attachmentID,scope:'nearby',model:'Fixture',
+    messages:[],isSending:false});
+  };
+ }
+ await check('left-click and Option+X both open the current paper dock with the selected passage',async()=>{
+  const moduleFile=path.join(__dirname,'../content/inline.js');
+  let menu;
+  const sandbox={module:{exports:{}},require:require('node:module').createRequire(moduleFile),
+   AskGPTPaperSupplements:{create:()=>({})},
+   AskGPTPaperSupplementPanel:{create:()=>({render(options){menu=options;},dispose(){},shutdown(){}})}};
+  require('node:vm').runInNewContext(fs.readFileSync(moduleFile,'utf8'),sandbox,{filename:moduleFile});
+  const f=controllerFixture(dockFixtureReply(),{mac:true,controllerAdapter:sandbox.module.exports}),toolbar=toolbarFixture(f);
   f.reader.itemID=12;
   f.reader._item={id:12,libraryID:1,key:'ATTACH01',isAttachment:()=>true,getField:name=>name==='title'?'Fixture paper':''};
   f.pdf.getPageData=async({pageIndex})=>{f.reads.push(pageIndex);return {chars:[{c:'Page '+(pageIndex+1)}]};};
@@ -711,27 +729,39 @@ function transportFixture(request) {
   try{
    f.plugin.start();
    const button=toolbar.host.allNodes().find(node=>node.className.includes('askgpt-paper-action'));
-   assert(button);assert.equal(f.reads.length,0);assert.equal(f.transport.requests.length,0);
-   button.emit('click');await settle(()=>f.transport.requests.length===1&&!button.disabled);
-   assert.equal(JSON.parse(f.transport.requests[0].options.body).selection,'Native passage');
-   assert.equal(f.transport.requests[0].options.headers['X-AskGPT-Shortcut'],undefined);
-   const popup=toolbar.doc.createElementNS('http://www.w3.org/1999/xhtml','div');
-   toolbar.doc.body.appendChild(popup);
-   f.readerEvents.get('renderTextSelectionPopup')({reader:f.reader,doc:toolbar.doc,
-    params:{annotation:{text:'Popup passage',position:{pageIndex:0}}},append:node=>popup.appendChild(node)});
-   assert.equal(f.transport.requests.length,1);assert.equal(popup.children.length,1);
-   popup.children[0].emit('click');await settle(()=>f.transport.requests.length===2&&!button.disabled);
-   const sent=JSON.parse(f.transport.requests[1].options.body);
-   assert.equal(sent.selection,'Popup passage');assert.equal(sent.currentPage,1);
-   assert.equal(f.transport.requests[1].options.headers['X-AskGPT-Shortcut'],undefined);
+   assert(button);assert.equal(menu.trigger,button);assert.equal(f.reads.length,0);assert.equal(f.transport.requests.length,0);
+   assert.equal(menu.primaryMenu,false);assert.equal(menu.captureAsk,undefined);
+   assert.equal(button.getAttribute('aria-label'),'Ask GPT');
+   assert.equal(button.getAttribute('aria-haspopup'),undefined);
+   assert(!f.readerEvents.has('renderTextSelectionPopup'));
+   const nodes=()=>toolbar.doc.body.allNodes();
+   const chord={code:'KeyX',altKey:true};
+   button.emit('contextmenu',{button:2});button.emit('click',{button:2});button.emit('click',{button:0,ctrlKey:true});
+   assert(!nodes().some(node=>node.className==='askgpt-paper-chat'));
+   assert.equal(button.emit('pointerdown',{button:0}).defaultPrevented,true);
+   button.emit('click',{button:0});
    f.reader._internalReader._primaryView._selectionRanges=[];
-   button.emit('click');await settle(()=>f.transport.requests.length===3&&!button.disabled);
-   assert.equal(JSON.parse(f.transport.requests[2].options.body).selection,'');
-   f.plugin.shutdown();assert.equal(popup.children.length,0);
+   const dock=nodes().find(node=>node.className==='askgpt-paper-chat');
+   assert(dock);assert.equal(dock.ownerDocument,toolbar.doc);assert.equal(dock.hidden,false);
+   const send=nodes().find(node=>node.className==='askgpt-chat-send');
+   const input=nodes().find(node=>node.tagName==='textarea'),form=nodes().find(node=>node.tagName==='form');
+   await settle(()=>f.transport.requests.length===1&&dock.textContent.includes('Fixture'));
+   const opened=JSON.parse(f.transport.requests[0].options.body);
+   assert.equal(opened.action,'open');assert.equal(opened.context.selection,'Native passage');
+   assert.equal(f.transport.requests[0].options.headers['X-AskGPT-Shortcut'],undefined);
+   f.reader._internalReader._primaryView._selectionRanges=[{text:'Second passage',position:{pageIndex:0}}];
+   assert.equal(f.win.emit('keydown',chord).defaultPrevented,true);
+   f.reader._internalReader._primaryView._selectionRanges=[];
+   await settle(()=>f.transport.requests.length===2);
+   input.value='What does this say?';input.emit('input');assert.equal(send.disabled,false);
+   form.emit('submit');await settle(()=>f.transport.requests.length===3&&input.value==='');
+   const sent=JSON.parse(f.transport.requests[2].options.body);
+   assert.equal(sent.action,'send');assert.equal(sent.context.selection,'Second passage');assert.equal(sent.context.currentPage,1);
+   assert.equal(sent.clientID,opened.clientID);assert.equal(nodes().filter(node=>node.className==='askgpt-paper-chat').length,1);
   }finally{f.plugin.shutdown();f.restore();}
  });
- await check('authenticated Option+X only captures the focused live PDF and forwards its one-time nonce',async()=>{
-  const f=controllerFixture(async()=>json({ok:true}),{mac:true});
+ await check('authenticated Option+X routes the focused live PDF into its dock without opening the helper window',async()=>{
+  const f=controllerFixture(dockFixtureReply(),{mac:true});
   f.reader.itemID=12;
   f.reader._item={id:12,libraryID:1,key:'ATTACH01',isAttachment:()=>true,getField:name=>name==='title'?'Shortcut paper':''};
   f.pdf.getPageData=async({pageIndex})=>{f.reads.push(pageIndex);return {chars:[{c:'Page '+(pageIndex+1)}]};};
@@ -757,19 +787,20 @@ function transportFixture(request) {
    const nonce='d'.repeat(32);
    assert.equal((await invoke(nonce))[0],200);
    assert.equal((await invoke(nonce))[0],409);
+   await settle(()=>f.transport.requests.length===1);
    assert.equal(f.transport.requests.length,1);
    const forwarded=f.transport.requests[0];
-   assert.equal(forwarded.options.headers['X-AskGPT-Shortcut'],nonce);
-   assert.equal(JSON.parse(forwarded.options.body).selection,'Selected by shortcut');
-   assert.equal(JSON.parse(forwarded.options.body).currentPage,2);
-   f.pdf.getPageData=async()=>{f.focus.activeWindow=null;return {chars:[{c:'Unbound text'}]};};
-   assert.equal((await invoke('e'.repeat(32)))[0],409);
+   assert.equal(forwarded.options.headers['X-AskGPT-Shortcut'],undefined);
+   assert.equal(JSON.parse(forwarded.options.body).context.selection,'Selected by shortcut');
+   assert.equal(JSON.parse(forwarded.options.body).context.currentPage,2);
+   f.focus.activeWindow=null;
+   assert.equal((await invoke('e'.repeat(32)))[0],404);
    assert.equal(f.transport.requests.length,1);
    f.plugin.shutdown();assert.equal(f.server.Endpoints[route],undefined);
   }finally{f.plugin.shutdown();f.restore();}
  });
  await check('Zotero PDF receives Option+X directly and does not change the translation chord',async()=>{
-  const f=controllerFixture(async()=>json({ok:true}),{mac:true});
+  const f=controllerFixture(dockFixtureReply(),{mac:true});
   f.reader.itemID=12;
   f.reader._item={id:12,libraryID:1,key:'ATTACH01',isAttachment:()=>true,getField:name=>name==='title'?'Keyboard paper':''};
   f.pdf.getPageData=async({pageIndex})=>({chars:[{c:'Page '+(pageIndex+1)}]});
@@ -782,15 +813,15 @@ function transportFixture(request) {
    const event=f.win.emit('keydown',chord);
    assert.equal(event.defaultPrevented,true);
    await settle(()=>f.transport.requests.length===1);
-   assert.equal(JSON.parse(f.transport.requests[0].options.body).selection,'Keyboard passage');
+   assert.equal(JSON.parse(f.transport.requests[0].options.body).context.selection,'Keyboard passage');
    assert.equal(f.transport.requests[0].options.headers['X-AskGPT-Shortcut'],undefined);
   }finally{f.plugin.shutdown();f.restore();}
  });
- await check('simultaneous Zotero and app Option+X deliveries share one matching paper handoff',async()=>{
+ await check('simultaneous Zotero and app Option+X deliveries acknowledge before extraction and share one in-reader panel',async()=>{
   const {createHmac}=require('node:crypto'),nonce='7'.repeat(32);
   const chord={code:'KeyX',altKey:true,shiftKey:false,ctrlKey:false,metaKey:false};
   for(const first of ['zotero','app']){
-   const f=controllerFixture(async()=>json({ok:true}),{mac:true,scheduler:{set:setTimeout,clear:clearTimeout}});
+   const f=controllerFixture(dockFixtureReply(),{mac:true,scheduler:{set:setTimeout,clear:clearTimeout}});
    const started=deferred(),resume=deferred(),verified=deferred();
    f.reader.itemID=12;
    f.reader._item={id:12,libraryID:1,key:'ATTACH01',isAttachment:()=>true,getField:name=>name==='title'?'One paper':''};
@@ -800,7 +831,7 @@ function transportFixture(request) {
    };
    f.reader._internalReader._primaryView._selectionRanges=[{text:'One passage',position:{pageIndex:1}}];
    const subtle=f.reader._window.crypto.subtle;
-   f.reader._window.crypto={subtle:{
+   f.reader._window.crypto={randomUUID:require('node:crypto').randomUUID,subtle:{
     importKey:(...args)=>subtle.importKey(...args),
     async verify(...args){const value=await subtle.verify(...args);verified.resolve();return value;}
    }};
@@ -817,14 +848,14 @@ function transportFixture(request) {
     await started.promise;
     if(first==='app')assert.equal(f.reader._window.emit('keydown',chord).defaultPrevented,true);
     await verified.promise;
-    await Promise.resolve();
-    resume.resolve();
     assert.equal((await response)[0],200);
+    assert.equal(f.transport.requests.length,0);
+    resume.resolve();await settle(()=>f.transport.requests.length===1);
     assert.deepEqual(f.reads,[1,0,2]);
     assert.equal(f.transport.requests.length,1);
     const handoff=f.transport.requests[0].options;
-    assert.equal(handoff.headers['X-AskGPT-Shortcut'],first==='app'?nonce:undefined);
-    assert.equal(JSON.parse(handoff.body).selection,'One passage');
+    assert.equal(handoff.headers['X-AskGPT-Shortcut'],undefined);
+    assert.equal(JSON.parse(handoff.body).context.selection,'One passage');
    }finally{resume.resolve();f.plugin.shutdown();f.restore();}
   }
  });
@@ -923,10 +954,11 @@ function transportFixture(request) {
   await f.plugin.setMode(f.reader,'mono');assert.equal(f.transport.requests.filter(r=>r.method==='POST'&&!r.url.endsWith('/alignment-work')).length,1);
   f.plugin.shutdown();f.restore();
  });
- await check('actual keydown events in the main and PDF windows each toggle once',async()=>{
-  const f=controllerFixture(async(method,url)=>url.endsWith('.pdf')?{status:200,response:bytes().buffer}:json(job()));f.plugin.start();
+ await check('actual keydown events open the whole translation and toggle back once',async()=>{
+  const f=controllerFixture(async(method,url)=>url.endsWith('.pdf')?{status:200,response:bytes().buffer}:json(job('complete',[0,1,2])));f.output.numPages=3;f.plugin.start();
   const chord={code:'KeyX',altKey:true,shiftKey:true,ctrlKey:false,metaKey:false,repeat:false};
   const opened=f.reader._window.emit('keydown',chord);assert.equal(opened.defaultPrevented,true);await settle(()=>f.viewer.style.getPropertyValue('visibility')==='hidden');
+  assert.equal(f.plugin.state(f.reader).mode,'mono');assert.equal(f.transport.requests.find(r=>r.method==='POST').options.headers['X-AskGPT-Pages'],'all');
   const closed=f.win.emit('keydown',chord);assert.equal(closed.defaultPrevented,true);assert.equal(f.viewer.style.getPropertyValue('visibility'),'visible');
   assert.equal(f.transport.requests.filter(r=>r.method==='POST'&&!r.url.endsWith('/alignment-work')).length,1);f.plugin.shutdown();f.restore();
  });
@@ -1193,7 +1225,7 @@ function transportFixture(request) {
    try{
     f.plugin.start();await f.plugin.toggle(f.reader,{whole:true,mode:'dual'});await settle(()=>!f.plugin.state(f.reader).busy);assert.equal(restores,1);assert.equal(shows.length,0);
     await f.plugin.original(f.reader);f.win.PDFViewerApplication.pdfViewer.currentPageNumber=1;await actions[scope]();
-    assert.equal(f.plugin.state(f.reader).original,false);assert.deepEqual(shows,[{pages:scope==='whole'?[0,1,2]:[0],mode:'dual'}]);
+    assert.equal(f.plugin.state(f.reader).original,false);assert.deepEqual(shows,[{pages:scope==='whole'?[0,1,2]:[0],mode:'mono'}]);
     const requests=f.transport.requests.filter(value=>value.method==='POST'&&!value.url.endsWith('/alignment-work'));assert.equal(requests.at(-1).options.headers['X-AskGPT-Pages'],scope==='whole'?'all':'1');assert.equal(posts,2);
    }finally{native.canMount=original.canMount;native.mount=original.mount;try{f.plugin.shutdown();}finally{f.restore();}}
   }
@@ -1256,6 +1288,70 @@ function transportFixture(request) {
   const atomic={id:'s1_0_p0',method:'semantic-phrase-model',...precise,sourceTokenCount:1,targetTokenCount:2};
   return {schema:1,coordinateSpace:'pdf',granularity:sentence?'sentence':'paragraph',...(sentence?{sentenceAlignmentRevision:'pdf-sentence-semantic-v1',sentencePages:[1],phraseAlignmentRevision:'pdf-phrase-semantic-v1',phrasePages:[1],phraseExtractionRevision:'pdf-glyph-boundary-v2',phraseExtractedPages:[1],phraseCoverage:{1:{sentences:1,extractable:1,aligned:1,unavailable:0,sourceTokens:1,targetTokens:2,mappedSourceTokens:1,mappedTargetTokens:2}}}:{}),pages:[{sourcePage:1,outputPage:0,source:geometry,mono:geometry,dual:{mediaBox:[0,0,1200,800],cropBox:[0,0,1200,800],rotation:0},sourceToDual:[1,0,0,1,0,0],targetToDual:[1,0,0,1,600,0],paragraphs:[{id:'p1_0',...part,...(sentence?{sentences:[{id:'s1_0',method:'semantic-model',...precise,phrases:[atomic]}]}:{})}]}]};
  }
+ await check('bilingual mode builds from both bound local PDFs without the translation helper or a new model job',async()=>{
+  const native=require('../content/pdf-native-view.js'),original={canMount:native.canMount,mount:native.mount};
+  const sourceSHA256='a'.repeat(64),targetSHA256='b'.repeat(64),sourcePages=[0,1,2],displays=[],generated=[];
+  const precision=precisionAlignment(true),basePage=precision.pages[0],layoutPage=precisionAlignment().pages[0];
+  const cached={...precision,sourceSHA256,targetSHA256,pageCount:3,sourcePages,
+    pages:sourcePages.map(page=>page===1?{...basePage,outputPage:1}:{...layoutPage,sourcePage:page,outputPage:page})};
+  let alignmentReads=0,outputReads=0,actions;
+  const local={...storedVersion(),sourceSHA256,verifiedRepair:true,alignmentBinding:{targetSHA256},
+    async readAlignment(){alignmentReads++;return cached;},async readOutput(){outputReads++;return bytes();}};
+  delete local.output;
+  const f=localVersionFixture(async()=>assert.fail('cached bilingual reading must not use HTTP'),
+   async(_reader,_direction,opts)=>{assert.equal(opts.textOnly,true);return local;},undefined,async()=>({}),
+   {ensurePDFReady:async()=>assert.fail('cached bilingual reading must not start the helper'),
+    buildBilingual:async(source,target,data,pages,order)=>{
+      assert.deepEqual([...source],[...bytes()]);assert.deepEqual([...target],[...bytes()]);
+      assert.equal(data,cached);generated.push(order);return {bytes:bytes(),pages};
+    }});
+  const layer={visible:false,currentSourcePage:1,prepareOutput(){},setProgress(){},setAnnotationStatus(){},
+   async showOutput(...args){displays.push(args);this.visible=true;},
+   showOriginal(){this.visible=false;},dispose(){}};
+  native.canMount=()=>true;native.mount=async(_context,_css,value)=>{actions=value;return layer;};
+  try{
+   f.plugin.start();await f.plugin.translate(f.reader,{mode:'stacked',whole:true});await settle(()=>!f.plugin.state(f.reader).busy);
+   assert.equal(displays.length,1);
+   const [,pages,mode,data,opts]=displays[0];
+   assert.deepEqual(pages,[0,1,2]);assert.equal(mode,'mono');assert.equal(data,null);
+   assert.equal(opts.englishFirst,true);
+   await actions.inlineOrder(false);
+   assert.equal(displays[1][4].englishFirst,false);
+   await actions.inlineOrder(true);
+   assert.equal(displays[0][0],displays[2][0]);
+   await f.plugin.original(f.reader);await f.plugin.setMode(f.reader,'stacked');
+   assert.equal(displays.length,4);assert.equal(displays[0][0],displays[3][0]);
+   await actions.whole();
+   assert.equal(f.plugin.state(f.reader).mode,'mono');
+   assert.deepEqual(displays[4][1],sourcePages);assert.equal(displays[4][4]?.bilingualPages,undefined);
+   assert.deepEqual(generated,['source-first','target-first']);
+   assert.equal(alignmentReads,1);assert.equal(outputReads,1);assert.deepEqual(f.reads,['data']);
+   assert.equal(f.transport.requests.length,0);
+  }finally{native.canMount=original.canMount;native.mount=original.mount;try{f.plugin.shutdown();}finally{f.restore();}}
+ });
+ await check('a fresh bilingual translation uses the native PDF layout and reuses existing output when switching modes',async()=>{
+  const native=require('../content/pdf-native-view.js'),original={canMount:native.canMount,mount:native.mount};
+  const layout={...precisionAlignment(),sourceSHA256:'a'.repeat(64)},displays=[];
+  const f=controllerFixture(async(method,url)=>{
+   if(url.endsWith('/alignment-layout.json'))return json(layout);
+   if(url.endsWith('.pdf'))return {status:200,response:bytes().buffer};
+   return json(job());
+  },{buildBilingual:async(_source,_target,_data,pages)=>({bytes:bytes(),pages})});
+  const layer={visible:false,currentSourcePage:1,prepareOutput(){},setProgress(){},
+   async showOutput(...args){displays.push(args);this.visible=true;},
+   showOriginal(){this.visible=false;},dispose(){}};
+  native.canMount=()=>true;native.mount=async()=>layer;
+  try{
+   f.plugin.start();await f.plugin.translate(f.reader,{mode:'stacked',whole:false});await settle(()=>!f.plugin.state(f.reader).busy);
+   assert.deepEqual(displays.map(entry=>[entry[2],Boolean(entry[4].bilingualPages)]),[['mono',true]]);
+   await f.plugin.setMode(f.reader,'dual');
+   await f.plugin.setMode(f.reader,'stacked');
+   assert.deepEqual(displays.map(entry=>[entry[2],Boolean(entry[4].bilingualPages)]),[['mono',true],['dual',false],['mono',true]]);
+   assert.equal(f.transport.requests.filter(request=>request.method==='POST'&&request.url.endsWith('/jobs')).length,1);
+   assert.equal(f.transport.requests.filter(request=>request.url.endsWith('/mono.pdf')).length,1);
+   await f.plugin.original(f.reader);assert.equal(layer.visible,false);
+  }finally{native.canMount=original.canMount;native.mount=original.mount;try{f.plugin.shutdown();}finally{f.restore();}}
+ });
  function markExtracted(value){if(value.phrasePages?.length){value.phraseExtractionRevision='pdf-glyph-boundary-v2';value.phraseExtractedPages=value.phrasePages.slice();value.phraseCoverage=Object.fromEntries(value.phrasePages.map(page=>[page,precisionAlignment(true).phraseCoverage[1]]));}return value;}
  async function hydrationSelectionFixture(){
   const native=require('../content/pdf-native-view.js'),original={canMount:native.canMount,mount:native.mount},full=deferred(),entered=deferred(),frames=[],queries=[],statuses=[],updates=[];let actions,exact=false;

@@ -3,6 +3,7 @@ import json,os,sys,tempfile,unittest,hashlib
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import batch_checkpoint
+from gpt_batch import translate_resilient_batch
 from layout_common import ProtocolFailure
 
 class CheckpointTests(unittest.TestCase):
@@ -30,6 +31,46 @@ class CheckpointTests(unittest.TestCase):
   for output in [[],[{'id':'p1','text':'Missing marker'}]]:
    with self.assertRaises(ProtocolFailure):c.translate(lambda *a,**k:output,self.rows)
   self.assertEqual(c.translate(self.model,self.rows),self.output);self.assertEqual(self.calls,1)
+ def test_timeout_splits_and_reuses_successful_fragments_across_job_retries(self):
+  rows=[{'id':f'p{i}','text':f'Original paragraph {i} {{v1}}.'} for i in range(4)]
+  attempts, progress = [], []
+  def model(chunk):
+   ids=[x['id'] for x in chunk];attempts.append(ids)
+   if len(chunk)==4:raise ProtocolFailure('translation_timeout')
+   if ids[0]=='p2' and len(attempts)==3:raise ProtocolFailure('gpt_unavailable')
+   return [{'id':x['id'],'text':'原文 {v1}。'} for x in chunk]
+  def run():
+   return translate_resilient_batch(model,rows,checkpoint=self.cache(),advanced=lambda:progress.append(1))
+  with self.assertRaisesRegex(ProtocolFailure,'gpt_unavailable'):run()
+  self.assertEqual([x['id'] for x in run()],[x['id'] for x in rows])
+  self.assertEqual(attempts,[['p0','p1','p2','p3'],['p0','p1'],['p2','p3'],
+                             ['p0','p1','p2','p3'],['p2','p3']])
+  self.assertEqual(len(progress),2)
+  self.assertEqual(len(run()),4)
+  self.assertEqual(len(attempts),5)
+ def test_large_page_checks_old_checkpoint_before_splitting(self):
+  rows=[{'id':f'p{i}','text':'A'*500} for i in range(12)]
+  calls=[]
+  def model(chunk):
+   calls.append(len(chunk))
+   return chunk
+  cached=self.cache()
+  self.assertEqual(cached.translate(model,rows),rows)
+  self.assertEqual(translate_resilient_batch(model,rows,checkpoint=cached,advanced=lambda:None),rows)
+  self.assertEqual(calls,[12])
+  self.assertEqual(translate_resilient_batch(model,rows,checkpoint=self.cache('b'*64),advanced=lambda:None),rows)
+  self.assertEqual(calls,[12,6,6])
+ def test_merged_bibliography_keeps_original_while_nearby_prose_is_translated(self):
+  references=' '.join(f'{i}. Author, A. A cited paper about translation and methods. Journal 12, 44–46 (2021). https://doi.org/10.1234/long-example-{i}.' for i in range(56,64))
+  prose=' '.join(f'{i}. A group of patients was followed between (2019) and (2021).' for i in range(40))
+  rows=[{'id':'p0','text':references},{'id':'p3','text':prose}]
+  calls=[]
+  def model(chunk):
+   calls.extend(row['id'] for row in chunk)
+   return [{'id':'p3','text':'结果。'}]
+  output=translate_resilient_batch(model,rows,checkpoint=self.cache(),advanced=lambda:None)
+  self.assertEqual(calls,['p3'])
+  self.assertEqual(output,[rows[0],{'id':'p3','text':'结果。'}])
  def test_tampered_record_or_nonprivate_file_is_miss_and_not_accepted(self):
   for change in ['text','permission','symlink','hardlink']:
    with self.subTest(change=change):

@@ -29,7 +29,9 @@ public struct ChatMessage: Identifiable, Equatable, Codable, Sendable {
     public var role: Role
     public var text: String
     public var completed: Bool
-    public init(id: UUID = UUID(), role: Role, text: String, completed: Bool = true) {
-        self.id = id; self.role = role; self.text = text; self.completed = completed
+    public var paperSources: [PaperEvidence]?
+    public init(id: UUID = UUID(), role: Role, text: String, completed: Bool = true,
+                paperSources: [PaperEvidence]? = nil) {
+        self.id = id; self.role = role; self.text = text; self.completed = completed; self.paperSources = paperSources
     }
 }

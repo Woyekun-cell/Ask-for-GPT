@@ -7,7 +7,6 @@ import AskGPTCore
     private var panels: PanelController!
     private var nativePDFs: NativePDFTranslationController!
     private var inlinePages: InlineIntegrationController!
-    private var writing: WritingIntegrationController!
     private let capture = SelectionCapture()
     private let hotKey = GlobalHotKey()
     private let questionHotKey = GlobalHotKey()
@@ -28,21 +27,31 @@ import AskGPTCore
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("AskGPTReader", isDirectory: true)
         let integration = EasydictIntegration(backupDirectory: directory.appendingPathComponent("EasydictBackup", isDirectory: true))
         store = ReaderStore(capture: capture, integration: integration, paperHistory: PaperChatHistory())
-        panels = PanelController(store: store, capture: capture)
+        let updates = AppUpdateController()
+        panels = PanelController(store: store, capture: capture, updates: updates)
+        updates.check()
         nativePDFs = NativePDFTranslationController()
         nativePDFs.start()
         inlinePages = InlineIntegrationController()
+        inlinePages.paperChatDock = PaperChatDockController(makeStore: { [capture] in
+            ReaderStore(capture: capture, integration: integration, paperHistory: PaperChatHistory(),
+                        publishModelRoute: { _ in })
+        }, settings: { [weak store] in store?.appliedSettings ?? CodexSettings() },
+        jump: { [weak inlinePages] action in
+            guard let inlinePages else { throw PaperReadingFailure.connection }
+            return try await inlinePages.requestZoteroReadingAction(action, activate: false)
+        }, updater: updates)
         inlinePages.onPaperContext = { [weak panels] context, nonce in
             panels?.showPaperQuestion(context, shortcutNonce: nonce) ?? false
         }
         panels.onZoteroPaperShortcut = { [weak inlinePages] nonce in
-            await inlinePages?.requestZoteroPaperShortcut(nonce)
+            await inlinePages?.requestZoteroPaperShortcut(nonce) ?? false
+        }
+        store.onZoteroReadingAction = { [weak inlinePages] action in
+            guard let inlinePages else { throw PaperReadingFailure.connection }
+            _ = try await inlinePages.requestZoteroReadingAction(action)
         }
         inlinePages.start()
-        writing = WritingIntegrationController(settingsProvider: { [weak store] in
-            store?.appliedSettings ?? CodexSettings()
-        })
-        writing.start()
         panels.onOpenDocument = { [weak self] in self?.openPageTranslation() }
         watcher = SelectionWatcher(capture: capture) { [weak self] selection in
             guard let self else { return }
@@ -72,7 +81,6 @@ import AskGPTCore
         let pdfMenuItem = NSMenuItem(title: "PDF · Native Reader", action: nil, keyEquivalent: "")
         pdfMenuItem.submenu = makeNativePDFMenu()
         menu.addItem(pdfMenuItem)
-        addMenu("Word / WPS Writing Review…", action: #selector(openWriting))
         automaticItem = addMenu("Translate Selection Automatically", action: #selector(toggleAutomatic))
         addMenu("Open Easydict", action: #selector(openEasydict))
         menu.addItem(.separator())
@@ -137,8 +145,6 @@ import AskGPTCore
         let window = NSMenu(title: "Window")
         let inlineItem = window.addItem(withTitle: "Page Translation…", action: #selector(openInlinePages), keyEquivalent: "")
         inlineItem.target = self
-        let writingItem = window.addItem(withTitle: "Word / WPS Writing Review…", action: #selector(openWriting), keyEquivalent: "")
-        writingItem.target = self
         let pdfItem = NSMenuItem(title: "PDF · Native Reader", action: nil, keyEquivalent: "")
         pdfItem.submenu = makeNativePDFMenu()
         window.addItem(pdfItem)
@@ -175,7 +181,6 @@ import AskGPTCore
         if nativePDFs.supportsCurrentReader { nativePDFs.showCurrentPage() }
         else { inlinePages.showSetup() }
     }
-    @objc private func openWriting() { writing.showSetup() }
     @objc private func openDocument() { nativePDFs.showCurrentPage() }
     @objc private func openWholeDocument() { nativePDFs.showWholeDocument() }
     @objc private func openPDF() { nativePDFs.openPDF() }
@@ -264,14 +269,14 @@ import AskGPTCore
     @objc private func quit() { NSApp.terminate(nil) }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         watcher.stop(); hotKey.unregister(); questionHotKey.unregister()
+        panels.stopUpdates()
         panels.hideAutomatic()
         Task { [weak self] in
             guard let self else { return }
             async let selectionShutdown: Void = self.store.shutdown()
             async let documentShutdown: Void = self.nativePDFs.shutdown()
             async let inlineShutdown: Void = self.inlinePages.shutdown()
-            async let writingShutdown: Void = self.writing.shutdown()
-            _ = await (selectionShutdown, documentShutdown, inlineShutdown, writingShutdown)
+            _ = await (selectionShutdown, documentShutdown, inlineShutdown)
             self.finishTermination()
         }
         Task { [weak self] in

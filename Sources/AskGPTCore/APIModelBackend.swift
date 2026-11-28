@@ -10,17 +10,25 @@ public actor APIModelBackend: ModelBackend {
     private let profile: Result<APIProviderProfile, Error>
     private let keyStore: APIProviderKeyStore
     private let configuration: URLSessionConfiguration
+    private let turnTimeout: TimeInterval?
     private var sessions: [String: Session] = [:]
     private var active: (thread: String, token: UUID, task: Task<BackendTurnResult, Error>)?
 
-    public init(profile: APIProviderProfile) {
-        self.init(profile: profile, keyStore: APIProviderKeyStore(), configuration: .ephemeral)
+    public init(profile: APIProviderProfile, turnTimeout: TimeInterval? = 120) {
+        self.init(profile: profile, keyStore: APIProviderKeyStore(), configuration: .ephemeral, turnTimeout: turnTimeout)
     }
 
-    init(profile: APIProviderProfile, keyStore: APIProviderKeyStore, configuration: URLSessionConfiguration) {
+    public static func isTimeout(_ error: any Error) -> Bool {
+        if case ModelAPIError.timeout = error { return true }
+        return false
+    }
+
+    init(profile: APIProviderProfile, keyStore: APIProviderKeyStore, configuration: URLSessionConfiguration,
+         turnTimeout: TimeInterval? = 120) {
         self.profile = Result { try profile.validated() }
         self.keyStore = keyStore
         self.configuration = configuration
+        self.turnTimeout = turnTimeout
     }
 
     /// Checks local configuration and credentials. Test connection runs a real model turn.
@@ -89,7 +97,7 @@ public actor APIModelBackend: ModelBackend {
         let operation = transport == .anthropic ? "messages" : "chat/completions"
         var request = try Self.request(profile, operation: operation, apiKey: nil, keyStore: keyStore)
         request.httpMethod = "POST"
-        request.timeoutInterval = 120
+        request.timeoutInterval = turnTimeout ?? .infinity
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("text/event-stream, application/json", forHTTPHeaderField: "Accept")
         let requestData = try JSONSerialization.data(withJSONObject: body)
@@ -221,6 +229,9 @@ public actor APIModelBackend: ModelBackend {
         configuration.httpCookieStorage = nil
         configuration.urlCredentialStorage = nil
         configuration.httpShouldSetCookies = false
+        if request.timeoutInterval == .infinity {
+            configuration.timeoutIntervalForRequest = .infinity
+        }
         configuration.timeoutIntervalForResource = request.timeoutInterval
         let session = URLSession(configuration: configuration, delegate: RejectRedirects(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }

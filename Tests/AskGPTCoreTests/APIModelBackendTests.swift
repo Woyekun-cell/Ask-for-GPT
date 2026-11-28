@@ -9,6 +9,7 @@ struct APIModelBackendTests {
         defer { fixture.remove() }
         APIProtocolFixture.handler = { request in
             #expect(request.url?.path == "/v1/chat/completions")
+            #expect(request.timeoutInterval == 120)
             #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer fixture-key")
             let body = try Self.body(request)
             let messages = try #require(body["messages"] as? [[String: String]])
@@ -41,6 +42,23 @@ struct APIModelBackendTests {
         #expect(second.firstDeltaSeconds != nil)
         await client.shutdown()
         _ = try await client.startSession(instructions: "reconnected")
+    }
+
+    @Test func unlimitedTurnStillReportsProviderTransportTimeout() async throws {
+        let fixture = try Fixture(kind: .openAI)
+        defer { fixture.remove() }
+        APIProtocolFixture.handler = { request in
+            #expect(request.timeoutInterval == .infinity)
+            throw URLError(.timedOut)
+        }
+        let client = fixture.backend(turnTimeout: nil)
+        let thread = try await client.startSession(instructions: "Prepare the paper reader")
+        do {
+            _ = try await client.send(threadID: thread, text: "Paper excerpt", onDelta: { _ in })
+            Issue.record("A transport timeout was ignored")
+        } catch {
+            #expect(APIModelBackend.isTimeout(error))
+        }
     }
 
     @Test func claudeUsesNativeMessagesAndStructuredInstructions() async throws {
@@ -221,8 +239,8 @@ struct APIModelBackendTests {
             try keyStore.write("fixture-key", for: profile)
         }
 
-        func backend() -> APIModelBackend {
-            APIModelBackend(profile: profile, keyStore: keyStore, configuration: configuration)
+        func backend(turnTimeout: TimeInterval? = 120) -> APIModelBackend {
+            APIModelBackend(profile: profile, keyStore: keyStore, configuration: configuration, turnTimeout: turnTimeout)
         }
 
         func remove() {

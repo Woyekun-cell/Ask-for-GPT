@@ -92,13 +92,6 @@ private struct DemoWordProvider: WordLookupProviding {
             directory: output)
         try await capture(SettingsView(store: store).defaultAppStorage(preferences),
             name: "settings", width: 544, height: 472, directory: output)
-        let issue = WritingIssue(id: "demo-spelling", category: "spelling",
-            original: "writting", replacement: "writing", reason: "拼写错误",
-            range: .init(start: 0, length: 8), requiresAuthorConfirmation: true)
-        try await capture(WordWritingPopoverView(content: .spelling(issue), canApply: true,
-            palette: .amber, onPalette: { _ in }, onApply: {}, onIgnore: {},
-            onAddTerm: {}, onStop: {}), name: "writing", width: 390, height: nil,
-            directory: output)
         print("CURRENT_SOURCE_README_PREVIEWS_RENDERED")
     }
 }

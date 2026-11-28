@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+umask 077
+
+support="$HOME/Library/Application Support/AskGPTReader"
+paper="$support/PaperHTML"
+pdf="$support/PDFLayout"
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+fail() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+[ -x "$pdf/runtime/bin/python" ] || fail '请先运行“准备 PDF 翻译”。'
+uv_bin="$pdf/Tools/uv"
+if [ ! -x "$uv_bin" ]; then
+    uv_bin=$(command -v uv) || fail '找不到准备 PDF 翻译时使用的 uv。'
+fi
+command -v node >/dev/null && command -v npm >/dev/null || fail '请先安装 Node.js（含 npm）。'
+[ ! -L "$paper" ] || fail 'HTML 阅读版组件目录不能是符号链接。'
+mkdir -p "$paper"
+chmod 700 "$paper"
+lock="$paper/.install-lock"
+mkdir "$lock" 2>/dev/null || fail '已有 HTML 阅读版组件安装任务正在运行。'
+trap 'rmdir "$lock"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if [ ! -x "$paper/venv/bin/python" ]; then
+    "$uv_bin" venv --python "$pdf/runtime/bin/python" --no-python-downloads --no-config "$paper/venv"
+fi
+"$uv_bin" pip install --python "$paper/venv/bin/python" --only-binary :all: --no-config 'docling==2.151.1'
+HF_HOME="$paper/hf-cache" HF_HUB_DISABLE_XET=1 HF_HUB_DISABLE_TELEMETRY=1 \
+    "$paper/venv/bin/docling-tools" models download --output-dir "$paper/models" layout tableformer
+npm install --prefix "$paper" --ignore-scripts --no-audit --no-fund --save-exact 'playwright@1.62.1'
+node "$paper/node_modules/playwright/cli.js" install chromium
+printf '%s\n' 'HTML 阅读版组件已准备好。'

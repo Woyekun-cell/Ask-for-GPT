@@ -48,8 +48,32 @@ private func require(_ condition: @autoclosure () -> Bool, _ message: String) th
                 thread=params['threadId']; turn='turn-'+str(threads)
                 emit({'id':identifier,'result':{'turn':{'id':turn,'status':'inProgress'}}})
                 if mode=='held-turn': continue
-                if mode=='success': emit({'method':'item/completed','params':{'threadId':thread,'turnId':turn,'item':{'id':'answer','type':'agentMessage','phase':'final_answer','text':'synthetic answer'}}})
-                emit({'method':'turn/completed','params':{'threadId':thread,'turn':{'id':turn,'status':'completed' if mode=='success' else 'failed','error':{'message':'synthetic failure'}}}})
+                answer='synthetic answer'
+                if mode=='paper-sources':
+                    answer='Compared treatment and vehicle. [[p4.1]] [[p5.1]]'
+                    emit({'method':'item/agentMessage/delta','params':{'threadId':thread,'turnId':turn,'delta':answer}})
+                    time.sleep(0.35)
+                elif mode=='reading-card':
+                    answer=json.dumps({'findings':'Compared two groups','design':'Vehicle control','limitations':'Details not provided'})
+                elif mode in ('compaction', 'invalid-compaction'):
+                    payload=json.loads(params['input'][0]['text'])
+                    if 'question' not in payload:
+                        answer=('User goal: compare treatment with vehicle. Agreed threshold: 0.05. Pending: interpret the vehicle group.'
+                                if mode=='compaction' else 'x'*13000)
+                    else:
+                        answer='Compared treatment and vehicle. [[p4.1]]'
+                elif mode=='paper-actions':
+                    payload=json.loads(params['input'][0]['text'])
+                    assert 'outputSchema' in params
+                    action={'answer':'Readable **answer**. [[p4.1]]','request':payload['question'],'operations':[{'type':'note','target':'answer'}]}
+                    answer=json.dumps(action)
+                    cut=answer.index('"request"')
+                    for delta in (answer[:cut],answer[cut:]):
+                        emit({'method':'item/agentMessage/delta','params':{'threadId':thread,'turnId':turn,'delta':delta}})
+                    time.sleep(0.35)
+                succeeded=mode in ('success','paper-sources','reading-card','paper-actions','compaction','invalid-compaction')
+                if succeeded: emit({'method':'item/completed','params':{'threadId':thread,'turnId':turn,'item':{'id':'answer','type':'agentMessage','phase':'final_answer','text':answer}}})
+                emit({'method':'turn/completed','params':{'threadId':thread,'turn':{'id':turn,'status':'completed' if succeeded else 'failed','error':{'message':'synthetic failure'}}}})
             elif method=='thread/unsubscribe':
                 deadline=time.monotonic()+2
                 while (root/'hold-release').exists() and time.monotonic()<deadline: time.sleep(0.01)
@@ -79,6 +103,23 @@ private func require(_ condition: @autoclosure () -> Bool, _ message: String) th
         return text.split(separator: "\n").compactMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
     }
     func count(_ method: String) -> Int { records().filter { $0["method"] as? String == method }.count }
+    func lastTurnInput() throws -> [String: Any] {
+        guard let turn = records().last(where: { $0["method"] as? String == "turn/start" }),
+              let params = turn["params"] as? [String: Any],
+              let text = (params["input"] as? [[String: String]])?.first?["text"],
+              let input = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else {
+            throw TestFailure(description: "No structured model input")
+        }
+        return input
+    }
+    func replyPolicyWasTrusted() -> Bool {
+        let start = records().first { $0["method"] as? String == "thread/start" }
+        let fields = start?["params"] as? [String: Any]
+        let instructions = fields?["baseInstructions"] as? String ?? ""
+        return instructions.contains("# Ask for GPT 回复规则")
+            && instructions.contains("anti-defensive-writing 和 humanizer")
+            && instructions.contains("只有本地执行结果确认时才说已完成")
+    }
     func wait(_ message: String, _ condition: () -> Bool) async throws {
         for _ in 0..<1_000 {
             if condition() { return }
@@ -104,6 +145,209 @@ private func require(_ condition: @autoclosure () -> Bool, _ message: String) th
             do { try await body(fixture); results[name] = "PASS" }
             catch { results[name] = "FAIL: \(error)" }
             await fixture.cleanup()
+        }
+        func compactionFixture(_ fixture: Fixture, followUps: Int = 12) throws -> (PaperContext, String, [ChatMessage]) {
+            let paper = PaperContext(attachmentID: "1:COMPACT1", title: "Compaction fixture", abstract: "",
+                doi: "", selection: "", currentPage: 4, pageCount: 6,
+                pages: [.init(number: 4, text: "The study compared treatment and vehicle.")], complete: false)
+            let key = paper.attachmentID + "\u{0}codex"
+            var messages = [ChatMessage(role: .user, text: "Use the agreed threshold 0.05."),
+                            ChatMessage(role: .assistant, text: "Agreed.")]
+            for index in 1...followUps {
+                messages.append(ChatMessage(role: .user, text: "Follow-up \(index), verbatim."))
+                messages.append(ChatMessage(role: .assistant, text: "Answer \(index), verbatim."))
+            }
+            try fixture.paperHistory.save(PaperChatRecord(nearby: messages), key: key)
+            return (paper, key, messages)
+        }
+        try await run("compaction_keeps_old_commitments_recent_turns_and_citations_after_reopening", mode: "compaction") { fixture in
+            let (paper, key, original) = try compactionFixture(fixture, followUps: 11)
+            let store = fixture.store
+            store.attachPaper(paper)
+            store.send("Keep the original vehicle label.")
+            try await fixture.wait("Uncompacted question did not finish") { !store.isSending }
+            try require(fixture.count("turn/start") == 1, "Shorter conversation needed an extra model turn")
+            store.send("What did we agree and compare?")
+            try await fixture.wait("Compacted answer did not finish") { !store.isSending }
+            let input = try fixture.lastTurnInput()
+            let recent = input["prior_conversation"] as? [[String: String]]
+            try require(fixture.count("turn/start") == 3 &&
+                        (input["prior_conversation_summary"] as? String)?.contains("0.05") == true &&
+                        recent?.count == 8 && recent?.dropLast().last?["text"] == "Keep the original vehicle label." &&
+                        input["paper_context"] != nil, "Answer did not use summary, recent turns, and current PDF together")
+            let saved = try fixture.paperHistory.load(key: key)
+            try require(Array(saved.nearby.prefix(original.count)) == original &&
+                        saved.nearby.last?.paperSources?.first?.page == 4 &&
+                        saved.contextCheckpoints?["nearby"]?.coveredCount(in: saved.nearby) == 18,
+                        "Compaction changed the transcript or lost the fresh citation")
+
+            store.setPaperScope(.whole)
+            store.send("Independent topic")
+            try await fixture.wait("Separate scope did not answer") { !store.isSending }
+            let unrelated = try fixture.lastTurnInput()
+            try require(unrelated["prior_conversation_summary"] == nil, "Nearby summary leaked into Whole paper")
+            let reopened = fixture.reopenPaperStore()
+            reopened.attachPaper(paper)
+            reopened.setPaperScope(.nearby)
+            reopened.send("Continue with the vehicle group.")
+            try await fixture.wait("Reopened paper did not answer") { !reopened.isSending }
+            let resumed = try fixture.lastTurnInput()
+            await reopened.shutdown()
+            try require(fixture.count("turn/start") == 5 && (resumed["prior_conversation_summary"] as? String) ==
+                        input["prior_conversation_summary"] as? String,
+                        "Saved checkpoint was lost or recomputed on reopen")
+        }
+        try await run("rejected_compaction_keeps_full_archive_and_answers_with_recent_dialogue", mode: "invalid-compaction") { fixture in
+            let (paper, key, original) = try compactionFixture(fixture)
+            let store = fixture.store
+            store.attachPaper(paper)
+            store.send("Please continue.")
+            try await fixture.wait("Fallback answer did not finish") { !store.isSending }
+            let input = try fixture.lastTurnInput()
+            let saved = try fixture.paperHistory.load(key: key)
+            try require(fixture.count("turn/start") == 2 && input["prior_conversation_summary"] == nil &&
+                        (input["prior_conversation"] as? [[String: String]])?.count == 8 &&
+                        saved.contextCheckpoints == nil && Array(saved.nearby.prefix(original.count)) == original &&
+                        store.errorMessage?.contains("原对话仍保留") == true,
+                        "Invalid summary replaced the log or fallback silently claimed full context")
+        }
+        try await run("paper_link_arrives_during_first_turn_and_reading_card_preserves_verified_source", mode: "paper-sources") { fixture in
+            let store = fixture.store
+            let paper = PaperContext(attachmentID: "1:PDF12345", title: "Fixture paper", abstract: "",
+                doi: "", selection: "", currentPage: 3, pageCount: 5, pages: [
+                    .init(number: 4, text: "The study compared treatment and vehicle."),
+                    .init(number: 5, text: "Out of scope")
+                ], complete: false)
+            var opened: (String, Int, String)?
+            store.onZoteroReadingAction = { action in
+                if case let .jump(attachment, page, quote) = action { opened = (attachment, page, quote) }
+            }
+            store.attachPaper(paper)
+            store.send("What was compared?")
+            try await fixture.wait("No initial answer delta before completion") { !store.ledger.messages.last!.text.isEmpty }
+            let message = store.ledger.messages.last!
+            let address = "askgpt-paper-source://\(message.id.uuidString)/p4.1"
+            let display = store.paperAnswer(message, links: true)
+            try require(store.isSending && display.contains(address) && !display.contains("p5.1"),
+                        "A verified link did not appear in the first delta or an out-of-range link was shown")
+            try require(store.openPaperSource(URL(string: address)!), "Displayed link did not dispatch")
+            try await fixture.wait("No Zotero action dispatched") { opened != nil }
+            try require(opened?.0 == paper.attachmentID && opened?.1 == 4 && opened?.2 == paper.pages.first?.text,
+                        "Link dispatched a different paper, page or quote")
+            let invented = URL(string: "askgpt-paper-source://\(message.id.uuidString)/p5.1")!
+            try require(!store.openPaperSource(invented), "Invented link dispatched out-of-range evidence")
+            try await fixture.wait("Answer did not complete") { !store.isSending }
+            try require(fixture.count("turn/start") == 1, "Citation generation started a second model turn")
+            let reopened = fixture.reopenPaperStore()
+            reopened.attachPaper(paper)
+            let saved = reopened.ledger.messages.last
+            await reopened.shutdown()
+            try require(saved?.paperSources?.first?.quote == paper.pages.first?.text, "Reopened answer lost the verified citation")
+            try Data("reading-card".utf8).write(to: fixture.directory.appendingPathComponent("mode"))
+            guard let saved else { throw TestFailure(description: "No saved answer to preview") }
+            let draft = try await PaperReadingCard.prepare(from: saved, settings: store.appliedSettings)
+            try require(draft.design == "Vehicle control" && draft.sources.contains("PDF p. 4") &&
+                        !draft.sources.contains("PDF p. 5") && fixture.count("turn/start") == 2,
+                        "Reading card did not use the selected answer and its local citations")
+        }
+        try await run("zotero_dock_keeps_independent_papers_and_jumps_to_exact_evidence", mode: "paper-sources") { fixture in
+            let firstClient = UUID(), secondClient = UUID()
+            func paper(_ id: String, title: String, quote: String) -> PaperContext {
+                PaperContext(attachmentID: id, title: title, abstract: "", doi: "", selection: "",
+                    currentPage: 4, pageCount: 9, pages: [.init(number: 4, text: quote)], complete: false)
+            }
+            let a = paper("1:PAPER001", title: "Paper A", quote: "The named evidence for paper A.")
+            let b = paper("1:PAPER002", title: "Paper B", quote: "The separate evidence for paper B.")
+            var opened: (String, Int, String)?
+            let dock = PaperChatDockController(makeStore: fixture.reopenPaperStore,
+                settings: { fixture.store.appliedSettings }, jump: { action in
+                    if case let .jump(attachment, page, quote) = action { opened = (attachment, page, quote) }
+                    return "quote"
+                })
+            func answer(_ client: UUID) async throws -> PaperChatDockState {
+                for _ in 0..<1_000 {
+                    let state = try await dock.handle(.init(action: .state, clientID: client))
+                    if !state.isSending { return state }
+                    try await Task.sleep(for: .milliseconds(5))
+                }
+                throw TestFailure(description: "Dock request did not finish")
+            }
+            _ = try await dock.handle(.init(action: .open, clientID: firstClient, context: a))
+            _ = try await dock.handle(.init(action: .send, clientID: firstClient, question: "A question"))
+            let openedB = try await dock.handle(.init(action: .open, clientID: secondClient, context: b))
+            try require(openedB.messages.isEmpty && openedB.attachmentID == b.attachmentID, "Paper A leaked into B")
+            _ = try await dock.handle(.init(action: .send, clientID: secondClient, question: "B question"))
+            let stateA = try await answer(firstClient)
+            let stateB = try await answer(secondClient)
+            try require(stateA.messages.first?.text == "A question" && stateB.messages.first?.text == "B question",
+                        "Tabs mixed in-progress conversations")
+            guard let finalA = stateA.messages.last, let source = finalA.sources?.first else {
+                throw TestFailure(description: "Missing verified source")
+            }
+            try require(source.quote == a.pages[0].text && finalA.sources?.count == 1 && !finalA.text.contains("[["),
+                        "Incorrect evidence was shown in the dock")
+            let exact = try await dock.handle(.init(action: .jump, clientID: firstClient,
+                                                    messageID: finalA.id, marker: source.marker))
+            try require(exact.precision == .quote && opened?.0 == a.attachmentID && opened?.1 == 4
+                        && opened?.2 == a.pages[0].text, "Jump lost the bound paragraph")
+            do {
+                _ = try await dock.handle(.init(action: .jump, clientID: secondClient,
+                                                messageID: finalA.id, marker: source.marker))
+                throw TestFailure(description: "A source opened from a different paper")
+            } catch is PaperReadingFailure {}
+            let resumed = try await dock.handle(.init(action: .open, clientID: firstClient, context: a))
+            try require(resumed.messages == stateA.messages && fixture.count("turn/start") == 2, "Paper A did not resume")
+            await dock.shutdown()
+            let restarted = PaperChatDockController(makeStore: fixture.reopenPaperStore,
+                settings: { fixture.store.appliedSettings }, jump: { _ in nil })
+            let restored = try await restarted.handle(.init(action: .open, clientID: UUID(), context: a))
+            try require(restored.messages == stateA.messages, "Saved history did not survive a restart")
+            await restarted.shutdown()
+        }
+        try await run("zotero_action_plan_is_bound_to_authorized_client_and_never_saved_in_history", mode: "paper-actions") { fixture in
+            let owner = UUID(), observer = UUID()
+            let paper = PaperContext(attachmentID: "1:ACTION01", title: "Fixture paper", abstract: "",
+                doi: "", selection: "", currentPage: 4, pageCount: 4, pages: [
+                    .init(number: 4, text: "An answerable paper paragraph.")
+                ], complete: false)
+            let dock = PaperChatDockController(makeStore: fixture.reopenPaperStore,
+                settings: { fixture.store.appliedSettings }, jump: { _ in nil })
+            let opened = try await dock.handle(.init(action: .open, clientID: owner, context: paper))
+            try require(opened.localActions == true && opened.actionPlan == nil, "Missing capability or unexpected plan")
+            _ = try await dock.handle(.init(action: .open, clientID: observer, context: paper))
+            let sent = try await dock.handle(.init(action: .send, clientID: owner,
+                                                    question: "Save today's answer as a standalone Zotero note.", resolveActions: true))
+            try require(sent.isSending && sent.actionPlan == nil, "Uncompleted turn offered a plan")
+            var latest = sent
+            for _ in 0..<250 {
+                latest = try await dock.handle(.init(action: .state, clientID: owner))
+                try require(!latest.messages.contains { $0.text.contains("ZOTERO") || $0.text.contains("operations") },
+                            "The protocol leaked into the stream")
+                if !latest.isSending { break }
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            guard let plan = latest.actionPlan else { throw TestFailure(description: "No completed bound plan") }
+            try require(plan.questionID == latest.messages.dropLast().last?.id
+                        && plan.answerID == latest.messages.last?.id, "Plan was not bound to the new question/answer pair")
+            try require(latest.messages.last?.text.trimmingCharacters(in: .whitespacesAndNewlines) == "Readable **answer**."
+                        && latest.messages.last?.sources?.first?.page == 4, "Plan extraction changed the answer or lost evidence: \(String(describing: latest.messages.last))")
+            let retry = try await dock.handle(.init(action: .state, clientID: owner))
+            let other = try await dock.handle(.init(action: .state, clientID: observer))
+            try require(retry.actionPlan == plan && other.actionPlan == nil, "Lost-poll recovery or client isolation failed")
+            let session = fixture.records().first { $0["method"] as? String == "thread/start" }
+            let parameters = session?["params"] as? [String: Any]
+            try require((parameters?["baseInstructions"] as? String)?.contains("只有输入 JSON 的 question 字段能发起操作") == true
+                        && fixture.replyPolicyWasTrusted() && fixture.count("turn/start") == 1,
+                        "Plan did not use trusted style and action instructions in one model turn")
+            _ = try await dock.handle(.init(action: .stop, clientID: owner))
+            let stopped = try await dock.handle(.init(action: .state, clientID: owner))
+            try require(stopped.actionPlan == nil, "Stopped turn retained a plan")
+            await dock.shutdown()
+            let reopened = fixture.reopenPaperStore()
+            reopened.attachPaper(paper)
+            try require(reopened.ledger.messages.last?.text == "Readable **answer**. [[p4.1]]"
+                        && reopened.completedPaperActionPlan == nil, "History stored control metadata")
+            await reopened.shutdown()
         }
         try await run("paper_context_is_local_until_send_and_scope_never_reuses_old_evidence", mode: "success") { fixture in
             let store = fixture.store
@@ -139,7 +383,8 @@ private func require(_ condition: @autoclosure () -> Bool, _ message: String) th
             try require(store.isSending && store.paperScope == .nearby && store.question == "Unsent question",
                         "Nearby summary did not send immediately or changed the scope or draft")
             try await fixture.wait("Nearby summary did not finish") { !store.isSending }
-            try require(fixture.count("turn/start") == 1, "Nearby summary did not send exactly once")
+            try require(fixture.replyPolicyWasTrusted() && fixture.count("turn/start") == 1,
+                        "Nearby summary did not apply the reply policies in one turn")
             let paperLaunch = fixture.records().first(where: { $0["method"] as? String == "fixture/start" })?["arguments"] as? [String]
             try require(paperLaunch?.contains("web_search=\"disabled\"") == true, "Codex enabled hosted web search for private paper text")
             let nearbyInput = try lastInput()
@@ -191,6 +436,44 @@ private func require(_ condition: @autoclosure () -> Bool, _ message: String) th
             let generic = try lastInput()
             try require(generic["paper_context"] == nil && generic["quoted_excerpt"] as? String == "Fresh generic selection",
                         "Detached paper evidence reached the generic question")
+        }
+        try await run("custom_summary_prompts_persist_and_follow_selected_scope", mode: "success") { fixture in
+            let nearby = "请用三点概括附近页。\n保留原文术语。"
+            let whole = "Summarize the entire paper in a table."
+            let store = fixture.store
+            try require(store.summaryPrompt(for: .nearby) == PaperScope.nearby.defaultSummaryPrompt &&
+                        store.summaryPrompt(for: .whole) == PaperScope.whole.defaultSummaryPrompt,
+                        "Missing preferences did not use the original prompts")
+            store.saveSummaryPrompts([.nearby: nearby, .whole: whole])
+            try require(fixture.count("turn/start") == 0, "Editing prompts sent a model request")
+            await store.shutdown()
+
+            let reopened = fixture.reopenPaperStore()
+            let paper = PaperContext(attachmentID: "1:EXAMPLE1", title: "Example paper", abstract: "", doi: "",
+                selection: "", currentPage: 1, pageCount: 1, pages: [.init(number: 1, text: "Local example")], complete: true)
+            reopened.attachPaper(paper)
+
+            @MainActor func lastQuestion() -> String? {
+                let turn = fixture.records().last { $0["method"] as? String == "turn/start" }
+                let params = turn?["params"] as? [String: Any]
+                guard let text = (params?["input"] as? [[String: String]])?.first?["text"],
+                      let body = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return nil }
+                return body["question"] as? String
+            }
+
+            reopened.summarizePaper()
+            try await fixture.wait("Custom Nearby summary did not finish") { !reopened.isSending }
+            try require(lastQuestion() == nearby, "Nearby did not send the saved multiline prompt")
+            reopened.setPaperScope(.whole)
+            reopened.summarizePaper()
+            try await fixture.wait("Custom Whole paper summary did not finish") { !reopened.isSending }
+            try require(lastQuestion() == whole, "Whole paper did not send its own prompt")
+
+            reopened.saveSummaryPrompts([.nearby: " \n", .whole: whole])
+            try require(reopened.summaryPrompt(for: .nearby) == PaperScope.nearby.defaultSummaryPrompt &&
+                        reopened.summaryPrompt(for: .whole) == whole && fixture.count("turn/start") == 2,
+                        "Restoring one default changed the other prompt or sent a model request")
+            await reopened.shutdown()
         }
         try await run("paper_switch_restores_only_that_attachments_chat", mode: "success") { fixture in
             let store = fixture.store
@@ -351,6 +634,8 @@ private func require(_ condition: @autoclosure () -> Bool, _ message: String) th
         try await run("failed_connection_start_rebuilds_existing_conversation", mode: "success") { fixture in
             fixture.store.send("synthetic first question")
             try await fixture.wait("first chat did not finish") { !fixture.store.isSending }
+            try require(fixture.replyPolicyWasTrusted() && fixture.count("turn/start") == 1,
+                        "General chat did not apply the reply policies in one turn")
             try Data("failed-start".utf8).write(to: fixture.directory.appendingPathComponent("mode"))
             fixture.store.testConnection()
             try await fixture.wait("failed connection start did not finish") { !fixture.store.isTesting }

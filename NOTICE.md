@@ -26,9 +26,11 @@ PDF 适配使用 BabelDOC 0.6.4。macOS 安装包包含主程序、词典、插�
 
 Windows 阅读预览版沿用上述 PDF 上游及许可，使用独立的 [Windows 哈希锁文件](Integrations/PDFLayout/requirements.windows.lock)。自包含 .NET 10.0.13 运行环境的 [MIT 许可](Resources/Distribution/LICENSE-dotnet-runtime.txt)和[第三方声明](Resources/Distribution/NOTICE-dotnet-runtime.txt)随包保留；Microsoft.Data.Sqlite 及 SQLitePCLRaw 的依赖版本见各 Windows 项目的 `packages.lock.json`。
 
+HTML 阅读版复用用户提供的 PaperLens 本机 Skill，随包附带 [paper-reading-workflow](Integrations/PDFLayout/PaperReadingWorkflow/SKILL.md) 作为备用版本。Visual Explainer 和 Pele 随包保留许可文本。Docling 模型和 Playwright 浏览器由可选配置脚本准备。[来源与版本记录](Integrations/PDFLayout/PaperReadingWorkflow/UPSTREAM.json) · [Visual Explainer 许可](Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/LICENSE) · [Pele 许可](Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/vendor/PELE-LICENSE)
+
 ## 宿主与服务
 
-macOS 系统框架、Chrome、Zotero、Microsoft Word、WPS 及 Codex/ChatGPT 分别属于其权利人。Office.js 从 Microsoft 官方 CDN 加载；安装包仅按下文原样附带公开 Codex CLI 工具；不包含其他宿主软件或账号凭据。
+macOS 系统框架、Chrome、Zotero、WPS 及 Codex/ChatGPT 分别属于其权利人。安装包仅按下文原样附带公开 Codex CLI 工具；不包含其他宿主软件或账号凭据。
 
 macOS 下载包原样附带 [OpenAI 官方 Codex 0.163.0 完整预编译包](https://github.com/openai/codex/releases/tag/rust-v0.163.0)，SHA-256 为 `b0344fc2e41f15e0071147e5869008047b8ff4bf2c4a8897975d3bae3f103b34`，保留其完整资源、第三方许可与来源记录，另附[Apache-2.0 许可证](Resources/Distribution/LICENSE-Codex-Apache-2.0.txt)及[上游 NOTICE](Resources/Distribution/NOTICE-Codex.txt)。配置脚本仅解压此公开发行物，不复制本机已登录目录。PDF 安装器从 [Astral 官方发行版](https://github.com/astral-sh/uv/releases/tag/0.12.23)下载 uv 0.12.23，执行前核对固定 SHA-256；uv、Python 与 PDF 依赖按其上游许可使用。
 

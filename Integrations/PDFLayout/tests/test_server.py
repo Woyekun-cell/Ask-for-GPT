@@ -76,6 +76,19 @@ class ServiceContractTests(unittest.TestCase):
         client.close()
         self.assertIn(b"401", response.split(b"\r\n")[0])
 
+    def test_stalled_worker_is_retired_without_losing_job_status(self):
+        self.worker.write_text("import time\ntime.sleep(60)\n")
+        with patch.object(server_module, "TRANSLATION_STALL_SECONDS", .05):
+            status, state = self.submit()
+            self.assertEqual(status, 202)
+            job = self.manager.get(state["id"])
+            deadline = time.monotonic() + 6
+            while not (job.directory / "state.json").exists() and time.monotonic() < deadline:
+                time.sleep(.025)
+            self.assertEqual(job.public()["error"], "translation_timeout")
+            self.assertEqual(job.state, "failed")
+            self.assertIsNotNone(job.process.poll())
+
     def test_host_origin_and_traversal_are_rejected(self):
         for headers in [{"Host": "localhost:43795"}, {"Origin": "http://example.com"}]:
             self.assertEqual(self.request("GET", "/v1/pdf/health", headers=headers)[0], 403)
@@ -411,6 +424,26 @@ class CompletedResultCacheTests(unittest.TestCase):
             self.assertEqual(self.completed(manager=restarted).id, changed.id)
             server_module.atomic_json(route_file, first)
             self.assertEqual(self.completed(manager=restarted).id, pending.id)
+
+    @unittest.skipIf(os.name == "nt", "macOS model route uses a protected file")
+    def test_codex_model_and_reasoning_each_key_the_current_pdf_renderer(self):
+        route_file = self.root / "model-route.json"
+        first = {"cliPath": "/codex", "model": "gpt-6.2-sol", "reasoningEffort": "medium"}
+        server_module.atomic_json(route_file, first)
+        manager = self.new_manager(model_route_file=route_file)
+        initial = self.completed(manager=manager)
+        server_module.atomic_json(route_file, {**first, "reasoningEffort": "high"})
+        deeper = self.completed(manager=manager)
+        server_module.atomic_json(route_file, {**first, "model": "gpt-6.2-astra"})
+        changed = self.completed(manager=manager)
+
+        self.assertEqual(json.loads(initial.model_route), first)
+        self.assertEqual(len({job.cache_info["cacheKey"] for job in (initial, deeper, changed)}), 3)
+        manager.shutdown()
+        restarted = self.new_manager(model_route_file=route_file)
+        self.assertEqual(json.loads(restarted.get(initial.id).model_route), first)
+        with patch.object(server_module.subprocess, "Popen", side_effect=AssertionError("same route spawned worker")):
+            self.assertEqual(self.completed(manager=restarted).id, changed.id)
 
     @unittest.skipIf(os.name == "nt", "macOS model route uses a protected file")
     def test_invalid_model_route_refuses_job_without_falling_back_to_codex(self):

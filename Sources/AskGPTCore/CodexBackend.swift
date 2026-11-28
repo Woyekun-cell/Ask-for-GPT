@@ -37,6 +37,7 @@ public actor CodexBackend: ModelBackend {
     private let settings: CodexSettings
     private let capabilities: CodexCapabilities
     private let timeoutSeconds: Double
+    private let enforceTurnTimeout: Bool
     private let configURL: URL
     private let workingDirectory: URL
     private let useInstructionReadSandbox: Bool
@@ -63,10 +64,12 @@ public actor CodexBackend: ModelBackend {
 
     private func recordDiagnostic(_ key: String) { diagnosticCounters[key, default: 0] += 1 }
 
-    public init(settings: CodexSettings, capabilities: CodexCapabilities = .textOnly) {
+    public init(settings: CodexSettings, capabilities: CodexCapabilities = .textOnly, turnTimeout: TimeInterval? = nil,
+                enforceTurnTimeout: Bool = true) {
         self.settings = settings
         self.capabilities = capabilities
-        timeoutSeconds = capabilities == .webChat ? 180 : 120
+        timeoutSeconds = turnTimeout ?? (capabilities == .webChat ? 180 : 120)
+        self.enforceTurnTimeout = enforceTurnTimeout
         let env = ProcessInfo.processInfo.environment
         let codexHome = env["CODEX_HOME"].map { URL(fileURLWithPath: $0) }
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex")
@@ -76,10 +79,12 @@ public actor CodexBackend: ModelBackend {
     }
 
     // Keep deterministic process fixtures out of the public API.
-    init(settings: CodexSettings, timeoutSeconds: Double, configURL: URL, workingDirectory: URL, useInstructionReadSandbox: Bool = false, capabilities: CodexCapabilities = .textOnly) {
+    init(settings: CodexSettings, timeoutSeconds: Double, configURL: URL, workingDirectory: URL,
+         useInstructionReadSandbox: Bool = false, capabilities: CodexCapabilities = .textOnly, enforceTurnTimeout: Bool = true) {
         self.settings = settings
         self.capabilities = capabilities
         self.timeoutSeconds = timeoutSeconds
+        self.enforceTurnTimeout = enforceTurnTimeout
         self.configURL = configURL
         self.workingDirectory = workingDirectory
         self.useInstructionReadSandbox = useInstructionReadSandbox
@@ -204,10 +209,13 @@ public actor CodexBackend: ModelBackend {
         let token = UUID()
         active = ActiveTurn(token: token, threadID: threadID, onDelta: onDelta, onActivity: onActivity)
         recordDiagnostic("backend.send")
-        turnTimer = Task { [weak self] in
-            do { try await Task.sleep(nanoseconds: UInt64(max(0.01, self?.timeoutSeconds ?? 120) * 1_000_000_000)) }
-            catch { return }
-            await self?.cancelTurn(token: token, error: CodexBackendError.timeout)
+        if enforceTurnTimeout {
+            let delay = UInt64(max(0.01, timeoutSeconds) * 1_000_000_000)
+            turnTimer = Task { [weak self] in
+                do { try await Task.sleep(nanoseconds: delay) }
+                catch { return }
+                await self?.cancelTurn(token: token, error: CodexBackendError.timeout)
+            }
         }
         do {
             return try await withTaskCancellationHandler {

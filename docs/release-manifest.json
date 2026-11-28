@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "Ask for GPT",
-  "snapshotDate": "2026-11-10",
+  "snapshotDate": "2026-11-28",
   "distribution": "source",
   "files": [
     {
@@ -26,13 +26,13 @@
     },
     {
       "path": "Integrations/Browser/content.js",
-      "bytes": 34026,
-      "sha256": "e8c3a8fb740f79b4978ebabcf88477f29d1b9b0ed602f99ef3ec5b4a70ebb47f"
+      "bytes": 33805,
+      "sha256": "401333573d767878b369c783dacf79d6b44ee41066be951f147b7186c3958166"
     },
     {
       "path": "Integrations/Browser/manifest.json",
       "bytes": 1294,
-      "sha256": "cf0a72a65c85b4b65e2845909eca638428a1c47018cca632f4303576687a7546"
+      "sha256": "5912d763c44710c5bb03f1b80bca8bb0799e2a5259cdbc819725a3cbc152dc0f"
     },
     {
       "path": "Integrations/Browser/pdf-core.js",
@@ -56,18 +56,18 @@
     },
     {
       "path": "Integrations/Browser/pdf-worker.js",
-      "bytes": 15353,
-      "sha256": "31437a182516321ef68bd53257ae3219340fbb630d35dfcd19e5fad339ebec3e"
+      "bytes": 15383,
+      "sha256": "57e97613a7271f9af9395f3a475b65f8f9b2930e227ac158a18ab4a9197d10e8"
     },
     {
       "path": "Integrations/Browser/service-worker.js",
-      "bytes": 11620,
-      "sha256": "ee0b2f145f32281cbd23c39aa7f813eeba3e261ff16ba023aa11574cbc9ddb7b"
+      "bytes": 12150,
+      "sha256": "27510da29cfe7c48d483d44a03a47a92944ce1f2ad0f9aac5a3eba3262892f16"
     },
     {
       "path": "Integrations/Browser/tests/pdf-reader.test.cjs",
-      "bytes": 32987,
-      "sha256": "b61be35b62490c768f36d46f2d5dadd100bd7db3f635bb46f4cb3e0a95ae8e5d"
+      "bytes": 33143,
+      "sha256": "5214aba7360ca80048ab604be56fb0861dcd7936dbedc85731a986b0b87fb5c1"
     },
     {
       "path": "Integrations/PDFLayout/LICENSE-BabelDOC-AGPL-3.0.txt",
@@ -75,9 +75,144 @@
       "sha256": "afca41723b45e26069f68d485bf906a202f892f90c801d3052f8e6296bb41454"
     },
     {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/SKILL.md",
+      "bytes": 2980,
+      "sha256": "095a879690349e73217bdd128ae0219230e62a990b5003791ba4b3a22f16cc31"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/UPSTREAM.json",
+      "bytes": 631,
+      "sha256": "c8420f6013d86672b2ebb84f741903aab10737ec25cf0d512aa7b204c97a234d"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/assets/reader.src.html",
+      "bytes": 56193,
+      "sha256": "577902ce9cf155bed13efe0d99d1f4af26a10c8168ce557f3a76115ac693a8e3"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/references/build.md",
+      "bytes": 6343,
+      "sha256": "451c6c7d779f0a4d8cffa3347d9e64adac3c11fafe99143e98f8009f16179252"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/references/review.md",
+      "bytes": 6039,
+      "sha256": "c8f9fb7166c4f6e82b930a17b4c106d032098db09bc2396cceea7f54f2ce0895"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/scripts/extract_pdf.py",
+      "bytes": 11448,
+      "sha256": "1f7b2e562de4ece4f468562a97c9786e129ff9d7874d10421f4774bd8108ec79"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/scripts/prepare_html.py",
+      "bytes": 7324,
+      "sha256": "49b1f57d90a44c3d49eb6c42d46bed25787e5d3b1e92d3fcc9654bbdafa07bae"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/scripts/verify_browser.mjs",
+      "bytes": 11196,
+      "sha256": "1b8d6263ce3ac3b99e13bba917b2771407de140c26c18e65e41e4ac976ae44dc"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/scripts/verify_evidence.py",
+      "bytes": 16744,
+      "sha256": "4e5431118e2b8804db1c77ced1cf0054e7fb5f4d2c119d0542215e1eb2648172"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/LICENSE",
+      "bytes": 1068,
+      "sha256": "871b3c6c64e030c0647ca33543716bdae9511ae2d6a85d6f4ce63783bab52c8f"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/ask.css",
+      "bytes": 1572,
+      "sha256": "b98c2798e866afe4c930cf12727a2d7d2fab52f30e2a66402ae4cf9a966736e7"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/ask.js",
+      "bytes": 3281,
+      "sha256": "283aa36b2d6b63a3227606c88ac6ea459e914c214a88c75285e818706d49522c"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/ask.mjs",
+      "bytes": 4124,
+      "sha256": "47904e8ae2e66756c14b364c4e0294c751a224d590553f6bb7999c6a7889ea47"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/defs.svg",
+      "bytes": 831,
+      "sha256": "1348383e88561087f7598e0fd9fa6bb5de3dc294bd28b5b1cb3039f811a44dfe"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/files.mjs",
+      "bytes": 2537,
+      "sha256": "7d8e9dfd28eac72b53f6e831641e6c1b6ddd26d156cd6ce9b2b6c5acc9e40115"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/flow.mjs",
+      "bytes": 12497,
+      "sha256": "91670d535c809025bfa24d1e44584d530a875b72303ebb3a21d426840a3ee2e8"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/html.mjs",
+      "bytes": 3782,
+      "sha256": "45e4eec2771334bd93b64cb160cafa4cf500d02b6c9afac022b3ddacf038d762"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/kit.css",
+      "bytes": 26343,
+      "sha256": "04b71dbf1a8364741f40572295cdd455069e221d43f182282b4f208e68eab0ed"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/kit.js",
+      "bytes": 7110,
+      "sha256": "8eb20d25b005c4c21c91071e91e4f9f7ca8186021f2fbe57373620036ef1b1c7"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/machine.mjs",
+      "bytes": 28778,
+      "sha256": "fe845ee649b581298d6687e9f1b30032e461421102ee25822a7f67af3daa4850"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/mermaid.css",
+      "bytes": 1869,
+      "sha256": "33aeb4ec8f535eca8f4d84c0caba9490b7bc666f1a5e65fa8e4f60474fb54543"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/render.mjs",
+      "bytes": 20045,
+      "sha256": "1a412f2425f4d9564ad9ae64eda9923703623640a067e411fae795a9d4b6ca90"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/reply.js",
+      "bytes": 16281,
+      "sha256": "b9cb733626cd2be0ac1105c887844f45441929e18fdd0bc1af6426f714a49ca5"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/tags.mjs",
+      "bytes": 6635,
+      "sha256": "2df396afe4288380d20a68d639bf64558203d5aaf8b0387e007b383c39832247"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/vendor/PELE-LICENSE",
+      "bytes": 1934,
+      "sha256": "311bccc30de6f7b9cbfb64232bb0c911ccb2191abe316550813ae25b2c7925b9"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/kit/vendor/pele.mjs",
+      "bytes": 677817,
+      "sha256": "f5f81e8e796a36340f593f676466189c9183626082a5c6efab9b02a92c9a1da7"
+    },
+    {
+      "path": "Integrations/PDFLayout/PaperReadingWorkflow/visual-explainer/plan/render.mjs",
+      "bytes": 41098,
+      "sha256": "658baa647333ce0f4df43d03bac962272e2697539f67eb5b4bbdd76423d15175"
+    },
+    {
       "path": "Integrations/PDFLayout/UPSTREAM.json",
-      "bytes": 1163,
-      "sha256": "5a38b5d50f738f8e5f6ab5435b85c7388d1b5c6262d80b5b0bc61943a148643a"
+      "bytes": 1161,
+      "sha256": "f1578ac57a7afe9b1e220b085837e490c49e68bf49b462e86a33de1007a54a9a"
     },
     {
       "path": "Integrations/PDFLayout/alignment.py",
@@ -101,8 +236,18 @@
     },
     {
       "path": "Integrations/PDFLayout/gpt_batch.py",
-      "bytes": 14037,
-      "sha256": "3fb506b09165e5ad1877cc636db94973c02510f03a5d80c52724886a5c8e4d53"
+      "bytes": 22825,
+      "sha256": "00fc9f14a6e25d3cb573e31387c2718641153ee5dde3ec4c901093da1ee9e077"
+    },
+    {
+      "path": "Integrations/PDFLayout/inline_bilingual_pdf.py",
+      "bytes": 19483,
+      "sha256": "eccb1f4434a234d4da492183eda39bf739a28f61854a2d12c4636aebcc2e7a88"
+    },
+    {
+      "path": "Integrations/PDFLayout/install-paper-html-runtime",
+      "bytes": 1530,
+      "sha256": "be10a3b577ea85bf10458a36aac11f8617108765db5c0811f32eb397486ac8e9"
     },
     {
       "path": "Integrations/PDFLayout/install-runtime",
@@ -116,8 +261,8 @@
     },
     {
       "path": "Integrations/PDFLayout/layout_quality.py",
-      "bytes": 41519,
-      "sha256": "6f37d82621fcc8e5fc429fdfda7848478981748339df85c0197b155276953484"
+      "bytes": 46857,
+      "sha256": "59daa036728d7fc4245ea203a6b05897c90b6a7dadc04c4dfb2ca5089d35ad70"
     },
     {
       "path": "Integrations/PDFLayout/legacy_alignment.py",
@@ -125,14 +270,54 @@
       "sha256": "4af1db2e5f3c0f26496e9cff190c4232d3c7dd72ab29ef3e5deb3d5cd2a6172b"
     },
     {
+      "path": "Integrations/PDFLayout/legacy_pdf_repair.py",
+      "bytes": 14632,
+      "sha256": "388bed2355c97a10331a7bcbf761387c9e9be6855c155d52f826aa5db817e2d8"
+    },
+    {
       "path": "Integrations/PDFLayout/page_parallel.py",
       "bytes": 6881,
       "sha256": "94bd3b14aff33a60172e83a956809bd2742b4cdc49f80f230edcf5ddaf85dcc5"
     },
     {
+      "path": "Integrations/PDFLayout/paper_html_fragment.py",
+      "bytes": 17482,
+      "sha256": "63494d98f115ca7455d6831d6058aff32e71814a12083842499e5f931a16c10a"
+    },
+    {
+      "path": "Integrations/PDFLayout/paper_html_jobs.py",
+      "bytes": 13502,
+      "sha256": "cdd2b0d572c6badb284c0e3bcbacfc84c2dfc8f62bb2b0659f79016de8aa7808"
+    },
+    {
+      "path": "Integrations/PDFLayout/paper_html_tables.py",
+      "bytes": 1846,
+      "sha256": "edf4ee5b84c123c7452d78e82014d2c5bb5a2995c453db0b6496c7a0aa94129a"
+    },
+    {
+      "path": "Integrations/PDFLayout/paper_html_workflow.py",
+      "bytes": 54613,
+      "sha256": "a04024b3f1e93dabc4e0cde14d3ff23bad228985e08fcb66be8a55ac01d6bbbb"
+    },
+    {
+      "path": "Integrations/PDFLayout/paper_skill_source.py",
+      "bytes": 4421,
+      "sha256": "37fc3d099477a759f24d72f0caade0f3c003d52b61abb9262b4fcbddbc0f61fb"
+    },
+    {
       "path": "Integrations/PDFLayout/paragraph_continuity.py",
       "bytes": 11244,
       "sha256": "e0c05c54bf6d61ea8a00885c755c0d5f3c8dc0441568d0eba3a4cd9f599ea7df"
+    },
+    {
+      "path": "Integrations/PDFLayout/pdf_back_matter.py",
+      "bytes": 5619,
+      "sha256": "8af415c9f4cde3d7f1fef19370dfed0cfd4e70d96db564e8bc9de7e0d4cf880a"
+    },
+    {
+      "path": "Integrations/PDFLayout/pdf_glyph_unicode.py",
+      "bytes": 2486,
+      "sha256": "a30b41c268c1e691c7dc2874d53dabc366c08a7f871591a5ca0052d03f010a45"
     },
     {
       "path": "Integrations/PDFLayout/phrase_alignment.py",
@@ -186,8 +371,8 @@
     },
     {
       "path": "Integrations/PDFLayout/server.py",
-      "bytes": 86325,
-      "sha256": "d89688d12a20545b95c89fdbc66b76e512cb15be6b0924b2932146244fb3af1d"
+      "bytes": 92367,
+      "sha256": "5ccfe592f174fed359993d4c453c8e8f0e718dfcd5623ec1f58e8ffb7fca9939"
     },
     {
       "path": "Integrations/PDFLayout/tests/helper_fixture.py",
@@ -231,8 +416,8 @@
     },
     {
       "path": "Integrations/PDFLayout/tests/test_batch_checkpoint.py",
-      "bytes": 3726,
-      "sha256": "4e57b91d218301e5866510f655fddc08d5787917acd64af4e8e7abdad89bde68"
+      "bytes": 6063,
+      "sha256": "04418a3d0fdcfe3cadab7576dbb679c07590e30052fce2ef28a4152c0588196e"
     },
     {
       "path": "Integrations/PDFLayout/tests/test_batch_permits.py",
@@ -241,8 +426,8 @@
     },
     {
       "path": "Integrations/PDFLayout/tests/test_completed_cache.py",
-      "bytes": 25621,
-      "sha256": "5df0560a669a7fc49b5252a3b3d10062a3b69ec1aa772acb92fb08129007ca24"
+      "bytes": 27037,
+      "sha256": "ba04ce308cc3864d374bc6d9414bf76ef38444ffd24d4d0e02a1a6f241ae2f88"
     },
     {
       "path": "Integrations/PDFLayout/tests/test_contract.py",
@@ -251,8 +436,8 @@
     },
     {
       "path": "Integrations/PDFLayout/tests/test_failure_diagnostics.py",
-      "bytes": 9347,
-      "sha256": "f14ad0011ebf2dbd7a57b969d67f31beca7f5a93299db09828582ff122296e93"
+      "bytes": 9355,
+      "sha256": "9c97b8a2de3ef3c74420da28020ce1b0f88426f5df223a514e77f0fbfbbdcb7a"
     },
     {
       "path": "Integrations/PDFLayout/tests/test_figure_regions.py",
@@ -261,13 +446,18 @@
     },
     {
       "path": "Integrations/PDFLayout/tests/test_gpt_batch.py",
-      "bytes": 16074,
-      "sha256": "734d22e9ba0fb47c79744aa496e0551ee30149f8529a27a7509f4b76bb033f3d"
+      "bytes": 23373,
+      "sha256": "2fd84bedc63048da0aebfa80f761e41807842cfb8c65be3288c268e56973105c"
     },
     {
       "path": "Integrations/PDFLayout/tests/test_helper_lifecycle.py",
       "bytes": 7717,
       "sha256": "5b502514c0cce2c718ba12875117641e487409c26cef678935db2d609284735d"
+    },
+    {
+      "path": "Integrations/PDFLayout/tests/test_inline_bilingual_pdf.py",
+      "bytes": 4694,
+      "sha256": "5b82fdecc6a6c723764f15849ee6e3a0a83bb5cd7270aa9827f2d0642c16ac33"
     },
     {
       "path": "Integrations/PDFLayout/tests/test_install_runtime.py",
@@ -276,8 +466,8 @@
     },
     {
       "path": "Integrations/PDFLayout/tests/test_layout_quality.py",
-      "bytes": 35296,
-      "sha256": "a118dc96cf7086d5226fc7828c927cc65526a12bafb073fce585ff0467468df6"
+      "bytes": 40819,
+      "sha256": "f73fd9958dac118cd39bfc887849ffacd19ec775f650ebb4c1a3e589b010e356"
     },
     {
       "path": "Integrations/PDFLayout/tests/test_legacy_alignment_work.py",
@@ -295,6 +485,26 @@
       "sha256": "621b64846efc4c234512d1d7dfa5704ed3e48bf825c21deab1dfebe88017d014"
     },
     {
+      "path": "Integrations/PDFLayout/tests/test_paper_html_fragment.py",
+      "bytes": 11833,
+      "sha256": "2e51a0c2f476c48665f4509b63303e7102cd5d8983fba0a91a95717b0a928229"
+    },
+    {
+      "path": "Integrations/PDFLayout/tests/test_paper_html_jobs.py",
+      "bytes": 17003,
+      "sha256": "5592ea3492ade1c46970d397b492280dce5846194c97385318a62248777b6451"
+    },
+    {
+      "path": "Integrations/PDFLayout/tests/test_paper_html_recovery.py",
+      "bytes": 9967,
+      "sha256": "864398e55e8b10cea3cada6e44272b68da998337f7148df3226ed12326f7989f"
+    },
+    {
+      "path": "Integrations/PDFLayout/tests/test_paper_skill_source.py",
+      "bytes": 5002,
+      "sha256": "110d50c5e536fdaccb30c8ea9bfb617a49ce5afd7d0c0dcadbfa55e969fab6ed"
+    },
+    {
       "path": "Integrations/PDFLayout/tests/test_paragraph_continuity.py",
       "bytes": 8629,
       "sha256": "c9d9e9e39b8d81a27837fa9e799a724932c85dbe08dab9c7f3a4eabbcf4dc89a"
@@ -305,9 +515,19 @@
       "sha256": "3f2be13288670b50f0175f3082f6f61ff6f17259c5bf95968228a46b39101589"
     },
     {
+      "path": "Integrations/PDFLayout/tests/test_pdf_back_matter.py",
+      "bytes": 3639,
+      "sha256": "2e8e027dc5a4ba1991776dbec64eb6d207dbf78da4414fcb9cf8b0da07e99c29"
+    },
+    {
       "path": "Integrations/PDFLayout/tests/test_pdf_geometry.py",
       "bytes": 8782,
       "sha256": "888f08bf22a0d395634862100ffd9641bdd55e421690b687fcacf6c9cca55bbb"
+    },
+    {
+      "path": "Integrations/PDFLayout/tests/test_pdf_glyph_unicode.py",
+      "bytes": 3253,
+      "sha256": "32116965d3eae6fd75dd8161b7b79e44d18f75d9478095a47bfb2cb287a26ac8"
     },
     {
       "path": "Integrations/PDFLayout/tests/test_performance_updates.py",
@@ -381,8 +601,8 @@
     },
     {
       "path": "Integrations/PDFLayout/tests/test_server.py",
-      "bytes": 41614,
-      "sha256": "3e84346b3a6e782dd4d472ef913cd6eab7b5d830ddbd27de6f09ed240faa2bd3"
+      "bytes": 43588,
+      "sha256": "8765ede3c245c9260e15e3403ee5fc3b8d05202f5f0e1f75573ab8397aa22488"
     },
     {
       "path": "Integrations/PDFLayout/tests/test_worker.py",
@@ -391,178 +611,13 @@
     },
     {
       "path": "Integrations/PDFLayout/worker.py",
-      "bytes": 40450,
-      "sha256": "0e9a777a9bc5e20d972e5e4f67648afa77e4b5c29cf5b11b48b71d1d978f3d55"
-    },
-    {
-      "path": "Integrations/Writing/package.json",
-      "bytes": 33,
-      "sha256": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035"
-    },
-    {
-      "path": "Integrations/Writing/shared/host-contract.js",
-      "bytes": 3639,
-      "sha256": "8b8aa846e5a861d69bdb87c0087eb039c07b6fe4d7fdaf28be3da06e4feb8f78"
-    },
-    {
-      "path": "Integrations/Writing/shared/page-issue-queue.js",
-      "bytes": 8665,
-      "sha256": "bc4b0e3cef4d64dcb32e69c3f6db167ffa12f88ea64b0e4aa1b942925cca0573"
-    },
-    {
-      "path": "Integrations/Writing/shared/taskpane.css",
-      "bytes": 7933,
-      "sha256": "d8bee799dcd07b2c6210fcf3e2b687c6f0eae37c0fc155ab15e40eb3317062af"
-    },
-    {
-      "path": "Integrations/Writing/shared/taskpane.html",
-      "bytes": 3030,
-      "sha256": "1785d509f3805803b6c470d677595a03961fa8e887d1657b6a9ef6a9dd32d82c"
-    },
-    {
-      "path": "Integrations/Writing/shared/taskpane.js",
-      "bytes": 30391,
-      "sha256": "f81814c75d31d7183e5a7ecb3f91c6c0dd820a8d22458ccb8b7186c3b799bc59"
-    },
-    {
-      "path": "Integrations/Writing/shared/writing-client.js",
-      "bytes": 9182,
-      "sha256": "cb80086233771c6062df0ef5a7ddc9b2a86d4abdf7037936d4263a90895ca09a"
-    },
-    {
-      "path": "Integrations/Writing/tests/fake-word.cjs",
-      "bytes": 11015,
-      "sha256": "f8091e625acd5419948908416d226f0f25bdcbb44301dc0e934b3f055e7d0f33"
-    },
-    {
-      "path": "Integrations/Writing/tests/fake-wps.cjs",
-      "bytes": 3827,
-      "sha256": "cf68140403628165f0e3db5b1d053ce204e68f7c3b984bc4cd2259578df87e34"
-    },
-    {
-      "path": "Integrations/Writing/tests/final-integration.test.cjs",
-      "bytes": 12152,
-      "sha256": "68b9baaf932400cf2b10c359459c837e3f578fb68649bd5c9d3e0a7f31d0765a"
-    },
-    {
-      "path": "Integrations/Writing/tests/fixtures/calibration.json",
-      "bytes": 16587,
-      "sha256": "eaa3683f7839ed9b61edc1c120727c8980456572acd456d9ade74a54593726e2"
-    },
-    {
-      "path": "Integrations/Writing/tests/fixtures/clean.json",
-      "bytes": 7352,
-      "sha256": "e65c6a7b406438ee4498cded7fdda29bab9dfd066d835c02fdaa3de622534c39"
-    },
-    {
-      "path": "Integrations/Writing/tests/fixtures/holdout.json",
-      "bytes": 16885,
-      "sha256": "03ddcc0bb9bc2f5e97af396b76b2228362ecb7dfbb70f6bdb15a27fbc156e96f"
-    },
-    {
-      "path": "Integrations/Writing/tests/native-document-service.test.cjs",
-      "bytes": 85304,
-      "sha256": "7006ea6cd415763973dd71adb4aceca36f8c7d07398a4a5365d161a274a7451d"
-    },
-    {
-      "path": "Integrations/Writing/tests/native-palette-preference.test.cjs",
-      "bytes": 2990,
-      "sha256": "8cc6368bd06fd8d361a4dc188a8faf387da5b2106fe944b7946b96fc339a0340"
-    },
-    {
-      "path": "Integrations/Writing/tests/page-issue-queue.test.cjs",
-      "bytes": 6703,
-      "sha256": "825aedd5d2177df3ce7d844f2b676184afcf8975ae30f3b7052305be472cc53c"
-    },
-    {
-      "path": "Integrations/Writing/tests/taskpane-dom-helper.cjs",
-      "bytes": 2981,
-      "sha256": "eae1443f6b8412cd7a3a3c527188cdc1224835376af05e37d27e5b885dcd159e"
-    },
-    {
-      "path": "Integrations/Writing/tests/taskpane.test.cjs",
-      "bytes": 44737,
-      "sha256": "9091ddfd344780678b81a83062595030e235db135e6d34fc55e92e55d40c9a93"
-    },
-    {
-      "path": "Integrations/Writing/tests/word-host-tracking.test.cjs",
-      "bytes": 5176,
-      "sha256": "c98ef36033bf4bdb2e086f5ac4532c28db5cabd45b149a21d7a346bfdc030e2c"
-    },
-    {
-      "path": "Integrations/Writing/tests/word-host.test.cjs",
-      "bytes": 80664,
-      "sha256": "a6536062e2bdf591a18e4225e81b590a1aa00efa3988481c30124bc429d8cc62"
-    },
-    {
-      "path": "Integrations/Writing/tests/word-xml-dom.cjs",
-      "bytes": 2356,
-      "sha256": "5d7e404b3e17c15e7e3b7ce4ee5cf0cb2d78e13a22e11866b0934600cc4fca91"
-    },
-    {
-      "path": "Integrations/Writing/tests/wps-host.test.cjs",
-      "bytes": 10476,
-      "sha256": "055a47167b1d7cdde1a8d659b182496b7a6dbfa189a2faa0dfaaecfac1ed5297"
-    },
-    {
-      "path": "Integrations/Writing/tests/writing-client-errors.test.cjs",
-      "bytes": 5912,
-      "sha256": "239bc3512fa0670b4149c223a3e48b44c319fab91fc06b2390642d37adda6f17"
-    },
-    {
-      "path": "Integrations/Writing/tests/writing-evaluation.test.cjs",
-      "bytes": 7797,
-      "sha256": "fcc71479296cbba49a6504dcff21a08e1edaeb80a9205c309f4376db78318c84"
-    },
-    {
-      "path": "Integrations/Writing/tests/writing-packaging.test.cjs",
-      "bytes": 10302,
-      "sha256": "3cfda3d1b642b83be0c418fa7d7c2b4dc9fa7a2cdf910a46925ed2e3b9805476"
-    },
-    {
-      "path": "Integrations/Writing/word/icon.png",
-      "bytes": 1130306,
-      "sha256": "85611fa8c1404dac5b66a4e2fa737a43a13be753f003a6cc64888f8daee1f5a3"
-    },
-    {
-      "path": "Integrations/Writing/word/manifest.xml",
-      "bytes": 3059,
-      "sha256": "8b361f635859fa54a24948fa7416b27b708b6756014dc5782142213be3319885"
-    },
-    {
-      "path": "Integrations/Writing/word/native-document-service.js",
-      "bytes": 35822,
-      "sha256": "3d928778f7488290eeec403700674de779cd2df1d44c489ae450437684bfb380"
-    },
-    {
-      "path": "Integrations/Writing/word/word-host.js",
-      "bytes": 53732,
-      "sha256": "afe6edc372349178d0d38f48b14aa050e8389123f3b673f0b6f143fcfd4e1f26"
-    },
-    {
-      "path": "Integrations/Writing/wps/jsplugins.xml",
-      "bytes": 162,
-      "sha256": "dfb2a7235670d39cbcbaf33a02addfc800adc57db4d72885173d5756d5e441e8"
-    },
-    {
-      "path": "Integrations/Writing/wps/main.js",
-      "bytes": 549,
-      "sha256": "d726af5d95efbd2df449d54b6a0af68e8aa89847708695b8d63ce9f855b2f470"
-    },
-    {
-      "path": "Integrations/Writing/wps/ribbon.xml",
-      "bytes": 398,
-      "sha256": "358f8944c5c6f784e09c7e47527d89b2a6f7fd8fb6c8a5dcdf1222ae01e39b44"
-    },
-    {
-      "path": "Integrations/Writing/wps/wps-host.js",
-      "bytes": 12273,
-      "sha256": "fa526513fff0d7a637aed39fa1740f3c8473d1c1da9a15ec169dd35bb2fa5aac"
+      "bytes": 41790,
+      "sha256": "75d3095bd01d032724cde62012c4e7a94c58c1ae976df8163fa4c33f18ceb117"
     },
     {
       "path": "Integrations/Zotero/bootstrap.js",
-      "bytes": 4175,
-      "sha256": "f1ceb2725db61af573952bb3c2ba6b0ce780ac8ce40e27d4601411c7b015db7e"
+      "bytes": 5045,
+      "sha256": "15665055c13d9b18f341738140a416079f7c4489051fa7f9977ab2dadb71f3bd"
     },
     {
       "path": "Integrations/Zotero/content/ask-paper-shortcut.js",
@@ -571,8 +626,8 @@
     },
     {
       "path": "Integrations/Zotero/content/ask-paper.js",
-      "bytes": 9442,
-      "sha256": "fff2072fd24ae94e8da1dcfd97335ee829a60a9de2978d2c325cf952744a84ff"
+      "bytes": 10235,
+      "sha256": "839a6a6f6a7033f49a510407b70ec3af813729d70e4816ee96bd410db343ae46"
     },
     {
       "path": "Integrations/Zotero/content/connection-security.js",
@@ -581,8 +636,8 @@
     },
     {
       "path": "Integrations/Zotero/content/inline-core.js",
-      "bytes": 21530,
-      "sha256": "ca69c0723c99ccb69ceaf7428c547ff6132d7ee221feb72c36e1b8d65d03b3ff"
+      "bytes": 21827,
+      "sha256": "bb9687af57d28316d1b7e6cffdc925992b8bac0f827873b02087429540b87376"
     },
     {
       "path": "Integrations/Zotero/content/inline.css",
@@ -591,8 +646,63 @@
     },
     {
       "path": "Integrations/Zotero/content/inline.js",
-      "bytes": 94004,
-      "sha256": "213d6f308e1e0a89934cbc9063995cec15e7f10ab194d13f8821f7f36cef1e20"
+      "bytes": 104999,
+      "sha256": "cbc68862cac690743764f3e738055c76b04e820b40e8bb534a1e805eddfb5186"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-chat-panel.js",
+      "bytes": 86775,
+      "sha256": "19d18dc1301af0239819219f2f9c81072c9f50fa6d7d5c6ca9bcb61ffac5cc2d"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-command-parser.js",
+      "bytes": 27619,
+      "sha256": "6dfeef060751a91160d10836af6fad387f393af303ae0c3dbb80327af944c23a"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-commands.js",
+      "bytes": 32901,
+      "sha256": "74ed96d5f5eb326802689edc6b93bd9449b731025fa70d3bcae6d24219a9c805"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-html-appearance.js",
+      "bytes": 9987,
+      "sha256": "745f008c749bb39189d2cb7c066f39cf73d34668583947dd05b0920cd9d27522"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-html-version.js",
+      "bytes": 19754,
+      "sha256": "ec43cd65870cb2ec356cc5122306832d8c62e8c8f99b9a9ddcba48487ff2f0a9"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-native-menu.js",
+      "bytes": 3404,
+      "sha256": "76050ff8791b8e4728f2a821ed6fccb628ca9dd13331ca6d57aaa61065d608f6"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-outline.js",
+      "bytes": 14513,
+      "sha256": "1e43bc55c9a8d7cfd230ebde24195b106c49c0baeeead0fa0439991177fd1db9"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-reading-actions.js",
+      "bytes": 22532,
+      "sha256": "3cb674a9f35fb70fbc34ecd957f8c86e8a941f22de326df13f0e226360b8d1ad"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-supplement-panel.js",
+      "bytes": 39276,
+      "sha256": "2ee128194a4fdc27ff90231cfcd623d2bc9b4190ebac1750617ef9c66489e32b"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-supplements.js",
+      "bytes": 32771,
+      "sha256": "e3525e6ec0e5e749d14bb43d39360d29dc23a6fa9604ac950320484bc385959c"
+    },
+    {
+      "path": "Integrations/Zotero/content/paper-topic.js",
+      "bytes": 8255,
+      "sha256": "a5c89b702201e0ed82c61edb41faef88737d261c5957327fdb9a74b16ad5c771"
     },
     {
       "path": "Integrations/Zotero/content/pdf-connection.js",
@@ -656,18 +766,18 @@
     },
     {
       "path": "Integrations/Zotero/content/pdf-layout.js",
-      "bytes": 98161,
-      "sha256": "596bc01ccd1cf98f10d66a340abc2f1a3ac5f2fd81e2afedeaac9c46f0cfb2ab"
+      "bytes": 98140,
+      "sha256": "7bb48e648b6e88e0175af2210ccecdbf5809ce2d548bb20be90e4910d5deeabc"
     },
     {
       "path": "Integrations/Zotero/content/pdf-local-version.js",
-      "bytes": 9866,
-      "sha256": "5ab19d32d53f8b12e46a4316dbd61bf36b1fd3a245196b9a920dcb5b1c8bf7d9"
+      "bytes": 13217,
+      "sha256": "1bd46e6bed40952856e1be83d546608858901fe81a62e5906b6d34e8d2a0a230"
     },
     {
       "path": "Integrations/Zotero/content/pdf-native-view.js",
-      "bytes": 223239,
-      "sha256": "cfdea64163f709ce6e128b0ac22189926c5979b51fde6e6c41a7667be9da8066"
+      "bytes": 225810,
+      "sha256": "b70b3722ebf0f093371b3d96f70828365d22bb03e0e9e0e9300b625dd34d0ca4"
     },
     {
       "path": "Integrations/Zotero/content/pdf-pane-gestures.js",
@@ -700,14 +810,19 @@
       "sha256": "91f3f19839da1f11e7e5daf96319ff12bbd9b088399ff86b3c059e51d6f831a0"
     },
     {
+      "path": "Integrations/Zotero/content/pdf-stacked-view.js",
+      "bytes": 7128,
+      "sha256": "036bef7e60fce62798b20b68424a056a83fce3fd0d06bb8959e6f3ab9236e3a5"
+    },
+    {
       "path": "Integrations/Zotero/content/pdf-translated-annotations.js",
       "bytes": 5525,
       "sha256": "ce47abd47729d1ff4a0c27c7ed7f6196d06dd684bcba1e8ff9ff2ea833269629"
     },
     {
       "path": "Integrations/Zotero/content/sidebar.js",
-      "bytes": 12514,
-      "sha256": "89df40402831640a6f31b60c5093504f5fdc885391253258a325ac9f3f00c666"
+      "bytes": 12812,
+      "sha256": "3bdf515a982967339e000bf02161c327948a52e0bcd48822767c711a3650e693"
     },
     {
       "path": "Integrations/Zotero/content/translate.svg",
@@ -716,18 +831,18 @@
     },
     {
       "path": "Integrations/Zotero/locale/en-US/askgpt-inline.ftl",
-      "bytes": 1094,
-      "sha256": "f9de88641ee40dab2dae2919422818661e113b056786fa9bb72e4082fe40f1a1"
+      "bytes": 1153,
+      "sha256": "4f545e4146ba2d4068506c4bcb9a35de6a5e12bb0013e414f6fd1592bad56e59"
     },
     {
       "path": "Integrations/Zotero/locale/zh-CN/askgpt-inline.ftl",
-      "bytes": 1033,
-      "sha256": "de1ad9f9632cbfc20730d851d509e77b916e7741e239250109ae802713c1f636"
+      "bytes": 1083,
+      "sha256": "ac3ab8cc18003300d08a5bcb3035335ef0d8f95e0b1d80012fd511f4dfea820a"
     },
     {
       "path": "Integrations/Zotero/manifest.json",
-      "bytes": 484,
-      "sha256": "6cb654f2b8e19dbc320d0883c9a065829a33a2e88b303392969f2373a3712450"
+      "bytes": 486,
+      "sha256": "62696306af89c03fe15010641cfb79a84515e2abc8dd49661a7986c827d55236"
     },
     {
       "path": "Integrations/Zotero/tests/ask-paper-shortcut-tests.cjs",
@@ -736,8 +851,8 @@
     },
     {
       "path": "Integrations/Zotero/tests/ask-paper-tests.cjs",
-      "bytes": 6346,
-      "sha256": "8053f3a51cac394377def499e88f0a2a428d7c84bd2c14fb3f61bb669b7605fa"
+      "bytes": 6988,
+      "sha256": "00e9dd8374964698a8ed4775b4dc90fa87722df0df4f2de997ac64897d7ac4a7"
     },
     {
       "path": "Integrations/Zotero/tests/connection-security-tests.cjs",
@@ -746,13 +861,73 @@
     },
     {
       "path": "Integrations/Zotero/tests/fake-dom.cjs",
-      "bytes": 4044,
-      "sha256": "754721832f7f0094c8323c5d443fc4a91e5337237416e00d0038c1c85ab36ff3"
+      "bytes": 4479,
+      "sha256": "6a8c10d6d4324ad8fb1219bcea006e4d5347dd1d8d9fd53012af7f7b64b2bbc1"
     },
     {
       "path": "Integrations/Zotero/tests/inline-tests.cjs",
-      "bytes": 265489,
-      "sha256": "396664450ad8c31c1d6bc9f4a0f0fc60bb43f15ee9130e3755e0fc723affa9b7"
+      "bytes": 272491,
+      "sha256": "9df6994e7ea106109b4d1bb6f421df1dfbf1d21ea474cd9cd102c7597677435e"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-chat-panel-tests.cjs",
+      "bytes": 27054,
+      "sha256": "a1721b309b796838c50ff511726a5911fdb012f7596701ad643a83c8e1fa5b14"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-command-integration-tests.cjs",
+      "bytes": 42283,
+      "sha256": "6d010a91b3349d1aae8751a6a95ce1eeec4af170176839dafb7742e0525ad292"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-command-parser-tests.cjs",
+      "bytes": 26366,
+      "sha256": "3597233a4058b9fa155eb3977e308d14a9ea25db262aee7e998c4d76d6c601d9"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-commands-tests.cjs",
+      "bytes": 21056,
+      "sha256": "9e025b9fd37bd9a848595fb8757d1afcd36a7ebc74b446329a5fbde8f13cf06f"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-html-appearance-tests.cjs",
+      "bytes": 10144,
+      "sha256": "a72cf6d57cc2c3c4cf193cfb3656e910e34aa954edb5ee41c7e966216d58a0ad"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-html-version-tests.cjs",
+      "bytes": 18411,
+      "sha256": "cf9c4c112f0e799a4746f3ba478793b8c496cbdda042797d203eb4d6e39a0edf"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-native-menu-tests.cjs",
+      "bytes": 6399,
+      "sha256": "57cfdeaca6a5d0b7fa06e06011a479f1b457a84113bb40d7d036d8bd2bd941d9"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-outline-tests.cjs",
+      "bytes": 5795,
+      "sha256": "dc6a6efbf265a5d2c21ae41563cbd0e41a16d2c0666ce68f62fb18540ba21a25"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-reading-actions-tests.cjs",
+      "bytes": 17353,
+      "sha256": "746fcf5c76598012c1bce237b180d5ab2d9d1814a6f5e2c6675d809315fb52b5"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-supplement-panel-tests.cjs",
+      "bytes": 24658,
+      "sha256": "6013a48202bbd61fbdf8e0aa937b21455d35296759de99d7d005867add4b9de4"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-supplements-tests.cjs",
+      "bytes": 25075,
+      "sha256": "40caf97723dd056ec4ac9f1f9f5ec970094184ee037d6607a30a58bb4929808e"
+    },
+    {
+      "path": "Integrations/Zotero/tests/paper-topic-tests.cjs",
+      "bytes": 4551,
+      "sha256": "a46094390007ec9b672cca003a34e1d22edb862549aa96beff3548d0841e6c62"
     },
     {
       "path": "Integrations/Zotero/tests/pdf-alignment-progress-tests.cjs",
@@ -781,8 +956,8 @@
     },
     {
       "path": "Integrations/Zotero/tests/pdf-bootstrap-diagnostic-tests.cjs",
-      "bytes": 5547,
-      "sha256": "e4c77959f9cbf71ec2217b8623507cf29ca825800bcf2d4dd56b3aa7977dd0ce"
+      "bytes": 6136,
+      "sha256": "b6663f6365f63dc269c78bda56b44ec20ae5d83f0348393a26f9733fdc695991"
     },
     {
       "path": "Integrations/Zotero/tests/pdf-connection-tests.cjs",
@@ -856,13 +1031,13 @@
     },
     {
       "path": "Integrations/Zotero/tests/pdf-local-version-tests.cjs",
-      "bytes": 9734,
-      "sha256": "7b5b41b4a1925660eebeb45d556790720a93eb9687d6e07f7e9e58cec629ceba"
+      "bytes": 14706,
+      "sha256": "16cf4b47b9c462b5cf03d1b0a1f98e1dcd9d83099ce9ff97a7c59238d1fa54d8"
     },
     {
       "path": "Integrations/Zotero/tests/pdf-native-view-tests.cjs",
-      "bytes": 316773,
-      "sha256": "516c4d4faf6e2497c3094d0c6f9478cde456601c4698e739ac5d6631c2106a5e"
+      "bytes": 318898,
+      "sha256": "69d414346dc3457ad06b711970c7077d05285143f38c45d178957cbeb30bef3f"
     },
     {
       "path": "Integrations/Zotero/tests/pdf-pane-gestures-tests.cjs",
@@ -871,8 +1046,8 @@
     },
     {
       "path": "Integrations/Zotero/tests/pdf-progress-tests.cjs",
-      "bytes": 8856,
-      "sha256": "cfeeee033dadebb719b84c0945ba983c6cabb66c701b29583b3a546032d4ede5"
+      "bytes": 8852,
+      "sha256": "49baa200aa313538be09df65a949f9b27d5b82714051afbcea932d4c86c19965"
     },
     {
       "path": "Integrations/Zotero/tests/pdf-reader-display-tests.cjs",
@@ -910,14 +1085,19 @@
       "sha256": "895b8ccebf5169044915a78ed76540d23b2e6865bdffe6f280d18bcc0f319094"
     },
     {
+      "path": "Integrations/Zotero/tests/pdf-stacked-view-tests.cjs",
+      "bytes": 1348,
+      "sha256": "b483809a6da9ee43f40f2ab20328478e873ea5893588ce02cdd19b7c94f45b90"
+    },
+    {
       "path": "Integrations/Zotero/tests/pdf-translated-annotations-tests.cjs",
       "bytes": 9222,
       "sha256": "6f54b06ced8b4c5f01702fd8b510d96d3a89020cd58321fb424b0b8ccdd6bd62"
     },
     {
       "path": "Integrations/Zotero/tests/sidebar-tests.cjs",
-      "bytes": 16467,
-      "sha256": "2d2e21a81a5e8bed92506449c9846accf26ec33fc4b3a917c95b06b3ddc4af6c"
+      "bytes": 17727,
+      "sha256": "c56196122e85e71076534ed073c730013623ab03a9f54d079c1d50d522e2ba24"
     },
     {
       "path": "Integrations/identity.json",
@@ -926,8 +1106,8 @@
     },
     {
       "path": "NOTICE.md",
-      "bytes": 4236,
-      "sha256": "598a352150790ba0a1e0f3a53f46c529561b237c475826e05dac475b1045caa5"
+      "bytes": 4756,
+      "sha256": "a05e73b595c6e856806482ce18363fb83541142b04c4622b28d18d387a8896c8"
     },
     {
       "path": "Package.swift",
@@ -1106,13 +1286,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 21289,
-      "sha256": "868ffa7843cb25033fefa654b5accb4a75fe2d9f9ed8a7b0c31f8779adc87632"
+      "bytes": 23173,
+      "sha256": "4a81e05012f8b3b58b05870475af4b1a391acb0eee2b84b42c04077e8b320bf0"
     },
     {
       "path": "README.md",
-      "bytes": 18400,
-      "sha256": "b7b962026bef35b5101e0de865c490410084ca62934575a7f2e248df171bde55"
+      "bytes": 20126,
+      "sha256": "61f4adb18a1466a842d34bfab462db7b715e5fefe30861a63a367eb15ec70b30"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "bytes": 123,
+      "sha256": "d9b12ca36316944ae9bb6c94de7cbfbcbe682a40d89ba7c646a50154ca6c39ef"
     },
     {
       "path": "Resources/AppIcon.icns",
@@ -1185,29 +1370,24 @@
       "sha256": "3e615045bf8fd959a837489f97da72f0c4f8ea4cdd0e6009b03f0190341b28ef"
     },
     {
-      "path": "Resources/Writing/skill/SKILL.md",
-      "bytes": 6230,
-      "sha256": "3cf64deef8c454de719c2f670737bde1997a73bf949b18f922ed987376ed2c67"
-    },
-    {
-      "path": "Resources/Writing/skill/profile.json",
-      "bytes": 98,
-      "sha256": "2804686bbc12fbff35573acdb6c861a319bf63a90a83805efcf66dde29949a4b"
-    },
-    {
-      "path": "Resources/Writing/skill/terminology.json",
-      "bytes": 96,
-      "sha256": "a6df9ac5a37bee539921ef3d9f44e90e54027a058341945042792cf01bc8009c"
+      "path": "Resources/Reading/AGENTS.md",
+      "bytes": 2259,
+      "sha256": "71dd15811bd7d2d7dbeee58208afe71be9af5e31028d2beca19fe60b69176937"
     },
     {
       "path": "Sources/AskGPT/AppDelegate.swift",
-      "bytes": 16275,
-      "sha256": "27b4d597beea612469fa04f1f5211dfd1162275dd70da93fe3849c9f7749e32f"
+      "bytes": 16579,
+      "sha256": "1023d843b3155f0c9be624a4b7c605b869fa8a9666575ba080a40fc5d5b56e29"
     },
     {
       "path": "Sources/AskGPT/AppMain.swift",
-      "bytes": 2176,
-      "sha256": "f549a919b32ee62f757f314a699cda950e5a6495ab374ce587785d9020331a57"
+      "bytes": 395,
+      "sha256": "83f74b1232485d59172dd0daf9e71230fb64312b789b25dfb58d6d028e847db8"
+    },
+    {
+      "path": "Sources/AskGPT/AppUpdateController.swift",
+      "bytes": 6613,
+      "sha256": "348c3c81ba946431fdf9c1d2ec8ee85c5d720e744087d78ac8795ef9bbe3fb3d"
     },
     {
       "path": "Sources/AskGPT/DocumentReadingController.swift",
@@ -1231,8 +1411,8 @@
     },
     {
       "path": "Sources/AskGPT/InlineIntegrationController.swift",
-      "bytes": 10348,
-      "sha256": "bf90d50c2239cb8c2d391489e9310126316ed735d349988826c1ab10b92943e3"
+      "bytes": 11345,
+      "sha256": "07298279af356d92c41ed576b1f9b0aa9830e836a70e6081d32d9ea99a8d5f39"
     },
     {
       "path": "Sources/AskGPT/NativePDFTranslationController.swift",
@@ -1240,49 +1420,34 @@
       "sha256": "39c65ead1669da473ba0b3e06e5fb01570e09ffb293a6640f57d881ab9040779"
     },
     {
-      "path": "Sources/AskGPT/NativeWordWritingController.swift",
-      "bytes": 35627,
-      "sha256": "518f42e52347afc4a04481af279dc6e4265e8eb48c28ec68d71e64ee142fabb9"
+      "path": "Sources/AskGPT/PanelController.swift",
+      "bytes": 20484,
+      "sha256": "cfe81259ef799a36899d3220c7d81f4b964515c9e419f52c07cd56c184601923"
     },
     {
-      "path": "Sources/AskGPT/PanelController.swift",
-      "bytes": 17669,
-      "sha256": "c3133d29ce44deec0032085df0c32e4300d7a55a6cf0faf17ca7b0693e4977df"
+      "path": "Sources/AskGPT/PaperChatDockController.swift",
+      "bytes": 7790,
+      "sha256": "aebcab094502e5c5fec2c9adf6d43c987629781c452a106e9bb6e22c40692778"
+    },
+    {
+      "path": "Sources/AskGPT/PinnedAppUpdateInstaller.swift",
+      "bytes": 14450,
+      "sha256": "d2cfaf1d120b1a2404eb9edc026848bf49a79a873c6f112595821976f52dd4ad"
     },
     {
       "path": "Sources/AskGPT/ReaderStore.swift",
-      "bytes": 60803,
-      "sha256": "2b381e174949f6e729a5e786cf93b1b4cd13133f962d2fe20ded9ced75007eab"
+      "bytes": 75260,
+      "sha256": "083a22a793b2f2ad0099593ad1746bfa74123de41a89f88fe4fbc41cc6bd310f"
     },
     {
       "path": "Sources/AskGPT/Views.swift",
-      "bytes": 49005,
-      "sha256": "836ecb695ccb411deb57affe182dc2cb35789a654c7fd792b444d288eeec63eb"
-    },
-    {
-      "path": "Sources/AskGPT/WordWritingAXObserver.swift",
-      "bytes": 5791,
-      "sha256": "25b2e0a058d164b139f6d184f0831038d67f0f1ca0def532bccab58e17b79648"
-    },
-    {
-      "path": "Sources/AskGPT/WordWritingOverlaySurface.swift",
-      "bytes": 23512,
-      "sha256": "5fbf7558e88e319ce9ff6e533de7f0a1288ce746d4305c44ae5b117cfd5a422b"
-    },
-    {
-      "path": "Sources/AskGPT/WordWritingPopoverView.swift",
-      "bytes": 13762,
-      "sha256": "afeaae350b77b54744163571fcf139ac5acded0dda4af427134da5d34f012cc0"
-    },
-    {
-      "path": "Sources/AskGPT/WritingIntegrationController.swift",
-      "bytes": 4116,
-      "sha256": "3e79c6b978c28a5cbd8ab22ddacd773858f46fb68164aacd51290e269ab0229d"
+      "bytes": 58235,
+      "sha256": "963c065c5fdafd737a7470fcadd8323972e73be9ef435f6df189c6fca8490968"
     },
     {
       "path": "Sources/AskGPTCore/APIModelBackend.swift",
-      "bytes": 19669,
-      "sha256": "2d67e7c7fddb0f3c72b12c2f65fdc5d703e73881f23b7f0221c64370edd645f4"
+      "bytes": 20152,
+      "sha256": "301987e356bf9b90297cdb568171ecc6735bc164eaeadf32449125b556ef12bc"
     },
     {
       "path": "Sources/AskGPTCore/ActiveReadingCapture.swift",
@@ -1290,14 +1455,24 @@
       "sha256": "a2a9bfe08f663af0fa1ea737cf605c7634df5e26ca83c92de9e268fdcfa61ba3"
     },
     {
+      "path": "Sources/AskGPTCore/AppUpdate.swift",
+      "bytes": 6236,
+      "sha256": "4c791e73116e7c3832fc5812b75d30fda2bd7dcae6d45e46cf9029abf0540c7e"
+    },
+    {
       "path": "Sources/AskGPTCore/BilingualDocument.swift",
       "bytes": 3182,
       "sha256": "3b72d9275a7ebd91879a5cc87a7a485e63c226e29edca2d26215de4c6fce67a4"
     },
     {
+      "path": "Sources/AskGPTCore/ChatContextCompaction.swift",
+      "bytes": 4913,
+      "sha256": "e3b71de878757f823c3de4a2123261333a15af31dc9c5d05f4e16393daed4b64"
+    },
+    {
       "path": "Sources/AskGPTCore/CodexBackend.swift",
-      "bytes": 37216,
-      "sha256": "678a1972e4fb802884b62fb76da1edb6e6d8389d35183a929e3ed811ab6b3a75"
+      "bytes": 37584,
+      "sha256": "6a8bb064c5e6101cc539ded4889a16745caefb47b9f357dc712e7f083070f9b0"
     },
     {
       "path": "Sources/AskGPTCore/CodexRPC.swift",
@@ -1306,18 +1481,13 @@
     },
     {
       "path": "Sources/AskGPTCore/ConversationLedger.swift",
-      "bytes": 1931,
-      "sha256": "a4de8818f3391d54d1258d5f94c978f6d018a37ff12116e9fb97b159028aafcf"
+      "bytes": 2021,
+      "sha256": "39dbec7d9c37a1589e3ec82c0eb1b2eacbff5b28fb83e9f170909710172c00f5"
     },
     {
       "path": "Sources/AskGPTCore/EasydictIntegration.swift",
       "bytes": 20199,
       "sha256": "b3074b2a328e498541746181ce7e76c6bad44811f4f0575404c599a5c145dcd6"
-    },
-    {
-      "path": "Sources/AskGPTCore/GPTWritingReviewer.swift",
-      "bytes": 6879,
-      "sha256": "e19ec9b2de9b522a25c35ee587767eb87f58e35a6132520fbc6d0fe8ee819818"
     },
     {
       "path": "Sources/AskGPTCore/GlobalHotKey.swift",
@@ -1326,18 +1496,8 @@
     },
     {
       "path": "Sources/AskGPTCore/InlineTranslationBridge.swift",
-      "bytes": 29396,
-      "sha256": "3f3ba6c3b1ebc2e54f400571685bf8e10f9de5d99a13f279c5ce0c00b8cff5e5"
-    },
-    {
-      "path": "Sources/AskGPTCore/LocalProofreader.swift",
-      "bytes": 9757,
-      "sha256": "fdb589efdead6048e3172d15ce4607153ef8fafbd8869705d8bbe7f6e6c17b35"
-    },
-    {
-      "path": "Sources/AskGPTCore/LocalPunctuationChecker.swift",
-      "bytes": 5828,
-      "sha256": "90c047346b4aa369a77ffaa859c874e44133c2f5230357beec2ee2e666562bb0"
+      "bytes": 30883,
+      "sha256": "f29f420419174580bc5c9a7537b7080183c0326de7f206503491d8e50663da87"
     },
     {
       "path": "Sources/AskGPTCore/LocalTranslationBridge.swift",
@@ -1346,8 +1506,8 @@
     },
     {
       "path": "Sources/AskGPTCore/ModelBackend.swift",
-      "bytes": 825,
-      "sha256": "d821ade8e2fef65ff897a87b2e18af04d92dfa4480f35767916afdb12a74f7e2"
+      "bytes": 1113,
+      "sha256": "07e3781e1a814bb43663f1d5331e533ee73018b559e1274e30756df515c73370"
     },
     {
       "path": "Sources/AskGPTCore/ModelProvider.swift",
@@ -1356,8 +1516,8 @@
     },
     {
       "path": "Sources/AskGPTCore/Models.swift",
-      "bytes": 1514,
-      "sha256": "db9ee0610d615ee31dc3c3a88658ca2c587b8c4d1ab11de2308ed0d47cb01ced"
+      "bytes": 1648,
+      "sha256": "ba64233c899964225ff01667275df685a58f777af4c153628f3592d2afe7f8c1"
     },
     {
       "path": "Sources/AskGPTCore/NativePDFTranslationStore.swift",
@@ -1370,19 +1530,9 @@
       "sha256": "f70341acc1fc496314a803956de0dee05f236d74cdc553d9cc6e69894cbf541a"
     },
     {
-      "path": "Sources/AskGPTCore/NativeWritingApplyAttempt.swift",
-      "bytes": 6110,
-      "sha256": "2722a626a7b6dca64ce0eb0b5c07542c6bd0c447658e60aa536d565a52b587d6"
-    },
-    {
-      "path": "Sources/AskGPTCore/NativeWritingDocumentBroker.swift",
-      "bytes": 37864,
-      "sha256": "1e345dc7095f7c5ef97ce6212d1269465f4ef98435e8c5db0f4104a0993ab582"
-    },
-    {
       "path": "Sources/AskGPTCore/PDFBatchTranslator.swift",
-      "bytes": 24010,
-      "sha256": "285128e68e443f0a6f4676ba08cc42208b84bc62ea31ea7e3e02e4cb78d0efa9"
+      "bytes": 31569,
+      "sha256": "b00ea16cec0def0ac3a6b950a747a69db9f3771ef59b195deecff4cc6b39eff3"
     },
     {
       "path": "Sources/AskGPTCore/PDFLayoutService.swift",
@@ -1410,14 +1560,34 @@
       "sha256": "3c2d2da9f76356df67d003275fe96217dae970ebdf0220045de9c8b89bd212ec"
     },
     {
+      "path": "Sources/AskGPTCore/PaperChatActionOutput.swift",
+      "bytes": 16560,
+      "sha256": "3c18c91910cfa6fd5607875284b69cf13bc2cc2d606642d9dce972175951bea7"
+    },
+    {
+      "path": "Sources/AskGPTCore/PaperChatDockRequest.swift",
+      "bytes": 7883,
+      "sha256": "3511877326eb211e7e3ae601c6885a9a7ab22733e21c7de0fc08f88225e32a16"
+    },
+    {
       "path": "Sources/AskGPTCore/PaperChatHistory.swift",
-      "bytes": 6340,
-      "sha256": "e02d3081cdf70ad02e5e25176fb039616e33b43d5d14b380e393edb86969265d"
+      "bytes": 6537,
+      "sha256": "ebbf79b35c3b584c8cacd0623ed09af400e2c4448f9576d23153ea70d091c498"
     },
     {
       "path": "Sources/AskGPTCore/PaperContext.swift",
       "bytes": 3474,
       "sha256": "341c13747cc4a5121b11dc3e5b9e1c386d28e92936dd939c02507211adf52f88"
+    },
+    {
+      "path": "Sources/AskGPTCore/PaperEvidence.swift",
+      "bytes": 6858,
+      "sha256": "a2bbbc93aadda8ca8f4d367553fb2ad28b08d6b643ad168213c77c8006a3d613"
+    },
+    {
+      "path": "Sources/AskGPTCore/PaperReadingCard.swift",
+      "bytes": 4238,
+      "sha256": "04dfe901cd471ff95018e202157bafc9768e82ceccc9b821229e7bc9f1b5d9ec"
     },
     {
       "path": "Sources/AskGPTCore/PassageRefinement.swift",
@@ -1455,69 +1625,29 @@
       "sha256": "b6fb9bb54624f0a668a323925e1ff7f3be80bb7d581369db1debf0cff9e0cf1c"
     },
     {
-      "path": "Sources/AskGPTCore/WordInlineGeometry.swift",
-      "bytes": 50985,
-      "sha256": "4b711a4f427ae87ddfccd80bfad2c833dd36ba6c9ff07a98da15d82a54e70d46"
-    },
-    {
       "path": "Sources/AskGPTCore/WordLookupEngine.swift",
       "bytes": 13252,
       "sha256": "045c896d9d13582761c6165172a70d934c05f8e1ba2c464397163c4d6fc1188c"
     },
     {
-      "path": "Sources/AskGPTCore/WordWritingHoverDwell.swift",
-      "bytes": 3468,
-      "sha256": "d84eafe1b3e8e298e06bf2f660557d3a3dc7fc600d97560a29e9f8f43d568ca8"
-    },
-    {
-      "path": "Sources/AskGPTCore/WordWritingObservationHealth.swift",
-      "bytes": 2480,
-      "sha256": "b7e6f9b5ecd1215d471e2a6342fc6306a2766f2326a246e450966232a5da4f13"
-    },
-    {
-      "path": "Sources/AskGPTCore/WritingBridge.swift",
-      "bytes": 39478,
-      "sha256": "003607cbd54251f6874f16d4ce47a72e8442a2e12636cbefa284e9e1f5a26e7f"
-    },
-    {
-      "path": "Sources/AskGPTCore/WritingIssueValidator.swift",
-      "bytes": 7566,
-      "sha256": "e91dbfc3e1eab9133d5a777d80217cae6e7a69c0156b34d577f2eff823f3eea4"
-    },
-    {
-      "path": "Sources/AskGPTCore/WritingModels.swift",
-      "bytes": 5579,
-      "sha256": "253986f3b09a5809752f3bc0aa5764b5cda00ecb4d703147e5d3b2ba8e656b19"
-    },
-    {
-      "path": "Sources/AskGPTCore/WritingPolishComparison.swift",
-      "bytes": 9354,
-      "sha256": "397f73cc4f1938aff25d20eb7b2bfcc941a16959eb52c3a8dd55af5a91a913bc"
-    },
-    {
-      "path": "Sources/AskGPTCore/WritingService.swift",
-      "bytes": 10055,
-      "sha256": "771174860a9cf58209ff9c45831a7fa5aff88297d3bdfbcfcefa4aafec5fdee4"
-    },
-    {
-      "path": "Sources/AskGPTCore/WritingSkill.swift",
-      "bytes": 3864,
-      "sha256": "1117bbc5584cb7906bb4e149b1a6ce9015ddedf91bc311a7a2d3ad4253727f47"
-    },
-    {
       "path": "Sources/AskGPTCore/ZoteroPaperShortcut.swift",
-      "bytes": 4236,
-      "sha256": "e2cd5ad3e3a22fd993363dff5ba09d0b35f145e66e538f5ba4c437843e2317cf"
+      "bytes": 4454,
+      "sha256": "24b8c698a04e1e9882ee5245b6a9dc7cfb4d08923a20fe33c5745111929e1bcd"
+    },
+    {
+      "path": "Sources/AskGPTCore/ZoteroReadingClient.swift",
+      "bytes": 5110,
+      "sha256": "08be605d8748005dafa562b7048fcd93f2508e937c1e9189af888c5be4434c65"
     },
     {
       "path": "Sources/AskGPTTranslate/AppMain.swift",
-      "bytes": 12407,
-      "sha256": "53eb3d3d48fbeeb17cf33983571f9f5d9a72a57f8cf7e7927201d57be4ecbe91"
+      "bytes": 15218,
+      "sha256": "7bf8259fbd3e321eb447082b470b68c04b642e718fa5224e596f2b89a736a0d5"
     },
     {
       "path": "Tests/AskGPTCoreTests/APIModelBackendTests.swift",
-      "bytes": 13130,
-      "sha256": "bd054b5a6e57e2864bf1a337ce91c14a48dd57cab5054d0a883d974c16071102"
+      "bytes": 13970,
+      "sha256": "2dae6f99e35fa2d935e03144b5a5beebc06449ea5134573b8e32059b073b7d26"
     },
     {
       "path": "Tests/AskGPTCoreTests/ActiveReadingCaptureTests.swift",
@@ -1525,14 +1655,24 @@
       "sha256": "d12ee90a87cfbb141da2e28b318de02884c8bdcc8ff94d16526c315bb36a0aea"
     },
     {
+      "path": "Tests/AskGPTCoreTests/AppUpdateTests.swift",
+      "bytes": 4276,
+      "sha256": "42026b49042545a74beade2be5314bda5721a617a655f9081f32734ee55ea623"
+    },
+    {
       "path": "Tests/AskGPTCoreTests/BilingualDocumentTests.swift",
       "bytes": 5540,
       "sha256": "c446669d9155253c240ac05efbfa287cfc6556954f28d804f5cc02a7f95f8956"
     },
     {
+      "path": "Tests/AskGPTCoreTests/ChatContextCompactionTests.swift",
+      "bytes": 4244,
+      "sha256": "1fddb36398af96112a4fe2fda9e1aa8a6a4c9b786dd07a77c3f6d3ca9cbeff5f"
+    },
+    {
       "path": "Tests/AskGPTCoreTests/CodexBackendTests.swift",
-      "bytes": 36125,
-      "sha256": "f0d15ced9f32c2c764622e2a01f78c7e42edfdfdfa22c93f0897b8919fda6e78"
+      "bytes": 36970,
+      "sha256": "adb49cd79842ec04b93a799efae35ad378a5c21c0140f72be05c4fe76030966c"
     },
     {
       "path": "Tests/AskGPTCoreTests/ConversationLedgerTests.swift",
@@ -1545,29 +1685,14 @@
       "sha256": "a223dd79b922c8e2a64a61ad356a8035b5d8e2d625e6b42630675b71d3bf152a"
     },
     {
-      "path": "Tests/AskGPTCoreTests/GPTWritingReviewerTests.swift",
-      "bytes": 8905,
-      "sha256": "a2ef72b4e450cad9e3330b147ddebce967730ed5a0708f8828f14b48191c72ab"
-    },
-    {
       "path": "Tests/AskGPTCoreTests/GlobalHotKeyTests.swift",
       "bytes": 1577,
       "sha256": "4e7ce14e40b014e61a6fea01fd07601e77e501fd690d26190ca0ca9ee7a9e2c6"
     },
     {
       "path": "Tests/AskGPTCoreTests/InlineTranslationBridgeTests.swift",
-      "bytes": 45807,
-      "sha256": "9a65ce0d0c8c92d75e984faeba37d5cde478e3b38d2f19baf2799017b4a6a205"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/LocalProofreaderTests.swift",
-      "bytes": 8812,
-      "sha256": "817a0a4ba4df7103d26a80cbac030e1b92fcaefed281b53af45369eb29a20e65"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/LocalPunctuationCheckerTests.swift",
-      "bytes": 7817,
-      "sha256": "d886428b1c4a42a77aa30695836e239bc92ea25f65a0a0e0aee8b26c19f7ffc1"
+      "bytes": 52464,
+      "sha256": "b37471e46235ee4ed35c3327a427650a7a3cfd3ea8e8ac9b14b289f3344dcdfe"
     },
     {
       "path": "Tests/AskGPTCoreTests/LocalTranslationBridgeTests.swift",
@@ -1590,19 +1715,9 @@
       "sha256": "62b791ed26174a0cb4825b4b56c620d838f42df25c7144f54f7359140736398e"
     },
     {
-      "path": "Tests/AskGPTCoreTests/NativeWritingApplyAttemptTests.swift",
-      "bytes": 14001,
-      "sha256": "fea479f7ff51909f452d8e563370493082a2de7ca49a959d8fc2c26bf68b7b35"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/NativeWritingDocumentBrokerTests.swift",
-      "bytes": 42125,
-      "sha256": "24756e75123274285c983a7dd0dfa4c63152b436c146e08bc939b6d917680720"
-    },
-    {
       "path": "Tests/AskGPTCoreTests/PDFBatchTranslatorTests.swift",
-      "bytes": 29505,
-      "sha256": "81276b73ecbe181276140f98bae12c4b3f0faf9430b41831eeb2f86297b3c238"
+      "bytes": 33675,
+      "sha256": "e96bf886155e301accc5d2ea27f9993253cdd87470946f86fed726a816958de1"
     },
     {
       "path": "Tests/AskGPTCoreTests/PDFLayoutServiceTests.swift",
@@ -1611,8 +1726,8 @@
     },
     {
       "path": "Tests/AskGPTCoreTests/PDFPhraseAlignmentTranslatorTests.swift",
-      "bytes": 18111,
-      "sha256": "7a1c971372baaf2a30a0b907fe5534d69180eef964d0e0b23b961e3201f23984"
+      "bytes": 18027,
+      "sha256": "49fe3d03e38a5b2673f2137ebf0aca7531f1fce26a8f0b25f350c2a6cc5d0c58"
     },
     {
       "path": "Tests/AskGPTCoreTests/PDFSelectionAlignmentTranslatorTests.swift",
@@ -1633,6 +1748,11 @@
       "path": "Tests/AskGPTCoreTests/PaperChatHistoryTests.swift",
       "bytes": 4511,
       "sha256": "5580f5318239b1b1791336e432408cef490eec75fad21932d9074c3e7e8d600a"
+    },
+    {
+      "path": "Tests/AskGPTCoreTests/PaperReadingTests.swift",
+      "bytes": 13320,
+      "sha256": "eac5c6dd894ef862b65435cae602c96e83ac98babe89eab64b2dd8b9d7b81512"
     },
     {
       "path": "Tests/AskGPTCoreTests/PassageRefinementTests.swift",
@@ -1665,49 +1785,9 @@
       "sha256": "0ec67fbe52ffe0ca4be76593b5103beae9385b5dca461e3a3a15b6a0f0869577"
     },
     {
-      "path": "Tests/AskGPTCoreTests/WordInlineGeometryTests.swift",
-      "bytes": 22001,
-      "sha256": "bc0f9ba6825cda794ce98b4ff53e02de44d4a568218e60418ea59bcb82c8b02e"
-    },
-    {
       "path": "Tests/AskGPTCoreTests/WordLookupEngineTests.swift",
       "bytes": 11359,
       "sha256": "2f98d1de2ca44b34b1417b7b680e1daaeca9fe43ce4318506e48ce834d0b7976"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/WordWritingHoverDwellTests.swift",
-      "bytes": 6822,
-      "sha256": "073d48aca867407dd32d9dfaa3f71208e98b9c4dc1e043865bbe77bf96d02895"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/WordWritingObservationHealthTests.swift",
-      "bytes": 3574,
-      "sha256": "5e5526724660fb8dadf93a514f41da7f6199fc6b239e1ad3cb6af80db93f95b4"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/WritingBridgeTests.swift",
-      "bytes": 19962,
-      "sha256": "37a2d8889f37eec28403a58eb6fecfc9aebde6ffc9303c98480c157c76a62a3c"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/WritingIssueValidatorTests.swift",
-      "bytes": 12282,
-      "sha256": "7913c08372ed9e494b78deaeb068a42a245762d78581c63176b425c6a178b2c7"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/WritingPolishComparisonTests.swift",
-      "bytes": 11519,
-      "sha256": "7449097a80946cd44c3276331db8f0a17baab5c047fe01b94d9e31c1d668f37c"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/WritingServiceTests.swift",
-      "bytes": 4847,
-      "sha256": "71ec5d753bcf1de2ed174cc172dac5239fca4c8e15eb5bf365dbb05d9b2d33c2"
-    },
-    {
-      "path": "Tests/AskGPTCoreTests/WritingSkillTests.swift",
-      "bytes": 5394,
-      "sha256": "cd8f874b2c86591ee791d20fbecb2e26c6466a0e4272c1e45678c328526c8289"
     },
     {
       "path": "Tests/AskGPTCoreTests/ZoteroPaperShortcutTests.swift",
@@ -1716,38 +1796,38 @@
     },
     {
       "path": "docs/GALLERY.md",
-      "bytes": 9726,
-      "sha256": "2d31314b95a1629a51d3a592def3cf1b1aa5b991c58878c3cfcef6a901df8ac2"
+      "bytes": 9479,
+      "sha256": "18219569721df84dd7e07287b27be996981a35f20eed93aae9814f18d658c5e3"
     },
     {
       "path": "docs/HANDBOOK.zh-CN.md",
-      "bytes": 15546,
-      "sha256": "21f3f093ffb20903587d6323c58ca1ffc269e67b39336f978443b6d53aa3ff0e"
+      "bytes": 13108,
+      "sha256": "9f125f7f5e4eed4d292564651e3cb9c705b561b7ce3ae0c5d6e0f13e33f294d3"
     },
     {
       "path": "docs/INSTALL.Windows.zh-CN.md",
-      "bytes": 8299,
-      "sha256": "3be715e1d2d0fe506ce6f301abfe110531cb8f63b3a5415c93108e4de7998574"
+      "bytes": 8251,
+      "sha256": "7baa761b93cdb75076efd34338950ee282bc7f18392bf09e7105e185737514ca"
     },
     {
       "path": "docs/INSTALL.macOS.zh-CN.md",
-      "bytes": 10502,
-      "sha256": "27568a7d716d602b519b4e556a71f0d1bf04b4b21e6557d68d129c8d658651f1"
+      "bytes": 10545,
+      "sha256": "f40a722e98e0a07c0272d6abb3790ab53d754427380e493ade6dcb75511e9ed9"
     },
     {
       "path": "docs/TRANSLATION-BACKENDS.zh-CN.md",
-      "bytes": 8834,
-      "sha256": "699ff158c42ab43f19e9be8d92b96838d96d4d7797b6db2d17ec44750a0022fe"
+      "bytes": 8767,
+      "sha256": "9051080c6c82acf09551088d0c1118fcf9170adac85979e14b06788e1274465b"
     },
     {
       "path": "docs/ZOTERO.zh-CN.md",
-      "bytes": 18798,
-      "sha256": "1a257c2f83df1bc147da26823d7d8387bd48935a250def23948db3e9a9a98904"
+      "bytes": 25816,
+      "sha256": "c9c353543964c18550b1a1cec6dbeabc36b4ed6433e83d1ebb94a3d7b72d826d"
     },
     {
       "path": "docs/demo-source/READMEPreviews.swift",
-      "bytes": 5944,
-      "sha256": "f8dcdc1a7a0f44ef94ba367a6491ef6e9b908a0c772c49d09a3f7fb5fae33d35"
+      "bytes": 5423,
+      "sha256": "cc757e5563328927b09923538cf3623f16a6b4aa1ad5f99193934b1c6df71846"
     },
     {
       "path": "docs/demo-source/feature-overview-en.md",
@@ -1941,28 +2021,18 @@
     },
     {
       "path": "scripts/browser-inline-test",
-      "bytes": 52486,
-      "sha256": "32cd7193d46b79875eb1bd04ba3cf7b958bc5740a176f06707115b36068963af"
+      "bytes": 55827,
+      "sha256": "fd24b9bd12a86c951adf01a0efa62ff05a2a70a3e760529c441fbf98fe8779c1"
     },
     {
       "path": "scripts/build-app",
-      "bytes": 3935,
-      "sha256": "8f9492835b5cfd8e7628d6842b53b27044f1d1f7566d41a3ee84ee86782402f6"
+      "bytes": 3849,
+      "sha256": "827bad7de8343bde26f1c1342888c92ef33acc1c235967928cc1ab0503e55f31"
     },
     {
       "path": "scripts/cli-smoke",
       "bytes": 3867,
       "sha256": "65171066c0786541338bc1b0c2994e531502935257cb76ec5dd005c4c6d73c46"
-    },
-    {
-      "path": "scripts/document-ui-smoke",
-      "bytes": 2865,
-      "sha256": "71eea0ef2e0a73616e0c5db216affe7bc402d27d6b720a44b96177f04f46ca03"
-    },
-    {
-      "path": "scripts/document-ui-smoke.swift",
-      "bytes": 40120,
-      "sha256": "c7361c4828d9cf71c475f5ae0337f6736569aa55f912835873d1bbc580c2fbde"
     },
     {
       "path": "scripts/import-ecdict.py",
@@ -1985,11 +2055,6 @@
       "sha256": "76974d151a2fb738cb5bc702aff67cd43c642b73526113da41bdbf3007c4656b"
     },
     {
-      "path": "scripts/install-writing-addins",
-      "bytes": 11006,
-      "sha256": "69ddaefd642fc2a15c805df6ec83380477667fe764f197b4b136728942e56dc0"
-    },
-    {
       "path": "scripts/make-qa-fixtures.swift",
       "bytes": 2406,
       "sha256": "57a5e50c38ccce2548f6ebcbf039b50168d52c3aa4f21af5c2760198deb8b396"
@@ -2001,8 +2066,8 @@
     },
     {
       "path": "scripts/package-inline-integrations",
-      "bytes": 4968,
-      "sha256": "7bc646d5ba685047f2047afacf6ac87a0f774d4190f34cef3f9605aa61d4b3af"
+      "bytes": 5382,
+      "sha256": "00334c4fcb78db09865440c0fcd1facf9ed00a86c0c3c43283e910b0c1a8d77b"
     },
     {
       "path": "scripts/package-macos-release",
@@ -2011,28 +2076,18 @@
     },
     {
       "path": "scripts/package-pdf-layout",
-      "bytes": 2029,
-      "sha256": "8118f183f37ab96d715059b811ec53e23f49a43ae0556e03604de65112c6c462"
-    },
-    {
-      "path": "scripts/package-writing-integrations",
-      "bytes": 6273,
-      "sha256": "048f6b895718ce078352a23e6a5ef3147dd7b37dc12baed9ea57755d8ff5ab61"
+      "bytes": 3012,
+      "sha256": "bdade9a92f1e22619069e6e753b1b91a80c17f350d82f5aa611d5acb24d07fc4"
     },
     {
       "path": "scripts/prepare-github-release",
-      "bytes": 6219,
-      "sha256": "09e23d4227cf8c5bf34814dced330ff1469f142016b46cfd22709ec7b0d06d95"
-    },
-    {
-      "path": "scripts/prepare-writing-tls",
-      "bytes": 3304,
-      "sha256": "0a8f24f55fb56473ceddf48d60887e0a892bb8c66e00a499e269a8f24ca8fe58"
+      "bytes": 6192,
+      "sha256": "932756cc1bdf53e01d69b4846fb3e06f55387da4025de2b88e33f5003b80e396"
     },
     {
       "path": "scripts/reader-lifecycle-test",
-      "bytes": 2157,
-      "sha256": "07caf0d290a7be486825c7d5cc2991519f0f1346cd2d717c660d1b8c5e73bce5"
+      "bytes": 2406,
+      "sha256": "6b888c572620f968e7de79e8c1b93646acd9976da1a7fa6babbf846232ef10a8"
     },
     {
       "path": "scripts/reading-benchmark",
@@ -2041,8 +2096,8 @@
     },
     {
       "path": "scripts/render-readme-previews",
-      "bytes": 4011,
-      "sha256": "68ab1f5cd2dabdd7c5537b2021b45212d93ac06837a79864c4ad91cb14c3881f"
+      "bytes": 3913,
+      "sha256": "ce856dfd302d130b86c2572b2f585ce0ba3f016fe9b370a369a486eaab7b8cc3"
     },
     {
       "path": "scripts/render-zotero-guide",
@@ -2056,8 +2111,8 @@
     },
     {
       "path": "scripts/tests/reader-lifecycle.swift",
-      "bytes": 29548,
-      "sha256": "9f74f9bf58ddd7d59af791f4dcee2b2d98c7b079078e55494def823a217e961c"
+      "bytes": 50792,
+      "sha256": "4251cc71a0c53917b3ffd84c9daef980608ff20be61ce3191d9f3c5d6d29e6ff"
     },
     {
       "path": "scripts/tests/test_install_app.py",
@@ -2066,8 +2121,8 @@
     },
     {
       "path": "scripts/ui-smoke",
-      "bytes": 3272,
-      "sha256": "34787f242e03ffb2593bde8dcdf4d96583e8d5a5798a60c6cb19d4174506988b"
+      "bytes": 3343,
+      "sha256": "8eb31812aec3a50e90aba0a3ae0db46d16679b13d5b25077892f67e21c32b13b"
     },
     {
       "path": "scripts/ui-smoke.swift",
@@ -2140,29 +2195,9 @@
       "sha256": "643b88c5cce8d0f951c28a983d9e44b1bd7dbe947d0c0a8c40ef70606994dd30"
     },
     {
-      "path": "scripts/writing-eval.swift",
-      "bytes": 3610,
-      "sha256": "d1326f9f2e4fd274d218e71c019614c740f800eba2907de904ae6f052cbbe4f1"
-    },
-    {
-      "path": "scripts/writing-host.swift",
-      "bytes": 3507,
-      "sha256": "8288c83fc43e86f6b6a7a73509a7b73a0027914ba83d46294aca5a7357dcc8fc"
-    },
-    {
-      "path": "scripts/writing-skill-eval",
-      "bytes": 19269,
-      "sha256": "d3ff60ebaf1dee61983595d1ebbc47a1668cccff74df10400c2ca3a9235d0881"
-    },
-    {
-      "path": "scripts/writing-smoke",
-      "bytes": 424,
-      "sha256": "de80e082000ca9f6b54d1913f12759b98cffb2da9c62e9b4986c503fc9b0bf9a"
-    },
-    {
       "path": "scripts/zotero-inline-test",
-      "bytes": 6113,
-      "sha256": "9fe72b7de815a2fcd517c99727bd31eccc0e454eb1a466527965c10c99f16632"
+      "bytes": 7525,
+      "sha256": "8e09359f445eff5e5f315b7e088b2ac5c583738f53ac8f1cb9991fe9b0cda914"
     }
   ],
   "excluded": [
