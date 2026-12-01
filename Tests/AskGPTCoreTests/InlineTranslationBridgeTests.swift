@@ -90,6 +90,21 @@ struct InlineTranslationBridgeTests {
         await bridge.shutdown()
     }
 
+    @Test @MainActor func browserTutorialOnlyCompletesForSuccessfulPairedTranslation() async throws {
+        var completions = 0
+        let configuration = try InlineConnectionConfiguration(token: token, extensionID: extensionID)
+        let bridge = InlineTranslationBridge(configuration: configuration, port: 0,
+            browserTranslationCompleted: { completions += 1 },
+            translatorFactory: { { text, _, _ in text == "empty" ? "" : "示例译文" } })
+        #expect(await bridge.handleRequest(request(text: "Example", headers: ["origin": origin, "authorization": "Bearer wrong"])).status == 401)
+        #expect(await bridge.handleRequest(request(text: "Example", headers: ["origin": "https://example.com"])).status == 403)
+        #expect(await bridge.handleRequest(request(text: "Example")).status == 200)
+        #expect(await bridge.handleRequest(request(text: "empty", headers: ["origin": origin])).status == 502)
+        #expect(completions == 0)
+        #expect(await bridge.handleRequest(request(text: "Example", headers: ["origin": origin])).status == 200)
+        #expect(completions == 1)
+    }
+
     @Test @MainActor func paperHandoffIsLocalOnlyAndValidatesBeforePresenting() async throws {
         var displayed: [PaperContext] = []
         var nonces: [String?] = []

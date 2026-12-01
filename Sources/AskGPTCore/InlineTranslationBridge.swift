@@ -85,6 +85,7 @@ public actor InlineTranslationBridge {
     private let wordLookupEngine: WordLookupEngine
     private let paperHandler: PaperHandler?
     private let paperChatDockHandler: PaperChatDockHandler?
+    private let browserTranslationCompleted: (@MainActor @Sendable () -> Void)?
     private let translatorFactory: TranslatorFactory
     private var translator: Translator
     private let queue = DispatchQueue(label: "AskGPT.inline.loopback", qos: .userInitiated)
@@ -98,11 +99,13 @@ public actor InlineTranslationBridge {
 
     public init(configuration: InlineConnectionConfiguration, wordLookupEngine: WordLookupEngine = WordLookupEngine(),
                 paperHandler: PaperHandler? = nil,
-                paperChatDockHandler: PaperChatDockHandler? = nil) {
+                paperChatDockHandler: PaperChatDockHandler? = nil,
+                browserTranslationCompleted: (@MainActor @Sendable () -> Void)? = nil) {
         self.configuration = configuration; port = InlineConnectionConfiguration.port
         self.wordLookupEngine = wordLookupEngine
         self.paperHandler = paperHandler
         self.paperChatDockHandler = paperChatDockHandler
+        self.browserTranslationCompleted = browserTranslationCompleted
         readTimeout = 10; translationTimeout = 3
         let factory = Self.nativeTranslatorFactory()
         translatorFactory = factory; translator = factory()
@@ -123,11 +126,13 @@ public actor InlineTranslationBridge {
          translationTimeout: Double = 1, wordLookupEngine: WordLookupEngine = WordLookupEngine(),
          paperHandler: PaperHandler? = nil,
          paperChatDockHandler: PaperChatDockHandler? = nil,
+         browserTranslationCompleted: (@MainActor @Sendable () -> Void)? = nil,
          translatorFactory: @escaping TranslatorFactory) {
         self.configuration = configuration; self.port = port
         self.wordLookupEngine = wordLookupEngine
         self.paperHandler = paperHandler
         self.paperChatDockHandler = paperChatDockHandler
+        self.browserTranslationCompleted = browserTranslationCompleted
         self.readTimeout = max(0.01, readTimeout); self.translationTimeout = max(0.01, translationTimeout)
         self.translatorFactory = translatorFactory; translator = translatorFactory()
     }
@@ -276,6 +281,9 @@ public actor InlineTranslationBridge {
                 try Task.checkCancellation()
                 guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     throw InlineBridgeFailure(status: 502, code: "empty_translation", message: "本机未返回译文。")
+                }
+                if origin == allowedOrigin, let browserTranslationCompleted {
+                    await browserTranslationCompleted()
                 }
                 return .json(status: 200, headers: cors, object: ["id": paragraph.id, "translation": text])
             } catch {

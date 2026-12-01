@@ -353,7 +353,7 @@ private struct ReadingCardRequest: Identifiable {
     }
 }
 
-@MainActor private struct ChatModelPicker: View {
+@MainActor struct ChatModelPicker: View {
     @ObservedObject var store: ReaderStore
     let close: () -> Void
     let openSettings: () -> Void
@@ -822,6 +822,9 @@ struct AutomaticTranslationView: View {
 
 struct SettingsView: View {
     @ObservedObject var store: ReaderStore
+    var openQuickStart: (() -> Void)?
+    var openPageSetup: (() -> Void)?
+    var isPreview = false
     @State private var keyCode: UInt32 = 2
     @State private var control = false
     @State private var option = true
@@ -847,8 +850,13 @@ struct SettingsView: View {
                         .toggleStyle(.switch).controlSize(.small).font(.system(size: 12))
                         .help("Show translations after selecting text. The shortcut remains available when this is off.")
                 }
-                Button("Summary prompts…") { summaryPromptsShown = true }
-                    .buttonStyle(.bordered)
+                HStack {
+                    if let openQuickStart {
+                        Button(action: openQuickStart) { Label("Quick Start…", systemImage: "sparkle.magnifyingglass") }
+                    }
+                    Button("Summary prompts…") { summaryPromptsShown = true }
+                }
+                .buttonStyle(.bordered)
                 Divider()
                 providerSettings
                 Divider()
@@ -866,15 +874,26 @@ struct SettingsView: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    Text("⌥X Ask GPT · " + (store.hotKey == .readingSpec ? "Use the plugin button for page translation" : "⌥⇧X Page translation"))
-                        .font(.caption).foregroundStyle(.secondary).padding(.leading, 96)
+                    HStack(spacing: 10) {
+                        Text("⌥X Ask GPT").foregroundStyle(.secondary)
+                        if let openPageSetup {
+                            Button(action: openPageSetup) {
+                                Label(store.hotKey == .readingSpec ? "Page Translation…" : "⌥⇧X Page Translation…",
+                                      systemImage: "doc.text")
+                            }
+                            .buttonStyle(.bordered)
+                        } else if store.hotKey != .readingSpec {
+                            Text("⌥⇧X Page Translation").foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.callout).padding(.leading, 96)
                 }
                 VStack(alignment: .leading, spacing: 9) {
                     HStack(spacing: 8) {
                         Button("Save & use") { saveSettings() }
-                            .buttonStyle(.borderedProminent).disabled(store.isSending || store.isTesting)
+                            .buttonStyle(.borderedProminent).disabled(isPreview || store.isSending || store.isTesting)
                         Button("Test connection") { store.testConnection() }.buttonStyle(.bordered)
-                            .disabled(store.isSending || store.isTesting || store.settings != store.appliedSettings || !apiKey.isEmpty)
+                            .disabled(isPreview || store.isSending || store.isTesting || store.settings != store.appliedSettings || !apiKey.isEmpty)
                         Spacer(minLength: 0)
                         Text(store.isTesting ? "Testing…" : (store.modelVerified ? "Verified" : "Not verified"))
                             .font(.caption).foregroundStyle(.secondary)
@@ -887,7 +906,7 @@ struct SettingsView: View {
                     if !store.setupStatus.isEmpty {
                         Text(store.setupStatus).font(.caption).foregroundStyle(.secondary)
                     }
-                    if !store.permissionGranted {
+                    if !isPreview && !store.permissionGranted {
                         HStack(spacing: 8) {
                             Label("Accessibility access required for selections", systemImage: "hand.raised")
                                 .font(.caption).foregroundStyle(.secondary)
@@ -954,7 +973,7 @@ struct SettingsView: View {
                     }
                     .help("Remove profile")
                     .accessibilityLabel("Remove profile")
-                    .disabled(store.isSending || store.isTesting)
+                        .disabled(isPreview || store.isSending || store.isTesting)
                 }
             }
             if let profile = store.settings.apiProfile {
@@ -973,7 +992,7 @@ struct SettingsView: View {
                             .popover(isPresented: $modelPickerShown) { modelPicker(profile) }
                     }
                     Button(modelLookup == nil ? "Fetch models" : "Fetching…") { fetchModels(profile) }
-                        .disabled(modelLookup != nil)
+                        .disabled(isPreview || modelLookup != nil)
                 }
                 if let modelLookupStatus {
                     Text(modelLookupStatus).font(.caption).foregroundStyle(.secondary).padding(.leading, 96)

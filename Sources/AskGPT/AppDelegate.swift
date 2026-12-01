@@ -5,6 +5,7 @@ import AskGPTCore
     private var statusItem: NSStatusItem!
     private var store: ReaderStore!
     private var panels: PanelController!
+    private var quickStart: QuickStartController!
     private var nativePDFs: NativePDFTranslationController!
     private var inlinePages: InlineIntegrationController!
     private let capture = SelectionCapture()
@@ -23,6 +24,7 @@ import AskGPTCore
     private var terminationReplied = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let isNewUser = UserDefaults.standard.object(forKey: "nativeTranslationShortcutVersion") == nil
         installApplicationMenu()
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("AskGPTReader", isDirectory: true)
         let integration = EasydictIntegration(backupDirectory: directory.appendingPathComponent("EasydictBackup", isDirectory: true))
@@ -33,6 +35,10 @@ import AskGPTCore
         nativePDFs = NativePDFTranslationController()
         nativePDFs.start()
         inlinePages = InlineIntegrationController()
+        quickStart = QuickStartController(store: store, panels: panels, integration: inlinePages)
+        panels.onOpenQuickStart = { [weak self] in self?.openQuickStart() }
+        panels.onOpenPageSetup = { [weak self] in self?.openInlinePages() }
+        if isNewUser { quickStart.scheduleFirstLaunch() }
         inlinePages.paperChatDock = PaperChatDockController(makeStore: { [capture] in
             ReaderStore(capture: capture, integration: integration, paperHistory: PaperChatHistory(),
                         publishModelRoute: { _ in })
@@ -41,6 +47,10 @@ import AskGPTCore
             guard let inlinePages else { throw PaperReadingFailure.connection }
             return try await inlinePages.requestZoteroReadingAction(action, activate: false)
         }, updater: updates)
+        inlinePages.onZoteroTutorialProgress = { [weak self] precision in
+            self?.quickStart.recordZoteroProgress(precision)
+        }
+        inlinePages.onBrowserTranslation = { [weak self] in self?.quickStart.recordBrowserProgress() }
         inlinePages.onPaperContext = { [weak panels] context, nonce in
             panels?.showPaperQuestion(context, shortcutNonce: nonce) ?? false
         }
@@ -84,18 +94,22 @@ import AskGPTCore
         automaticItem = addMenu("Translate Selection Automatically", action: #selector(toggleAutomatic))
         addMenu("Open Easydict", action: #selector(openEasydict))
         menu.addItem(.separator())
+        addMenu("Quick Start…", action: #selector(openQuickStart))
         addMenu("Settings…", action: #selector(openSettings))
         addMenu("Quit", action: #selector(quit))
         statusItem.menu = menu
-        do { try questionHotKey.register(.questionSpec) { [weak self] in self?.panels.showShortcutQuestion() } }
+        do { try questionHotKey.register(.questionSpec) { [weak self] in
+            guard let self else { return }
+            if !quickStart.tryPractice(question: true) { panels.showShortcutQuestion() }
+        } }
         catch { store.errorMessage = error.localizedDescription }
         do { try registerTranslationShortcut(store.hotKey, restoringSavedShortcut: true) }
         catch { store.errorMessage = error.localizedDescription }
         watcher.start()
         store.connect()
-        // A manual launch should provide an editable window even after first use.
-        if !CommandLine.arguments.contains("--background") { panels.showTranslation() }
-        if CommandLine.arguments.contains("--settings") { panels.showSettings() }
+        let arguments = CommandLine.arguments
+        if arguments.contains("--settings") { panels.showSettings() }
+        else if !arguments.contains("--background") { showManualLaunch(isNewUser: isNewUser) }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -108,8 +122,13 @@ import AskGPTCore
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         // Re-activating an already visible reader must not capture a different
         // selection or discard its current translation.
-        if !flag { panels.showTranslation() }
+        if !flag { showManualLaunch(isNewUser: false) }
         return true
+    }
+
+    private func showManualLaunch(isNewUser: Bool) {
+        if isNewUser || quickStart.shouldResume { quickStart.show() }
+        else { panels.showTranslation() }
     }
 
     // Accessory applications still need a main menu for Cocoa's standard key
@@ -161,7 +180,10 @@ import AskGPTCore
               restoringSavedShortcut || spec != .readingSpec || spec == registeredTranslationSpec else {
             throw ReaderError.message("\(spec.displayName) is already used for questions or page translation. Choose another translation shortcut.")
         }
-        try hotKey.register(spec) { [weak self] in self?.panels.showShortcutTranslation() }
+        try hotKey.register(spec) { [weak self] in
+            guard let self else { return }
+            if !quickStart.tryPractice(question: false) { panels.showShortcutTranslation() }
+        }
         registeredTranslationSpec = spec
         menu?.items.first?.title = "Translate  \(spec.displayName)"
         // The foreground browser/Zotero addon owns Option+Shift+X so it can
@@ -264,6 +286,7 @@ import AskGPTCore
     }
 
     @objc private func openSettings() { panels.showSettings() }
+    @objc private func openQuickStart() { quickStart.show() }
     @objc private func toggleAutomatic() { store.setAutomatic(!store.automaticEnabled) }
     @objc private func openEasydict() { NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications/Easydict.app")) }
     @objc private func quit() { NSApp.terminate(nil) }

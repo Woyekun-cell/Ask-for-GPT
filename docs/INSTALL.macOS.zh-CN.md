@@ -2,11 +2,11 @@
 
 [下载最新版](https://github.com/Woyekun-cell/Ask-for-GPT/releases/latest) · [Zotero 图文指南](https://github.com/Woyekun-cell/Ask-for-GPT/blob/main/docs/ZOTERO.zh-CN.md) · [翻译后端配置](TRANSLATION-BACKENDS.zh-CN.md)
 
-macOS 1.2.7 安装包包含 Ask for GPT、离线词典和阅读插件。安装后可选择用 ChatGPT 登录连接 Codex，或在应用里配置 API 服务。PDF 翻译组件按需准备。
+macOS 1.2.8 安装包包含 Ask for GPT、离线词典和阅读插件。安装后可选择用 ChatGPT 登录连接 Codex，或在应用里配置 API 服务。PDF 翻译组件按需准备。
 
 ## 先选对下载文件
 
-在 GitHub Releases 的 **Assets** 中下载 [macOS 1.2.7 DMG](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg)。也可下载同版本的 [ZIP](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.zip)，解压后安装。
+在 GitHub Releases 的 **Assets** 中下载 [macOS 1.2.8 DMG](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.dmg)。也可下载同版本的 [ZIP](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.zip)，解压后安装。
 
 当前安装版适用于 **Apple Silicon Mac（M1、M2、M3、M4 等 M 系列芯片）**。可以在苹果菜单 **关于本机**中查看芯片。完整 PDF 支持需要 macOS 15 或更新版本；Apple 本机短段翻译需要 macOS 26 和对应语言包。Intel Mac 暂无此安装包。
 
@@ -15,6 +15,8 @@ macOS 1.2.7 安装包包含 Ask for GPT、离线词典和阅读插件。安装�
 ## 1. 把应用拖入“应用程序”
 
 双击 `.dmg`，把 **Ask for GPT.app** 拖到旁边的 **Applications**。ZIP 版本先解压，再把应用拖到“应用程序”。之后从“应用程序”启动 Ask for GPT，菜单栏会出现一个对话气泡图标。
+
+首次打开时，先选择 English 或简体中文，再练习划词、测试模型并配置所用的阅读应用。Chrome 和 Zotero 的「一键配置」会准备配对文件并打开对应应用，加载或安装时在该应用内确认。点「开始使用」关闭引导，之后可从菜单栏或设置里的 **Quick Start…** 重新打开。
 
 下载包中还带有两个配置入口：
 
@@ -136,5 +138,5 @@ Preview 或 WPS PDF 可以通过菜单栏 **PDF · Native Reader** 使用译本�
 每次 Release 附带 `SHA256SUMS.txt`。下载后可以在终端检查安装包，输出应与文件内对应行相同：
 
 ```bash
-shasum -a 256 ~/Downloads/Ask-for-GPT-1.2.7-macOS-arm64.dmg
+shasum -a 256 ~/Downloads/Ask-for-GPT-1.2.8-macOS-arm64.dmg
 ```

@@ -10,12 +10,12 @@
 
 划词查词、随手提问、网页和 PDF 双语阅读；阅读笔记留在 Zotero。
 
-[![下载 macOS DMG](https://img.shields.io/badge/下载_macOS-DMG-28527A?style=for-the-badge&logo=apple)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg)
-[![下载 ZIP](https://img.shields.io/badge/下载-ZIP-4F8F8A?style=for-the-badge)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.zip)
+[![下载 macOS DMG](https://img.shields.io/badge/下载_macOS-DMG-28527A?style=for-the-badge&logo=apple)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.dmg)
+[![下载 ZIP](https://img.shields.io/badge/下载-ZIP-4F8F8A?style=for-the-badge)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.zip)
 
 [![下载 Windows](https://img.shields.io/badge/下载_Windows-x64-0078D4?style=for-the-badge&logo=windows)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.38/Ask-for-GPT-0.1.0-preview.1-Windows-x64-Setup.exe)
 
-**macOS v1.2.7 · Apple Silicon · macOS 15+ | Windows x64 v0.1.0-preview.1**
+**macOS v1.2.8 · Apple Silicon · macOS 15+ | Windows x64 v0.1.0-preview.1**
 
 [macOS 安装](docs/INSTALL.macOS.zh-CN.md) · [Windows 安装](docs/INSTALL.Windows.zh-CN.md) · [Zotero 阅读指南](docs/ZOTERO.zh-CN.md) · [翻译后端配置](docs/TRANSLATION-BACKENDS.zh-CN.md) · [界面图廊](docs/GALLERY.md) · [发行记录](https://github.com/Woyekun-cell/Ask-for-GPT/releases) · [反馈问题](https://github.com/Woyekun-cell/Ask-for-GPT/issues)
 
@@ -24,6 +24,10 @@
 Ask for GPT 提供 Windows 和 macOS 两个版本，把划词查词、带着选段提问、网页和 PDF 对照阅读接在一起，标注和笔记留在 Zotero。
 
 它保留你熟悉的工作环境，包括 Zotero 的文献标签和标注、以及 Chrome 中正在阅读的网页。英文单词优先查本地词典。
+
+## 1.2.8 首次使用引导
+
+首次打开 macOS 版时，先选择 English 或简体中文，再依次练习划词、连接模型、配置 Chrome 和 Zotero。点 **开始使用** 关闭引导，之后可从菜单栏或设置里的 **Quick Start…** 再次打开。
 
 ## 1.2.7 主要更新
 
@@ -52,9 +56,9 @@ Windows 预览版为独立验证的 `0.1.0-preview.1` 构建（源码 `05348ad`�
 
 | 下载 | 适合怎样安装 |
 | --- | --- |
-| [DMG 安装包](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg) | 推荐。打开磁盘映像，将应用拖入“应用程序”，按随包指引完成首次设置 |
-| [ZIP 压缩包](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.zip) | 解压后安装；包含相同应用和准备脚本 |
-| [Zotero 插件 0.3.143](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/AskGPT-Zotero-0.3.143.xpi) | 已安装 Ask for GPT 时，可在 Zotero 插件管理器单独更新插件 |
+| [DMG 安装包](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.dmg) | 推荐。打开磁盘映像，将应用拖入“应用程序”，按随包指引完成首次设置 |
+| [ZIP 压缩包](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.zip) | 解压后安装；包含相同应用和准备脚本 |
+| [Zotero 插件 0.3.143](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/AskGPT-Zotero-0.3.143.xpi) | 已安装 Ask for GPT 时，可在 Zotero 插件管理器单独更新插件 |
 | [源码](https://github.com/Woyekun-cell/Ask-for-GPT/archive/refs/heads/main.zip) | 自行构建、阅读实现或修改集成；开发步骤见[源码手册](docs/HANDBOOK.zh-CN.md) |
 
 macOS 首次设置分四步：

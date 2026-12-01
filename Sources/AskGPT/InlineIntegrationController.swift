@@ -6,13 +6,15 @@ import AskGPTCore
 /// explains their one-time setup; it never receives the source document.
 @MainActor final class InlineIntegrationController: ObservableObject {
     @Published private(set) var status = "正在准备页面内翻译…"
+    @Published private(set) var browserDirectory: URL?
+    @Published private(set) var zoteroPackage: URL?
     private var bridge: InlineTranslationBridge?
     var onPaperContext: ((PaperContext, String?) -> Bool)?
+    var onZoteroTutorialProgress: ((PaperChatDockState.Precision?) -> Void)?
+    var onBrowserTranslation: (() -> Void)?
     var paperChatDock: PaperChatDockController?
     private var startupTask: Task<Void, Never>?
     private var window: NSWindow?
-    private var browserDirectory: URL?
-    private var zoteroPackage: URL?
     private var shuttingDown = false
     private var configurationURL: URL?
     private var shortcutConfiguration: InlineConnectionConfiguration?
@@ -49,7 +51,12 @@ import AskGPTCore
                 return onPaperContext?(context, nonce) ?? false
             }, paperChatDockHandler: { [weak self] request in
                 guard let self, !shuttingDown, let paperChatDock else { throw PaperReadingFailure.connection }
-                return try await paperChatDock.handle(request)
+                let reply = try await paperChatDock.handle(request)
+                if request.action == .open { onZoteroTutorialProgress?(nil) }
+                if request.action == .jump { onZoteroTutorialProgress?(reply.precision) }
+                return reply
+            }, browserTranslationCompleted: { [weak self] in
+                self?.onBrowserTranslation?()
             })
             self.bridge = bridge
             startupTask = Task { [weak self] in
@@ -171,6 +178,8 @@ import AskGPTCore
     func revealZotero() {
         if let zoteroPackage { NSWorkspace.shared.activateFileViewerSelecting([zoteroPackage]) }
     }
+
+    var hasZoteroPackage: Bool { zoteroPackage != nil }
 
     func shutdown() async {
         shuttingDown = true

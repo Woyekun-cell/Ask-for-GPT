@@ -10,12 +10,12 @@
 
 Look up words, ask about a passage, and read web pages and PDFs in two languages. Keep your reading notes in Zotero.
 
-[![Download macOS DMG](https://img.shields.io/badge/Download_macOS-DMG-28527A?style=for-the-badge&logo=apple)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg)
-[![Download ZIP](https://img.shields.io/badge/Download-ZIP-4F8F8A?style=for-the-badge)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.zip)
+[![Download macOS DMG](https://img.shields.io/badge/Download_macOS-DMG-28527A?style=for-the-badge&logo=apple)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.dmg)
+[![Download ZIP](https://img.shields.io/badge/Download-ZIP-4F8F8A?style=for-the-badge)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.zip)
 
 [![Download Windows](https://img.shields.io/badge/Download_Windows-x64-0078D4?style=for-the-badge&logo=windows)](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.38/Ask-for-GPT-0.1.0-preview.1-Windows-x64-Setup.exe)
 
-**macOS v1.2.7 · Apple Silicon · macOS 15+ | Windows x64 v0.1.0-preview.1**
+**macOS v1.2.8 · Apple Silicon · macOS 15+ | Windows x64 v0.1.0-preview.1**
 
 [macOS setup (中文)](docs/INSTALL.macOS.zh-CN.md) · [Windows setup (中文)](docs/INSTALL.Windows.zh-CN.md) · [Zotero guide (中文)](docs/ZOTERO.zh-CN.md) · [Translation backends (中文)](docs/TRANSLATION-BACKENDS.zh-CN.md) · [Interface gallery](docs/GALLERY.md) · [Releases](https://github.com/Woyekun-cell/Ask-for-GPT/releases) · [Issues](https://github.com/Woyekun-cell/Ask-for-GPT/issues)
 
@@ -24,6 +24,10 @@ Look up words, ask about a passage, and read web pages and PDFs in two languages
 Ask for GPT comes in Windows and macOS versions, bringing word lookup, passage-based questions, and bilingual web and PDF reading together while keeping annotations and notes in Zotero.
 
 The app works with your Zotero attachment and annotations or the page open in Chrome. English word lookup uses a local dictionary.
+
+## New in 1.2.8
+
+On first launch, choose English or Simplified Chinese. Quick Start walks you through selection shortcuts, model setup, Chrome, and Zotero. **Get Started** closes the guide. Reopen it any time from the menu bar or Settings.
 
 ## What's new in 1.2.7
 
@@ -54,9 +58,9 @@ The macOS installer includes roughly 400,000 English dictionary entries, and the
 
 | Download | How to use it |
 | --- | --- |
-| [DMG installer](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg) | Recommended. Open the disk image, drag the app to Applications, and follow the included setup instructions |
-| [ZIP archive](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.zip) | Extract and install; contains the same app and setup scripts |
-| [Zotero add-on 0.3.143](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/AskGPT-Zotero-0.3.143.xpi) | Update the add-on in Zotero when Ask for GPT is already installed |
+| [DMG installer](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.dmg) | Recommended. Open the disk image, drag the app to Applications, and follow the included setup instructions |
+| [ZIP archive](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/Ask-for-GPT-1.2.8-macOS-arm64.zip) | Extract and install; contains the same app and setup scripts |
+| [Zotero add-on 0.3.143](https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.8/AskGPT-Zotero-0.3.143.xpi) | Update the add-on in Zotero when Ask for GPT is already installed |
 | [Source code](https://github.com/Woyekun-cell/Ask-for-GPT/archive/refs/heads/main.zip) | Build the app, inspect the implementation, or adapt an integration; see the [developer handbook](docs/HANDBOOK.zh-CN.md) |
 
 First setup on macOS takes four steps:

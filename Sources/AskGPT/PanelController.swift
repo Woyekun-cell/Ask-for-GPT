@@ -19,6 +19,8 @@ final class ReaderPanel: NSPanel {
 
 @MainActor final class PanelController: NSObject, NSToolbarDelegate, NSWindowDelegate {
     var onOpenDocument: (() -> Void)?
+    var onOpenQuickStart: (() -> Void)?
+    var onOpenPageSetup: (() -> Void)?
     var onZoteroPaperShortcut: ((String) async -> Bool)?
     private let store: ReaderStore
     private let capture: SelectionCapture
@@ -75,6 +77,18 @@ final class ReaderPanel: NSPanel {
         cancelPendingShortcutCapture()
         let selection = explicit ?? capture.capture() ?? recentQuestionSelection
         presentQuestion(selection)
+    }
+
+    func showPracticeQuestion(_ selection: CapturedSelection) {
+        // Leave a live conversation or unsent draft in place when replaying the guide.
+        let isPractice = store.ledger.excerpt?.sourceBundleID == selection.excerpt.sourceBundleID
+        if store.paperContext != nil || !store.ledger.messages.isEmpty || !store.question.isEmpty ||
+            (!isPractice && (store.ledger.excerpt != nil || !store.pastedExcerpt.isEmpty)) {
+            dismissTranslation()
+            revealQuestion()
+        } else {
+            showQuestion(with: selection)
+        }
     }
 
     func showPaperQuestion(_ context: PaperContext, shortcutNonce: String?) -> Bool {
@@ -163,13 +177,14 @@ final class ReaderPanel: NSPanel {
         updates.check()
     }
 
-    func showSettings() {
+    func showSettings(isPreview: Bool = false) {
         cancelPendingShortcutCapture()
         if settings == nil {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 544, height: 452), styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-            window.title = "Ask for GPT · Settings"
+            window.title = isPreview ? "Ask for GPT · Settings Preview" : "Ask for GPT · Settings"
             window.isReleasedWhenClosed = false
-            window.contentView = NSHostingView(rootView: SettingsView(store: store))
+            window.contentView = NSHostingView(rootView: SettingsView(store: store,
+                openQuickStart: onOpenQuickStart, openPageSetup: onOpenPageSetup, isPreview: isPreview))
             applyGlass(to: window)
             window.center(); settings = window
         }
