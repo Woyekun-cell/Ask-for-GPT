@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161617">
+<meta name="description" content="Read papers in two languages, follow the evidence and keep your notes in Zotero with Ask for GPT."><title>Ask for GPT — A reading companion for Zotero and Chrome</title><link rel="icon" href="assets/ask-for-gpt.png"><!--STYLE--></head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 5-1 12-12-4-4L5 15l-1 5ZM13 7l4 4M3 22h17"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14v14l-4 4H5zM9 8h6m-6 4h6m0 9v-4h4"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4z"/></symbol>
+</defs></svg>
+<a class="skip" href="#product">[[Skip to content|跳到正文]]</a>
+<header class="mast"><div class="wrap nav"><a class="brand" href="#product"><img src="assets/ask-for-gpt.png" alt="" width="29" height="29">Ask for GPT</a>
+<nav aria-label="Navigation" data-aria-zh="导航"><a href="#features">[[Reading modes|阅读模式]]</a><a href="#ask">Ask GPT</a><a href="#lab">[[Notebook|笔记]]</a><a href="#html-feature">PaperLens</a></nav>
+<details class="chapter-menu"><summary>[[Explore|目录]] ⌄</summary><div><a href="#features">[[Bilingual reading|页内对照]]</a><a href="#compare">[[Side by side|双栏阅读]]</a><a href="#ask">Ask GPT</a><a href="#lab">[[Notebook|批注与笔记]]</a><a href="#html-feature">PaperLens</a><a href="#web-feature">Chrome</a></div></details><button id="locale" class="locale" lang="zh-CN">中文</button></div></header>
+<main>
+<section class="hero dark" id="product"><div class="wrap hero-grid">
+<div class="pitch"><h1>Ask for GPT<span>.</span></h1><p class="hero-line">[[Stay with the paper.|沿着原文，读深一步。]]</p>
+<p class="lead">[[Read a paper in two languages, question a passage and keep the evidence beside your notes. For Zotero and Chrome.|在 Zotero 和 Chrome 里对照读论文，针对选段提问，把原文证据和自己的笔记放在一起。]]</p>
+<div class="downloads"><a class="button primary" href="https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg"><svg><use href="#i-down"/></svg>[[Get for Mac|下载 Mac 版]]</a><a class="button secondary" href="https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.38/Ask-for-GPT-0.1.0-preview.1-Windows-x64-Setup.exe">[[Windows preview|Windows 预览版]]<span aria-hidden="true">↗</span></a></div>
+<a class="hero-link" href="#features">[[Try the reader|试用阅读器]] <span aria-hidden="true">↓</span></a></div>
+<div class="book-station"><div class="book-glow"></div><canvas id="book" tabindex="0" aria-keyshortcuts="Space ArrowLeft ArrowRight" aria-label="Automatically turning book. Brush sideways or use the left and right arrow keys to turn the pages. Press Space to pause or resume." data-aria-zh="自动翻页的立体书。轻轻横扫或按左右方向键拨动书页，空格键暂停或继续。"></canvas>
+</div>
+</div></section>
+<section class="chapter warm" id="features"><div class="wrap chapter-grid">
+<header class="intro"><h2>[[Read between|在两种语言间]] <em>[[languages.|逐句对读。]]</em></h2>
+<div class="mode-guide" role="group" aria-label="Reading mode walkthrough" data-aria-zh="阅读模式演示">
+<div><button data-guide="en" aria-controls="guide-en" aria-expanded="true">[[Read the original|读原文]] <i aria-hidden="true">↗</i></button><div id="guide-en" class="guide-body"><p>[[Select an underlined term in the paper to see its meaning in context.|点一下原文中带下划线的术语，在这段话旁查看释义。]]</p></div></div>
+<div><button data-guide="zh" aria-controls="guide-zh" aria-expanded="false">[[Read the translation|读整页译文]] <i aria-hidden="true">↗</i></button><div id="guide-zh" class="guide-body" inert><p>[[Read the whole page in Chinese. Switch back at any point to check the wording.|连续阅读整页中文译文，随时切回原文核对措辞。]]</p></div></div>
+<div><button data-guide="dual" aria-controls="guide-dual" aria-expanded="false">[[Compare passage by passage|逐段对照]] <i aria-hidden="true">↗</i></button><div id="guide-dual" class="guide-body" inert><p>[[Place each translation directly below its source. Swap the order to read Chinese first.|每段译文紧跟对应原文。交换上下顺序，就能先读中文，再看英文。]]</p></div></div>
+</div></header>
+<div class="scene" data-scene="inline"><div class="window"><div class="windowbar"><span class="appname"><i class="zmark">Z</i>Zotero</span><span>DanioTalk.pdf</span></div>
+<div class="toolbar"><div class="segments" aria-label="PDF view" data-aria-zh="PDF 视图" role="group"><button data-mode="en">[[Original|原文]]</button><button data-mode="zh">[[Translation|译文]]</button><button data-mode="dual">[[Interleaved|页内对照]]</button></div><button id="order" class="plain" hidden></button></div>
+<div class="paper pdf-content" id="inline-paper"><div class="byline">Chodkowski et al. <span>iScience · 2023</span></div><h3 id="inline-title"></h3><div id="passages"></div></div><div id="definition" class="result" hidden role="status"></div>
+</div><div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div>
+</div></section>
+<section class="chapter slate" id="compare"><div class="wrap"><header class="wide-intro"><h2>[[Keep the figure|让图与论点]] <em>[[in view.|并排。]]</em></h2><p>[[Open the original and translation as two PDF panes. Link them to read together, or jump one pane to a figure caption while the other holds your place.|把原文和译文并排打开。联动时两边一起滚动；也可以让一边留在结果段，另一边直接跳到图注。]]</p></header>
+<div class="scene" data-scene="split"><div class="window split-window"><div class="windowbar"><span class="appname"><i class="zmark">Z</i>[[Side-by-side reader|双栏阅读器]]</span><span>DanioTalk.pdf</span></div>
+<div class="toolbar splitbar"><div class="segments" role="group" aria-label="Scrolling" data-aria-zh="滚动方式"><button data-sync="on">[[Linked|联动]]</button><button data-sync="off">[[Independent|独立]]</button></div><button class="control" id="figure-index" aria-expanded="false">[[Figure index|图表索引]] <span aria-hidden="true">⌄</span></button></div>
+<div id="index-menu" class="index-menu" hidden><strong>[[Open figure in|定位到]]</strong><div class="segments"><button data-side="0">[[Left pane|左栏]]</button><button data-side="1">[[Right pane|右栏]]</button></div><button class="control" id="go-caption">[[Fig. 1 · Cellular localization|图 1 · 细胞定位]] <span>↗</span></button></div>
+<div class="panes"><div><div class="panehead"><b>[[Original|原文]]</b><span>EN</span></div><div tabindex="0" class="scroll-paper" id="left-pane" aria-label="Original PDF" data-aria-zh="原文窗格"></div></div><div><div class="panehead"><b>[[Translation|译文]]</b><span>简中</span></div><div tabindex="0" class="scroll-paper" id="right-pane" aria-label="Translated PDF" data-aria-zh="译文窗格"></div></div></div><div class="result" id="aligned" role="status" hidden></div>
+</div><div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div></div></section>
+<section class="chapter chat-band" id="ask"><div class="wrap">
+<header class="wide-intro"><h2>[[Ask GPT|问 Ask GPT，]] <em>[[as you read.|边读边聊。]]</em></h2>
+<p>[[Ask GPT reads the page you’re on. Each paper keeps its own conversation. Ask it to highlight a finding or save a note, then follow its citation back to the original sentence.|Ask GPT 会自动读取你正在看的 PDF 页面。每篇论文都有独立对话，切回来就能接着问。告诉它哪句要标黄、哪条回答要存成笔记，点回答里的出处就能回到原句。]]</p></header>
+<div class="scene" data-scene="chat"><div class="window chat-window">
+<div class="ask-filebar"><span class="appname"><i class="zmark">Z</i>Zotero</span><div class="ask-tabs" role="tablist" aria-label="Open papers" data-aria-zh="已打开的论文">
+<button role="tab" id="file-danio" aria-selected="true" data-file="danio" aria-controls="paper-workspace">DanioTalk</button><button role="tab" id="file-pan" aria-selected="false" tabindex="-1" data-file="pan" aria-controls="paper-workspace">Human pangenome</button></div></div>
+<div id="paper-workspace" class="ask-workspace" role="tabpanel" aria-labelledby="file-danio">
+<article class="ask-reader" aria-label="Original PDF excerpt" data-aria-zh="PDF 原文节选">
+<div class="ask-pagebar"><a id="ask-publication" target="_blank" rel="noopener"></a><div class="ask-pagination"><button id="ask-prev" aria-label="Previous excerpt" data-aria-zh="上一段节选"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="ask-page"></span><button id="ask-next" aria-label="Next excerpt" data-aria-zh="下一段节选"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div></div>
+<div class="ask-sheet"><h3 id="ask-paper-title" lang="en"></h3><div id="ask-passages" lang="en"></div></div>
+<div id="ask-notes" class="ask-notes" hidden><strong>[[Paper notes|本篇笔记]]</strong><ul></ul></div>
+</article>
+<div class="chat-body"><div class="assistant-head"><span class="appname"><img src="assets/ask-for-gpt.png" width="24" height="24" alt="">Ask GPT</span><button id="new-chat" class="control">[[New chat|新对话]]</button></div>
+<div id="ask-context"></div><div id="conversation" role="group" aria-label="Conversation" data-aria-zh="对话"></div>
+<div id="chat-prompts" class="chat-prompts" role="group" aria-label="Try a request" data-aria-zh="试试这些指令"><button data-prompt="ask"></button><button data-prompt="follow"></button><button data-prompt="mark"></button><button data-prompt="note"></button></div>
+<form id="ask-form"><label class="sr" for="ask-input">[[Message Ask GPT|向 Ask GPT 提问]]</label><input type="text" id="ask-input" maxlength="600" autocomplete="off"><button id="send-chat" type="submit">[[Send|发送]] ↑</button></form><span id="ask-announcement" class="sr" role="status"></span>
+</div></div></div>
+<div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><button id="my-chat" class="control" hidden>[[My conversation|我的对话]]</button><div class="tracks"></div></div></div></div></section>
+<section class="chapter warm" id="lab"><div class="wrap"><header class="wide-intro"><h2>[[Leave a note|把想法留在]] <em>[[in the margin.|原句旁。]]</em></h2><p>[[Select a sentence, highlight it and attach a comment. Add the excerpt to your notebook, or ask about the passage and follow the answer back to its source.|选中一句话，点一下高亮，再加批注。把摘录存进笔记，或就这一段提问，从回答点回原句。]]</p></header>
+<div class="scene" data-scene="mark"><div class="window"><div class="windowbar"><span class="appname"><i class="zmark">Z</i>[[Annotation desk|标注工作台]]</span><span>DanioTalk.pdf</span></div><div class="desk">
+<article class="mark-paper paper"><div class="byline">DanioTalk <span>iScience · 2023</span></div><h3>[[What the atlas tells us|这份图谱能告诉我们什么]]</h3><div id="selectable"></div>
+<div class="mark-actions"><button data-action="highlight"><svg><use href="#i-pen"/></svg>[[Highlight|高亮]]</button><button data-action="comment"><svg><use href="#i-chat"/></svg>[[Comment|批注]]</button><button data-action="note"><svg><use href="#i-note"/></svg>[[Add to notebook|加入笔记]]</button><button data-action="ask">[[Ask GPT|选段提问]] ↗</button></div></article>
+<aside class="margin"><div class="segments" role="group" aria-label="Notes panel" data-aria-zh="笔记面板"><button data-tab="margin">[[Margin|批注]]</button><button data-tab="notes">[[Notebook|笔记本]]</button></div><div id="annotations"></div>
+<form id="editor" hidden><label for="comment-input">[[Your comment|你的批注]]</label><textarea id="comment-input" rows="3" maxlength="1500"></textarea><div><button class="control" type="submit">[[Save comment|保存批注]]</button><button id="cancel-edit" type="button" class="plain">[[Cancel|取消]]</button></div></form>
+<div class="ask-result" id="ask-result" hidden><strong>[[Example answer|示例回答]]</strong><p id="ask-text"></p><button id="return-source" class="plain">[[Go to source|定位原句]] ↗</button></div>
+</aside></div></div><div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div></div></section>
+<section class="chapter lens-band" id="html-feature"><div class="wrap chapter-grid"><header class="intro"><h2>[[Read the paper|用 PaperLens]] <em>[[with PaperLens.|读整篇。]]</em></h2>
+<p>[[In Zotero, open Ask GPT and choose Generate HTML Version. The integrated PaperLens skill uses your selected model to build a bilingual reading guide with a section outline, original figures and source passages.|在 Zotero 的 Ask GPT 菜单选择「生成 HTML 版本」。集成的 PaperLens 技能调用你选定的模型，生成含章节目录、论文原图和原句出处的双语导读。]]</p>
+<p>[[The HTML stays with the paper and opens offline. Try the figure and its evidence here, then open the complete DanioTalk guide.|生成的 HTML 随论文保存，可以离线打开。在这里试读原图和证据，再打开完整的 DanioTalk 精读。]]</p>
+<a class="button ink sample-link" href="paper-sample.html" target="_blank" rel="noopener">[[Open full HTML reader|打开完整 HTML 精读]] ↗</a></header>
+<div class="scene" data-scene="lens"><div class="window lens-window"><div class="windowbar"><span class="appname"><i class="lens-mark">P</i>PaperLens</span><span>DanioTalk.html</span></div>
+<div class="toolbar"><div class="segments" role="group" aria-label="Guide language" data-aria-zh="导读语言"><button data-lens="en">English</button><button data-lens="zh">中文</button><button data-lens="both">[[Parallel|对照]]</button></div></div>
+<article class="paper lens-page"><div class="byline">DanioTalk <span>Fig. 1</span></div><h3 id="lens-heading"></h3><div id="lens-copy"></div><button id="show-evidence" class="source-btn" aria-expanded="false"></button><div id="evidence" hidden></div>
+<button class="figure-open" id="zoom"><img src="assets/daniotalk-figure1.webp" alt="Figure 1 from DanioTalk" width="1138" height="1060" loading="lazy"><span aria-hidden="true">⤢</span></button></article></div>
+<div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div></div></section>
+<section class="chapter warm" id="web-feature"><div class="wrap chapter-grid"><header class="intro"><h2>[[Take it to|网页也能]] <em>[[the web.|原地对读。]]</em></h2><p>[[Click the Chrome extension to place a translation under each paragraph. Click again to return to the original page.|点一下 Chrome 扩展，让译文出现在对应原段下方；再点一次恢复原文。]]</p></header>
+<div class="scene" data-scene="web"><div class="window"><div class="windowbar"><span class="appname">Chrome</span><button class="control" id="web-toggle" aria-pressed="false"></button></div><article class="paper web-paper"><div class="byline">DanioTalk</div><h3 lang="en">A zebrafish atlas</h3><div id="web-copy"></div></article></div><div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div></div></section>
+<section class="tail dark"><div class="wrap"><details class="record" id="film" open><summary>[[Zotero in action|Zotero 实机演示]] <span>＋</span></summary><div class="clip-nav"><button data-at="0">[[Compare|双语对读]]</button><button data-at="7.3">[[Annotate|选词标注]]</button><button data-at="21.9">[[Ask GPT|选段提问]]</button></div><video id="recording" controls loop muted preload="none" playsinline poster="assets/zotero-workflow-poster.webp" src="assets/zotero-workflow.mp4"></video></details>
+<footer><a class="brand" href="#product"><img src="assets/ask-for-gpt.png" alt="" width="27" height="27">Ask for GPT</a><a id="install" href="https://github.com/Woyekun-cell/Ask-for-GPT">[[Installation|安装指南]] ↗</a><a href="https://github.com/Woyekun-cell/Ask-for-GPT/releases">[[Releases|发行记录]] ↗</a></footer></div></section>
+</main><dialog id="figure-dialog"><form method="dialog"><strong>DanioTalk · Fig. 1</strong><button>[[Close|关闭]] ×</button></form><img src="assets/daniotalk-figure1.webp" alt="DanioTalk Figure 1, cellular localization of the zebrafish reference proteome"><p>Chodkowski, Zielezinski &amp; Anbalagan · <a href="https://doi.org/10.1016/j.isci.2023.107309">iScience (2023) ↗</a> · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a></p></dialog>
+<!--SCRIPT--></body></html>

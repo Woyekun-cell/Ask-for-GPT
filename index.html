@@ -1,206 +1,863 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Look up words, ask about a passage, and read bilingual PDFs with Ask for GPT.">
-<meta name="theme-color" content="#fbfcff">
-<title>Ask for GPT — Stay with the paper.</title>
-<link rel="icon" href="assets/ask-for-gpt.png">
-<link rel="stylesheet" href="style.css?v=6">
-<script src="site.js?v=6" defer></script>
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161617">
+<meta name="description" content="Read papers in two languages, follow the evidence and keep your notes in Zotero with Ask for GPT."><title>Ask for GPT — A reading companion for Zotero and Chrome</title><link rel="icon" href="assets/ask-for-gpt.png"><style>
+@font-face{font-family:Manrope;src:url('assets/manrope.woff2') format('woff2');font-weight:200 800;font-display:swap}
+:root{--ink:#20201f;--muted:#575651;--paper:#f5f3ec;--copper:#e2b29a;--edge:#d6d1c8;--sans:Manrope,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;--serif:Georgia,"Songti SC","STSong",serif;color:var(--ink);font:16px/1.5 var(--sans);scroll-padding-top:78px}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure{margin:0}body{background:#171717}button,a,summary{-webkit-tap-highlight-color:transparent}button,textarea{font:inherit}button,a{color:inherit}button{cursor:pointer}button{border:none;background:none}a{text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #b66743;outline-offset:3px}button:disabled{opacity:.36;cursor:default}[hidden]{display:none!important}.symbols{position:absolute;width:0;height:0;overflow:hidden}
+button svg,a svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}.wrap{width:min(1240px,calc(100% - clamp(40px,9vw,152px)));margin-inline:auto}.skip{position:fixed;z-index:20;left:1em;top:-6em;padding:12px;background:white}.skip:focus{top:1em}
+.mast{position:sticky;top:0;z-index:9;background:rgba(23,23,24,.95);color:#efeee9;border-bottom:1px solid #ffffff15;backdrop-filter:blur(14px)}.nav,.brand,nav,.downloads,.button,.windowbar,.appname,.toolbar,.tourbar,.panehead,.byline,.wide-intro,footer,.clip-nav,.mark-actions,.segments,.index-menu,dialog form,.tracks{display:flex;align-items:center}.nav{height:66px;gap:30px}.brand{gap:9px;font-weight:740;font-size:19px;letter-spacing:-.055em}.brand img{border-radius:7px}.nav nav{margin-left:auto;gap:26px}.nav nav a,.locale{font-size:14px;font-weight:590}.nav nav a{color:#cecdcb}.nav nav a:hover,.hero-link:hover{color:white}.locale{border:1px solid #5a5756;border-radius:20px;color:#eee;padding:5px 13px}.dark{background:#171718;color:#f4f2ed}
+.hero{overflow:hidden;background:radial-gradient(ellipse at 72% 44%,#2c2929 0%,#1b1b1d 41%,#171718 75%)}.hero-grid{display:grid;grid-template-columns:.84fr 1.16fr;align-items:center;min-height:clamp(555px,80svh,750px);padding-block:32px 45px}.pitch{position:relative;z-index:1;padding:12px 0}.pitch h1{font-size:clamp(56px,6.8vw,102px);line-height:1.04;letter-spacing:-.087em;font-weight:730;white-space:nowrap}.pitch h1 span{color:var(--copper)}.hero-line{font:italic clamp(30px,3.35vw,53px)/1.15 var(--serif);color:#edcbb9;letter-spacing:-.045em;margin-top:10px}.lead{max-width:38ch;color:#c4c1bf;font-size:clamp(17px,1.35vw,20px);line-height:1.62;margin-top:25px}.downloads{gap:10px;flex-wrap:wrap;margin-top:30px}.button{justify-content:center;gap:9px;border-radius:9px;padding:12px 17px;font-weight:690;font-size:15px;min-height:45px}.primary{background:#f2ede3;color:#242120}.secondary{border:1px solid #655f5c;color:#e5e0da}.hero-link{display:inline-flex;align-items:center;gap:11px;color:#d1cac3;margin-top:32px;font-size:15px}.book-station{position:relative;align-self:center;min-width:0;isolation:isolate;transform:translateX(-1.5%)}.book-glow{position:absolute;inset:8% 5% 10%;background:radial-gradient(ellipse at 50% 54%,#98877927,transparent 68%);pointer-events:none;z-index:-1}#book{display:block;width:100%;height:clamp(340px,36vw,490px);cursor:default;touch-action:pan-y pinch-zoom}.tour-toggle svg{width:15px;fill:currentColor;stroke:none}.warm{background:var(--paper)}.chapter{padding:clamp(64px,8.5vw,128px) 0;scroll-margin-top:0;overflow:clip}
+.chapter-grid{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.34fr);align-items:center;gap:clamp(28px,6vw,92px)}h2{font-weight:600;font-size:clamp(40px,5.25vw,78px);line-height:1.01;letter-spacing:-.069em;text-wrap:balance}h2 em{font-family:var(--serif);font-weight:normal;color:#945537;letter-spacing:-.065em}.intro em{display:block}.intro p,.wide-intro p{font-size:clamp(16px,1.36vw,20px);line-height:1.65;color:var(--muted);max-width:43ch}.intro p{margin-top:21px}.intro .instruction{font-size:15px;border-left:2px solid #b77e5e;padding-left:13px;margin-top:25px}.wide-intro{align-items:flex-end;justify-content:space-between;gap:45px;margin-bottom:35px}.wide-intro h2{max-width:13ch}.wide-intro p{max-width:42ch}.slate{background:#242528;color:#f2eee7}.slate h2 em{color:#dfb59c}.slate .wide-intro p{color:#c4c3c3}.slate .window{box-shadow:0 26px 62px #0004}.scene{position:relative;min-width:0}.window{position:relative;isolation:isolate;background:#fffefa;color:var(--ink);overflow:hidden;border:1px solid #bfbab0;border-radius:14px;box-shadow:0 20px 45px -30px #42352160,0 4px 14px -10px #45382948}
+.windowbar{gap:14px;justify-content:space-between;background:#e8e5de;padding:13px 20px;color:#585550;border-bottom:1px solid #d7d1c7;font-size:14px;min-height:52px}.appname{gap:9px;font-weight:740;color:#35322e}.zmark,.lens-mark{font-family:Georgia,serif;font-size:20px;line-height:1;font-style:normal;color:#a34634}.lens-mark{border:1px solid #576c83;padding:2px 5px;border-radius:4px;color:#455a6e;font-style:italic;font-size:17px}.toolbar{justify-content:space-between;gap:8px;padding:11px 18px;background:#f6f4ef;border-bottom:1px solid #dedad3;flex-wrap:wrap}.segments{gap:3px;border:1px solid #d5d0c6;padding:3px;border-radius:8px;background:#eae7df;width:fit-content;max-width:100%;flex-wrap:wrap}.segments button,.control,.plain,.source-btn,.mark-actions button,.clip-nav button,dialog button{font-size:14px;font-weight:620;min-height:34px;padding:6px 10px;border-radius:5px}.segments button[aria-pressed=true]{background:#fffdfa;color:#292521;box-shadow:0 1px 4px #38312529}.segments button:hover,.plain:hover{background:#fff8}.control,.mark-actions button,.source-btn{border:1px solid #c8bfb0;background:#fffdf7}.plain{color:#79503c;text-decoration:underline;text-underline-offset:3px}.paper{padding:clamp(20px,3.3vw,46px);background:#fffdf6}.byline{justify-content:space-between;gap:10px;font-weight:630;font-size:14px;color:#656158;border-bottom:1px solid #d9d2c4;padding-bottom:10px;margin-bottom:18px}.paper h3,.scroll-paper h3{font:normal clamp(28px,2.6vw,43px)/1.12 var(--serif);letter-spacing:-.045em;margin-bottom:18px;text-wrap:balance}.paper p,.scroll-paper p,.quote{font:normal clamp(17px,1.35vw,20px)/1.6 var(--serif)}.paper p+p,.scroll-paper p+p{margin-top:11px}.pdf-content{min-height:300px}.paper .pair-line+ .pair-line{margin-top:12px}.pair-line span[lang]{display:block}.pair-line span[lang]+span[lang]{color:#70645b;border-left:2px solid #d9b6a0;padding-left:10px;margin-top:4px}.term{font:inherit;padding:0;border-bottom:1px dashed #956445;color:#69452d}.term[aria-pressed=true]{background:#f6dfbb;border-color:#966b49}.result{padding:12px 20px;border-top:1px solid #d7c9b5;background:#f2e8d8;font-size:15px}.tourbar{margin-top:13px;gap:12px;color:inherit;min-height:37px}.tour-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;border:1px solid #b9b2a8;padding:4px 11px;border-radius:20px;white-space:nowrap;font-size:14px;font-weight:680}.tour-step{font-size:14px;color:#55534e}.tracks{margin-left:auto;gap:4px}.tracks button{width:20px;height:32px;position:relative;padding:0;color:#79736a}.tracks button::after{content:"";position:absolute;inset:14px 1px;background:currentColor;opacity:.26;border-radius:3px}.tracks button[aria-current=true]::after{opacity:1;background:#a16543}.slate .tour-step,.slate .tourbar{color:#d6cfc7}.slate .tracks button{color:#dfc9b4}.slate .tracks button[aria-current=true]::after{background:#e8b99e}.slate .tour-toggle{border-color:#716c67}
+.demo-pointer{position:absolute;top:0;left:0;width:23px;height:29px;z-index:3;color:#2e2827;pointer-events:none;filter:drop-shadow(0 2px 3px #0003);transition:transform .48s cubic-bezier(.2,.75,.2,1),opacity .2s;opacity:0}.demo-pointer path{fill:#f2ccae;stroke:currentColor;stroke-width:1.6}.demo-pointer.show{opacity:1}.acted{outline:2px solid #b98260;outline-offset:2px}
+.panes,.desk{display:grid;grid-template-columns:1fr 1fr}.panes>div,.desk>*{min-width:0}.panes>div+div{border-left:1px solid #d3cfc5}.panehead{justify-content:space-between;padding:10px 22px;border-bottom:1px solid #dfdad1;background:#fbf9f3;font-size:14px}.panehead span{color:#736c64}.scroll-paper{height:clamp(275px,29vw,368px);overflow:auto;position:relative;scrollbar-color:#b9b3a9 transparent;overscroll-behavior:contain;background:#fffdf6}.scroll-paper section{padding:24px clamp(16px,3.3vw,48px);min-height:100%}.scroll-paper section+section{border-top:1px solid #d9d2c4}.scroll-paper h3{font-size:clamp(24px,2.3vw,36px)}.scroll-paper .paper-ref{display:block;color:#796957;font:600 14px var(--sans);margin-bottom:8px}.scroll-paper img{height:142px;width:100%;object-fit:contain;background:white;margin-top:10px}.scroll-paper figcaption{font-size:15px;color:#534b41;margin-top:7px}.index-menu{gap:12px;background:#f0e8db;padding:10px 18px;flex-wrap:wrap}.index-menu strong{font-size:14px}.desk{grid-template-columns:1.35fr .75fr}.margin{background:#efebe2;border-left:1px solid #d9d2c4;padding:24px}.margin .segments{margin-bottom:20px}.mark-actions{margin-top:22px;flex-wrap:wrap;gap:7px}.mark-actions button{display:inline-flex;gap:6px;align-items:center}.mark-actions button[aria-pressed=true]{background:#f2dca1}.mark-line{display:block;text-align:start;font:normal 20px/1.55 var(--serif);border:0;border-inline-start:2px solid transparent;padding:7px 10px;margin-left:-11px;color:#3e3a34}.mark-line[aria-pressed=true]{border-color:#a76d50;background:#eee6dc}.mark-line.marked span{background:#f1d690;box-decoration-break:clone;-webkit-box-decoration-break:clone}.note-card{margin:10px 0;padding:9px 0 12px;border-bottom:1px solid #d5ccc0;overflow-wrap:anywhere}.note-card button{display:block;text-align:left;padding:0;color:#62503f;font:italic 17px/1.4 var(--serif)}.note-card p,.margin p{font-size:15px;line-height:1.5}.note-card p,.note-card .plain,.ask-result p{margin-top:7px}.margin textarea{width:100%;resize:vertical;min-height:72px;background:#fffdf7;border:1px solid #b5a893;border-radius:5px;padding:8px}.margin label{display:block;font-size:14px;font-weight:650;margin:10px 0 4px}.ask-result{margin-top:14px;border-top:1px solid #c4b8ac;padding-top:12px}.lens-band{background:#e4e6e5}.lens-band h2 em{color:#4f6276}.ink{background:#282e32;color:white;width:fit-content;margin-top:23px}.lens-window{border-color:#b4bdc0}.lens-window .windowbar{background:#dce2e5}.lens-page{background:#f7fafb}.lens-page .byline{border-color:#c9d3d7;color:#51616f}.source-btn{margin:12px 0 4px;background:#e8eef2;border-color:#bdcbd1;color:#32495c}.lens-page #evidence{margin:7px 0;padding:9px 12px;border-left:2px solid #617888;background:#e9eef1}.lens-page #evidence p{font-size:16px}.lens-page #evidence small{font-size:14px}.figure-open{position:relative;display:block;width:100%;margin-top:16px;border:1px solid #d6dce0;border-radius:6px;background:#fff;padding:8px;cursor:zoom-in}.figure-open img{display:block;width:100%;height:165px;object-fit:contain}.figure-open span{position:absolute;bottom:8px;right:10px;background:#edf0f2;border-radius:5px;padding:0 6px;font-size:22px}
+.web-paper{min-height:240px}.web-paper p[lang=zh]{color:#755842;border-left:2px solid #cbad95;padding-left:10px}.tail{padding:35px 0 20px}.record{border-block:1px solid #585653}.record summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:21px 0;font-size:clamp(20px,2vw,30px);font-weight:570;letter-spacing:-.035em}.record summary::-webkit-details-marker{display:none}.record[open] summary>span:last-child{transform:rotate(45deg)}.clip-nav{gap:9px;flex-wrap:wrap;margin:0 0 12px}.clip-nav button{border:1px solid #706b65}.clip-nav button[aria-pressed=true]{background:#efe7da;color:#272525}.record video{display:block;width:100%;max-height:640px;background:#111;margin-bottom:24px}footer{gap:24px;flex-wrap:wrap;padding:28px 0 15px;font-size:14px;color:#d5d0c8}footer .brand{margin-right:auto}dialog{padding:16px;width:min(90vw,800px);border:0;border-radius:12px;color:#232323}dialog::backdrop{background:#111b;backdrop-filter:blur(5px)}dialog form{justify-content:space-between;gap:16px}dialog img{width:100%;height:min(67vh,740px);object-fit:contain;margin:8px 0}dialog p{font-size:14px}dialog p a{text-decoration:underline}
+:lang(zh-CN) h2,:lang(zh-CN) h2 em{letter-spacing:-.055em;line-height:1.17}:lang(zh-CN) .hero-line{font-style:normal}button:hover:not(:disabled).control,.mark-actions button:hover,.source-btn:hover{border-color:#947862}.tour-toggle:hover{background:#9889791a}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.button,button{transition:background-color .18s,box-shadow .18s,transform .18s}.button:active,button:active:not(.mark-line):not(.term){transform:translateY(1px)}.button:hover{box-shadow:0 3px 16px #86746539}.chapter .intro,.chapter .wide-intro,.chapter .scene{transition:opacity .65s ease,translate .65s cubic-bezier(.2,.72,.2,1)}.chapter .away:not(:focus-within){opacity:.13;translate:0 13px}.spot-source{animation:spot 1.3s ease}@keyframes spot{0%,40%{background:#f2d8ab}100%{background:transparent}}}
+@media(max-width:940px){.hero-grid{grid-template-columns:.93fr 1.07fr}.chapter-grid{grid-template-columns:.75fr 1.25fr;gap:26px}.wide-intro{gap:24px}.wide-intro p{max-width:39ch}.margin{padding:16px}.nav nav{gap:17px}.paper{padding:24px}.tracks button{width:15px}}
+@media(max-width:730px){.wrap{width:calc(100% - 36px)}.nav{height:57px;gap:13px}.nav nav{gap:12px}.nav nav a{font-size:13px}.nav nav a:nth-child(2){display:none}.brand{font-size:17px}.hero-grid{grid-template-columns:1fr;padding:42px 0 24px;min-height:0}.pitch{padding:0}.pitch h1{font-size:clamp(54px,12vw,83px)}.hero-line{font-size:clamp(31px,7.3vw,43px);margin-top:4px}.lead{margin-top:16px;max-width:44ch}.downloads{margin-top:20px}.hero-link{margin-top:18px}.book-station{width:min(100%,540px);margin:auto;transform:none}#book{height:clamp(228px,62vw,326px)}.chapter{padding:54px 0}.chapter-grid,.wide-intro{display:grid;grid-template-columns:1fr;gap:24px}.wide-intro{margin-bottom:23px}.wide-intro h2,.intro h2{max-width:18ch}.intro em{display:inline}.intro p,.wide-intro p{max-width:56ch;margin-top:12px}.wide-intro{gap:0}.intro .instruction{margin-top:12px}.paper{padding:21px}.desk{grid-template-columns:1fr}.margin{border-left:0;border-top:1px solid #d9d2c4}.margin .segments{margin-bottom:7px}.scroll-paper{height:272px}.scroll-paper section{padding:15px 11px}.scroll-paper p{font-size:16px}.scroll-paper h3{font-size:23px}.panehead{padding:8px 11px}.toolbar,.windowbar{padding:10px 12px}.tourbar{gap:7px;flex-wrap:wrap}.tour-step{flex:1}.tracks button{width:15px}.mark-line{font-size:18px}.lens-page .figure-open img{height:150px}.byline{margin-bottom:14px}.web-paper{min-height:185px}footer{gap:14px}.ink{margin-top:15px}.pdf-content{min-height:260px}}
+@media(max-width:420px){.nav nav a:first-child{display:none}.nav{gap:12px}.nav nav{margin-left:auto}.downloads{gap:7px}.button{font-size:14px;padding:10px 12px}.tracks{display:none}.slate .wrap{width:calc(100% - 26px)}.segments button,.control,.source-btn{padding:5px 7px}.windowbar,.toolbar{gap:6px}.paper h3{font-size:29px}.mark-actions button{font-size:13px}.scroll-paper section{padding:14px 9px}.scroll-paper h3{overflow-wrap:anywhere}.window{border-radius:10px}.tour-toggle{font-size:13px}.tour-step{font-size:13px}.index-menu{padding:8px;gap:6px}footer .brand{width:100%}}
+@media(prefers-reduced-motion:reduce){.demo-pointer{display:none}.chapter .away{opacity:1}}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pitch h1{letter-spacing:-.066em}.chapter-menu{display:none}
+.book-station::before{content:"";position:absolute;bottom:13%;left:15%;width:65%;height:10%;border-radius:50%;background:radial-gradient(ellipse,#07070894,transparent 70%);filter:blur(9px);z-index:-1}
+.book-glow{inset:5% 0% 11%;background:radial-gradient(ellipse,#a8a5a21d,transparent 67%)}
+@media (hover:none),(pointer:coarse){.tour-toggle,.segments button,.mark-actions button,.control,.locale{min-height:40px}.tour-toggle{padding-inline:13px}#book{cursor:default}}
+@media(max-width:730px){.nav nav{display:none}.chapter-menu{position:relative;display:block;margin-left:auto}.chapter-menu summary{cursor:pointer;list-style:none;padding:9px 5px;font-size:14px}.chapter-menu summary::-webkit-details-marker{display:none}.chapter-menu div{position:absolute;top:100%;right:0;display:grid;width:max-content;min-width:175px;padding:7px;background:#282829;border:1px solid #575455;border-radius:9px;box-shadow:0 9px 20px #0004}.chapter-menu a{padding:9px 12px;font-size:15px}.book-glow{inset:0 0 10%}.nav .locale{min-height:36px}.pitch h1{letter-spacing:-.061em}}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){.chapter .scene,.chapter .wide-intro,.chapter .intro,.hero .pitch,.book-station{animation:chapter-fade linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+ @keyframes chapter-fade{0%,100%{opacity:.22}12%,86%{opacity:1}}.chapter :is(.scene,.wide-intro,.intro):focus-within{opacity:1;animation:none}}
+}
+.mode-guide{margin-top:26px;border-top:1px solid #d3cabc}.mode-guide>div{border-bottom:1px solid #d3cabc}.mode-guide button{width:100%;padding:11px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-size:clamp(17px,1.45vw,22px);font-weight:630;letter-spacing:-.03em}.mode-guide button i{font:normal 16px var(--sans);opacity:0}.mode-guide button[aria-expanded=true]{color:#8b4b31}.mode-guide button[aria-expanded=true] i{opacity:1}.guide-body{display:grid;grid-template-rows:1fr;opacity:1}.guide-body[inert]{grid-template-rows:0fr;opacity:0}.guide-body p{overflow:hidden;min-height:0;margin:0;font-size:16px;line-height:1.55}.guide-body p::after{content:"";display:block;height:13px}
+.segments.tracked{position:relative;isolation:isolate}.segments.tracked::before{content:"";z-index:-1;position:absolute;top:0;left:0;width:var(--choice-w);height:var(--choice-h);border-radius:5px;transform:translate(var(--choice-x),var(--choice-y));background:#fffdf8;box-shadow:0 1px 4px #38312529;pointer-events:none}.segments.tracked button[aria-pressed=true]{background:transparent;box-shadow:none}
+@media(prefers-reduced-motion:no-preference){.guide-body{transition:grid-template-rows .32s cubic-bezier(.2,.7,.2,1),opacity .24s}.mode-guide button{transition:color .22s}.segments.tracked::before{transition:transform .25s cubic-bezier(.2,.8,.24,1),width .22s,height .22s}.index-menu:not([hidden]),#editor:not([hidden]),.note-card,.ask-result:not([hidden]){animation:paper-in .22s ease-out}@keyframes paper-in{from{opacity:.3;transform:translateY(-4px)}to{opacity:1;transform:none}}}
+@media(max-width:730px){.mode-guide{margin-top:17px}.mode-guide button{padding:8px 0}.guide-body p{margin:0;font-size:15px}}
+
+.chat-band{background:#e6e3dc}.chat-window .appname img{border-radius:5px}.chat-body{padding:clamp(15px,2.3vw,30px);background:#fcfaf5}.chat-body #conversation{height:clamp(215px,27vw,300px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:14px;align-items:flex-start;padding:2px 5px 8px}.chat-message{max-width:92%;font:17px/1.5 var(--sans)}.chat-message strong{display:block;font:650 14px var(--sans);margin-bottom:3px;color:#705440}.chat-message.user{align-self:flex-end;padding:7px 12px;background:#ede7dc;border-radius:12px 12px 3px 12px}.chat-prompts{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}.chat-prompts button{font-size:14px;border:1px solid #c7bfb1;border-radius:15px;padding:5px 10px;background:#fffdf9}.chat-body form{display:flex;gap:7px;align-items:center;padding:6px;border:1px solid #b8af9f;border-radius:10px;background:white}.chat-body input{min-width:0;flex:1;font:inherit;border:0;padding:6px;color:inherit;background:transparent}.chat-body form button{font-weight:650;font-size:14px;background:#37342f;color:white;border-radius:6px;padding:8px 12px}.chat-placeholder{margin:auto;font:italic clamp(21px,2vw,28px) var(--serif);color:#796f62}.lens-window.figure-detail .figure-open img{object-fit:cover;object-position:50% 25%}.lens-window.figure-detail .figure-open{outline:2px solid #778a96}
+@media(max-width:420px){.chat-message{font-size:16px}.chat-body #conversation{height:245px}.chat-body form button{min-height:40px}}
+
+/* The current PDF and its conversation share a tab. */
+#ask .wide-intro h2{max-width:12ch}
+#ask .wide-intro p{max-width:46ch}
+.ask-filebar,.ask-tabs,.ask-pagebar,.ask-pagination,.assistant-head{display:flex;align-items:center}
+.ask-filebar{gap:22px;padding:0 20px;background:#e8e5de;border-bottom:1px solid #cdc7bc}
+.ask-tabs{align-self:stretch;gap:2px;min-width:0}
+.ask-tabs button{padding:12px 15px;border-bottom:3px solid transparent;font-size:15px;color:#625b52}
+.ask-tabs button[aria-selected=true]{color:#362a23;background:#f8f5ee;border-bottom-color:#986344;font-weight:700}
+.ask-workspace{display:grid;grid-template-columns:1.02fr 1fr;min-width:0}
+.ask-reader{min-width:0;background:#f7f4eb;padding:clamp(16px,2.2vw,29px)}
+.ask-pagebar,.assistant-head{justify-content:space-between;gap:10px}
+.ask-pagebar{font-size:14px;color:#61594d;min-height:32px}
+.ask-pagebar a:hover,.chat-citation:hover{text-decoration:underline}
+.ask-pagination{gap:6px;white-space:nowrap}
+.ask-pagination button{display:grid;place-items:center;width:32px;height:32px;border:1px solid #d1c8b8;border-radius:50%}
+.ask-pagination button:disabled{opacity:.32}
+.ask-pagination button[hidden]{display:none}
+.ask-sheet{padding:clamp(20px,2.6vw,36px) 0 9px}
+.ask-sheet h3{max-width:26ch;font:normal clamp(24px,2.25vw,37px)/1.08 var(--serif);letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+#ask-passages p{font:clamp(16px,1.28vw,19px)/1.55 var(--serif);padding:2px 0;margin:9px 0;color:#39352e;scroll-margin-block:84px 12px}
+#ask-passages :is(span,mark){border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#ask-passages mark{background:#f7df91;color:inherit}
+#ask-passages .located :is(mark,span){background:#fad773;outline:1px solid #b78938;outline-offset:2px}
+.ask-notes{margin:8px 0 0;padding:7px 0 7px 13px;border-left:3px solid #a57556;color:#514233;font:15px/1.45 var(--sans)}
+.ask-notes ul{margin:3px 0 0;padding:0;list-style:none;max-height:105px;overflow:auto;overflow-wrap:anywhere}
+.ask-notes li+li{margin-top:5px}
+#ask .chat-body{min-width:0;border-left:1px solid #d4cdbe;padding:clamp(15px,2.2vw,29px);display:flex;flex-direction:column}
+.assistant-head .control{font-size:13px}
+#ask-context{margin:7px 0 11px;padding-bottom:10px;border-bottom:1px solid #e0d9cc;color:#655a4c;font-size:14px}
+#ask .chat-body #conversation{height:clamp(208px,18vw,245px);gap:10px}
+#ask .chat-message{font-size:16px;overflow-wrap:anywhere}
+.chat-citation{margin-top:5px;font-size:13px;font-weight:700;padding:4px 8px;color:#78472c;background:#f0e7d9;border-radius:5px}
+#ask .chat-prompts{margin:12px 0 9px;gap:4px 6px}
+#ask .chat-prompts button{font-size:13px;line-height:1.25}
+#ask .chat-prompts button:hover{background:#efe9de;border-color:#ac9b84}
+#ask .chat-body form:focus-within{outline:2px solid #986344;outline-offset:1px}
+#ask-input:focus-visible{outline:none}
+#ask .chat-placeholder{text-align:center;max-width:23ch}
+@media(max-width:780px){
+ .ask-workspace{grid-template-columns:1fr}
+ #ask .chat-body{border:0;border-top:1px solid #d4cdbe}
+ .ask-reader{padding:12px 16px}.ask-sheet{padding:8px 0 0}
+ .ask-sheet h3{max-width:none;font-size:24px;margin:0 0 6px}
+ #ask-passages p{line-height:1.4;margin:6px 0;font-size:16px}
+ #ask .chat-body #conversation{height:174px}
+ #ask-context{margin:4px 0 8px;padding-bottom:6px}
+ #ask .chat-prompts button{padding:6px 8px}
+ .ask-filebar{padding:0 11px;gap:10px}.ask-tabs button{padding:11px 8px;font-size:14px}
+ #ask .tourbar{row-gap:6px}
+}
+@media(max-width:420px){
+ #ask .wrap{width:calc(100% - 24px)}
+ .ask-filebar{gap:6px}.ask-filebar .appname{font-size:14px;gap:4px}
+ .ask-tabs button{font-size:13px;padding-inline:6px}
+ #ask .chat-body{padding:12px}.ask-reader{padding:10px 13px}.ask-pagination{gap:4px}
+ #ask .chat-message{font-size:15px}#ask .chat-prompts button{font-size:13px}
+}
+
+</style></head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="top" id="top">
-  <div class="progress" aria-hidden="true"></div>
-  <div class="nav wrap">
-    <a class="brand" href="#top"><img src="assets/ask-for-gpt.png" width="36" height="36" alt="">Ask for GPT</a>
-    <nav aria-label="Main navigation">
-      <a href="#workflow">Workflow</a><a href="#zotero">Zotero</a><a href="#beyond">Integrations</a><a href="https://github.com/Woyekun-cell/Ask-for-GPT">GitHub <span aria-hidden="true">↗</span></a>
-    </nav>
-    <a class="nav-download" href="#download">Get the app <span aria-hidden="true">↗</span></a>
-  </div>
-</header>
-<main id="main">
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-layout">
-    <div class="screen-intro">
-      <h1 id="hero-title">Stay with<br>the paper.</h1>
-      <p class="lede">Translate PDFs with the layout intact, match phrases across languages, and ask about what you’re reading.</p>
-      <div class="actions">
-        <a class="button primary" href="https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.61/Ask-for-GPT-1.1.61-macOS-arm64.dmg">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 15v5h14v-5"/></svg>Download for macOS
-        </a>
-        <a class="text-link" href="#zotero">Explore Zotero <span aria-hidden="true">↓</span></a>
-      </div>
-    </div>
-    <figure class="film" id="demo-film" aria-label="Interactive preview of Ask for GPT on macOS">
-      <div class="film-screen">
-        <video id="hero-video" muted playsinline preload="none" poster="assets/zotero-workflow-poster.jpg" aria-label="Real screen recording of bilingual PDF reading, phrase alignment, Quick Translate, and Ask for GPT">
-          <source src="assets/zotero-workflow.mp4" type="video/mp4">
-        </video>
-      </div>
-      <div class="film-player">
-        <div class="film-scenes" role="group" aria-label="Jump to a demo chapter">
-          <button type="button" data-film-start="0" aria-pressed="true">Compare</button>
-          <button type="button" data-film-start="7.3" aria-pressed="false">Annotate</button>
-          <button type="button" data-film-start="21.9" aria-pressed="false">Ask GPT</button>
-        </div>
-        <div class="film-actions">
-          <button type="button" id="film-toggle" class="film-icon" aria-label="Play demo" aria-controls="hero-video" disabled>
-            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="film-play" d="M7 4.5v11l8-5.5z"/><path class="film-pause" d="M6 5h3v10H6zm5 0h3v10h-3z"/></svg>
-          </button>
-          <a class="film-icon" href="assets/zotero-workflow.mp4" target="_blank" rel="noopener" aria-label="Open full-size video" title="Open full-size video">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/></svg>
-          </a>
-        </div>
-        <progress id="film-progress" aria-label="Demo playback progress" max="1" value="0"></progress>
-      </div>
-    </figure>
-  </div>
-</section>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 5-1 12-12-4-4L5 15l-1 5ZM13 7l4 4M3 22h17"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14v14l-4 4H5zM9 8h6m-6 4h6m0 9v-4h4"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4z"/></symbol>
+</defs></svg>
+<a class="skip" href="#product"><span data-zh="跳到正文">Skip to content</span></a>
+<header class="mast"><div class="wrap nav"><a class="brand" href="#product"><img src="assets/ask-for-gpt.png" alt="" width="29" height="29">Ask for GPT</a>
+<nav aria-label="Navigation" data-aria-zh="导航"><a href="#features"><span data-zh="阅读模式">Reading modes</span></a><a href="#ask">Ask GPT</a><a href="#lab"><span data-zh="笔记">Notebook</span></a><a href="#html-feature">PaperLens</a></nav>
+<details class="chapter-menu"><summary><span data-zh="目录">Explore</span> ⌄</summary><div><a href="#features"><span data-zh="页内对照">Bilingual reading</span></a><a href="#compare"><span data-zh="双栏阅读">Side by side</span></a><a href="#ask">Ask GPT</a><a href="#lab"><span data-zh="批注与笔记">Notebook</span></a><a href="#html-feature">PaperLens</a><a href="#web-feature">Chrome</a></div></details><button id="locale" class="locale" lang="zh-CN">中文</button></div></header>
+<main>
+<section class="hero dark" id="product"><div class="wrap hero-grid">
+<div class="pitch"><h1>Ask for GPT<span>.</span></h1><p class="hero-line"><span data-zh="沿着原文，读深一步。">Stay with the paper.</span></p>
+<p class="lead"><span data-zh="在 Zotero 和 Chrome 里对照读论文，针对选段提问，把原文证据和自己的笔记放在一起。">Read a paper in two languages, question a passage and keep the evidence beside your notes. For Zotero and Chrome.</span></p>
+<div class="downloads"><a class="button primary" href="https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.2.7/Ask-for-GPT-1.2.7-macOS-arm64.dmg"><svg><use href="#i-down"/></svg><span data-zh="下载 Mac 版">Get for Mac</span></a><a class="button secondary" href="https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.38/Ask-for-GPT-0.1.0-preview.1-Windows-x64-Setup.exe"><span data-zh="Windows 预览版">Windows preview</span><span aria-hidden="true">↗</span></a></div>
+<a class="hero-link" href="#features"><span data-zh="试用阅读器">Try the reader</span> <span aria-hidden="true">↓</span></a></div>
+<div class="book-station"><div class="book-glow"></div><canvas id="book" tabindex="0" aria-keyshortcuts="Space ArrowLeft ArrowRight" aria-label="Automatically turning book. Brush sideways or use the left and right arrow keys to turn the pages. Press Space to pause or resume." data-aria-zh="自动翻页的立体书。轻轻横扫或按左右方向键拨动书页，空格键暂停或继续。"></canvas>
+</div>
+</div></section>
+<section class="chapter warm" id="features"><div class="wrap chapter-grid">
+<header class="intro"><h2><span data-zh="在两种语言间">Read between</span> <em><span data-zh="逐句对读。">languages.</span></em></h2>
+<div class="mode-guide" role="group" aria-label="Reading mode walkthrough" data-aria-zh="阅读模式演示">
+<div><button data-guide="en" aria-controls="guide-en" aria-expanded="true"><span data-zh="读原文">Read the original</span> <i aria-hidden="true">↗</i></button><div id="guide-en" class="guide-body"><p><span data-zh="点一下原文中带下划线的术语，在这段话旁查看释义。">Select an underlined term in the paper to see its meaning in context.</span></p></div></div>
+<div><button data-guide="zh" aria-controls="guide-zh" aria-expanded="false"><span data-zh="读整页译文">Read the translation</span> <i aria-hidden="true">↗</i></button><div id="guide-zh" class="guide-body" inert><p><span data-zh="连续阅读整页中文译文，随时切回原文核对措辞。">Read the whole page in Chinese. Switch back at any point to check the wording.</span></p></div></div>
+<div><button data-guide="dual" aria-controls="guide-dual" aria-expanded="false"><span data-zh="逐段对照">Compare passage by passage</span> <i aria-hidden="true">↗</i></button><div id="guide-dual" class="guide-body" inert><p><span data-zh="每段译文紧跟对应原文。交换上下顺序，就能先读中文，再看英文。">Place each translation directly below its source. Swap the order to read Chinese first.</span></p></div></div>
+</div></header>
+<div class="scene" data-scene="inline"><div class="window"><div class="windowbar"><span class="appname"><i class="zmark">Z</i>Zotero</span><span>DanioTalk.pdf</span></div>
+<div class="toolbar"><div class="segments" aria-label="PDF view" data-aria-zh="PDF 视图" role="group"><button data-mode="en"><span data-zh="原文">Original</span></button><button data-mode="zh"><span data-zh="译文">Translation</span></button><button data-mode="dual"><span data-zh="页内对照">Interleaved</span></button></div><button id="order" class="plain" hidden></button></div>
+<div class="paper pdf-content" id="inline-paper"><div class="byline">Chodkowski et al. <span>iScience · 2023</span></div><h3 id="inline-title"></h3><div id="passages"></div></div><div id="definition" class="result" hidden role="status"></div>
+</div><div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div>
+</div></section>
+<section class="chapter slate" id="compare"><div class="wrap"><header class="wide-intro"><h2><span data-zh="让图与论点">Keep the figure</span> <em><span data-zh="并排。">in view.</span></em></h2><p><span data-zh="把原文和译文并排打开。联动时两边一起滚动；也可以让一边留在结果段，另一边直接跳到图注。">Open the original and translation as two PDF panes. Link them to read together, or jump one pane to a figure caption while the other holds your place.</span></p></header>
+<div class="scene" data-scene="split"><div class="window split-window"><div class="windowbar"><span class="appname"><i class="zmark">Z</i><span data-zh="双栏阅读器">Side-by-side reader</span></span><span>DanioTalk.pdf</span></div>
+<div class="toolbar splitbar"><div class="segments" role="group" aria-label="Scrolling" data-aria-zh="滚动方式"><button data-sync="on"><span data-zh="联动">Linked</span></button><button data-sync="off"><span data-zh="独立">Independent</span></button></div><button class="control" id="figure-index" aria-expanded="false"><span data-zh="图表索引">Figure index</span> <span aria-hidden="true">⌄</span></button></div>
+<div id="index-menu" class="index-menu" hidden><strong><span data-zh="定位到">Open figure in</span></strong><div class="segments"><button data-side="0"><span data-zh="左栏">Left pane</span></button><button data-side="1"><span data-zh="右栏">Right pane</span></button></div><button class="control" id="go-caption"><span data-zh="图 1 · 细胞定位">Fig. 1 · Cellular localization</span> <span>↗</span></button></div>
+<div class="panes"><div><div class="panehead"><b><span data-zh="原文">Original</span></b><span>EN</span></div><div tabindex="0" class="scroll-paper" id="left-pane" aria-label="Original PDF" data-aria-zh="原文窗格"></div></div><div><div class="panehead"><b><span data-zh="译文">Translation</span></b><span>简中</span></div><div tabindex="0" class="scroll-paper" id="right-pane" aria-label="Translated PDF" data-aria-zh="译文窗格"></div></div></div><div class="result" id="aligned" role="status" hidden></div>
+</div><div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div></div></section>
+<section class="chapter chat-band" id="ask"><div class="wrap">
+<header class="wide-intro"><h2><span data-zh="问 Ask GPT，">Ask GPT</span> <em><span data-zh="边读边聊。">as you read.</span></em></h2>
+<p><span data-zh="Ask GPT 会自动读取你正在看的 PDF 页面。每篇论文都有独立对话，切回来就能接着问。告诉它哪句要标黄、哪条回答要存成笔记，点回答里的出处就能回到原句。">Ask GPT reads the page you’re on. Each paper keeps its own conversation. Ask it to highlight a finding or save a note, then follow its citation back to the original sentence.</span></p></header>
+<div class="scene" data-scene="chat"><div class="window chat-window">
+<div class="ask-filebar"><span class="appname"><i class="zmark">Z</i>Zotero</span><div class="ask-tabs" role="tablist" aria-label="Open papers" data-aria-zh="已打开的论文">
+<button role="tab" id="file-danio" aria-selected="true" data-file="danio" aria-controls="paper-workspace">DanioTalk</button><button role="tab" id="file-pan" aria-selected="false" tabindex="-1" data-file="pan" aria-controls="paper-workspace">Human pangenome</button></div></div>
+<div id="paper-workspace" class="ask-workspace" role="tabpanel" aria-labelledby="file-danio">
+<article class="ask-reader" aria-label="Original PDF excerpt" data-aria-zh="PDF 原文节选">
+<div class="ask-pagebar"><a id="ask-publication" target="_blank" rel="noopener"></a><div class="ask-pagination"><button id="ask-prev" aria-label="Previous excerpt" data-aria-zh="上一段节选"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="ask-page"></span><button id="ask-next" aria-label="Next excerpt" data-aria-zh="下一段节选"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div></div>
+<div class="ask-sheet"><h3 id="ask-paper-title" lang="en"></h3><div id="ask-passages" lang="en"></div></div>
+<div id="ask-notes" class="ask-notes" hidden><strong><span data-zh="本篇笔记">Paper notes</span></strong><ul></ul></div>
+</article>
+<div class="chat-body"><div class="assistant-head"><span class="appname"><img src="assets/ask-for-gpt.png" width="24" height="24" alt="">Ask GPT</span><button id="new-chat" class="control"><span data-zh="新对话">New chat</span></button></div>
+<div id="ask-context"></div><div id="conversation" role="group" aria-label="Conversation" data-aria-zh="对话"></div>
+<div id="chat-prompts" class="chat-prompts" role="group" aria-label="Try a request" data-aria-zh="试试这些指令"><button data-prompt="ask"></button><button data-prompt="follow"></button><button data-prompt="mark"></button><button data-prompt="note"></button></div>
+<form id="ask-form"><label class="sr" for="ask-input"><span data-zh="向 Ask GPT 提问">Message Ask GPT</span></label><input type="text" id="ask-input" maxlength="600" autocomplete="off"><button id="send-chat" type="submit"><span data-zh="发送">Send</span> ↑</button></form><span id="ask-announcement" class="sr" role="status"></span>
+</div></div></div>
+<div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><button id="my-chat" class="control" hidden><span data-zh="我的对话">My conversation</span></button><div class="tracks"></div></div></div></div></section>
+<section class="chapter warm" id="lab"><div class="wrap"><header class="wide-intro"><h2><span data-zh="把想法留在">Leave a note</span> <em><span data-zh="原句旁。">in the margin.</span></em></h2><p><span data-zh="选中一句话，点一下高亮，再加批注。把摘录存进笔记，或就这一段提问，从回答点回原句。">Select a sentence, highlight it and attach a comment. Add the excerpt to your notebook, or ask about the passage and follow the answer back to its source.</span></p></header>
+<div class="scene" data-scene="mark"><div class="window"><div class="windowbar"><span class="appname"><i class="zmark">Z</i><span data-zh="标注工作台">Annotation desk</span></span><span>DanioTalk.pdf</span></div><div class="desk">
+<article class="mark-paper paper"><div class="byline">DanioTalk <span>iScience · 2023</span></div><h3><span data-zh="这份图谱能告诉我们什么">What the atlas tells us</span></h3><div id="selectable"></div>
+<div class="mark-actions"><button data-action="highlight"><svg><use href="#i-pen"/></svg><span data-zh="高亮">Highlight</span></button><button data-action="comment"><svg><use href="#i-chat"/></svg><span data-zh="批注">Comment</span></button><button data-action="note"><svg><use href="#i-note"/></svg><span data-zh="加入笔记">Add to notebook</span></button><button data-action="ask"><span data-zh="选段提问">Ask GPT</span> ↗</button></div></article>
+<aside class="margin"><div class="segments" role="group" aria-label="Notes panel" data-aria-zh="笔记面板"><button data-tab="margin"><span data-zh="批注">Margin</span></button><button data-tab="notes"><span data-zh="笔记本">Notebook</span></button></div><div id="annotations"></div>
+<form id="editor" hidden><label for="comment-input"><span data-zh="你的批注">Your comment</span></label><textarea id="comment-input" rows="3" maxlength="1500"></textarea><div><button class="control" type="submit"><span data-zh="保存批注">Save comment</span></button><button id="cancel-edit" type="button" class="plain"><span data-zh="取消">Cancel</span></button></div></form>
+<div class="ask-result" id="ask-result" hidden><strong><span data-zh="示例回答">Example answer</span></strong><p id="ask-text"></p><button id="return-source" class="plain"><span data-zh="定位原句">Go to source</span> ↗</button></div>
+</aside></div></div><div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div></div></section>
+<section class="chapter lens-band" id="html-feature"><div class="wrap chapter-grid"><header class="intro"><h2><span data-zh="用 PaperLens">Read the paper</span> <em><span data-zh="读整篇。">with PaperLens.</span></em></h2>
+<p><span data-zh="在 Zotero 的 Ask GPT 菜单选择「生成 HTML 版本」。集成的 PaperLens 技能调用你选定的模型，生成含章节目录、论文原图和原句出处的双语导读。">In Zotero, open Ask GPT and choose Generate HTML Version. The integrated PaperLens skill uses your selected model to build a bilingual reading guide with a section outline, original figures and source passages.</span></p>
+<p><span data-zh="生成的 HTML 随论文保存，可以离线打开。在这里试读原图和证据，再打开完整的 DanioTalk 精读。">The HTML stays with the paper and opens offline. Try the figure and its evidence here, then open the complete DanioTalk guide.</span></p>
+<a class="button ink sample-link" href="paper-sample.html" target="_blank" rel="noopener"><span data-zh="打开完整 HTML 精读">Open full HTML reader</span> ↗</a></header>
+<div class="scene" data-scene="lens"><div class="window lens-window"><div class="windowbar"><span class="appname"><i class="lens-mark">P</i>PaperLens</span><span>DanioTalk.html</span></div>
+<div class="toolbar"><div class="segments" role="group" aria-label="Guide language" data-aria-zh="导读语言"><button data-lens="en">English</button><button data-lens="zh">中文</button><button data-lens="both"><span data-zh="对照">Parallel</span></button></div></div>
+<article class="paper lens-page"><div class="byline">DanioTalk <span>Fig. 1</span></div><h3 id="lens-heading"></h3><div id="lens-copy"></div><button id="show-evidence" class="source-btn" aria-expanded="false"></button><div id="evidence" hidden></div>
+<button class="figure-open" id="zoom"><img src="assets/daniotalk-figure1.webp" alt="Figure 1 from DanioTalk" width="1138" height="1060" loading="lazy"><span aria-hidden="true">⤢</span></button></article></div>
+<div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div></div></section>
+<section class="chapter warm" id="web-feature"><div class="wrap chapter-grid"><header class="intro"><h2><span data-zh="网页也能">Take it to</span> <em><span data-zh="原地对读。">the web.</span></em></h2><p><span data-zh="点一下 Chrome 扩展，让译文出现在对应原段下方；再点一次恢复原文。">Click the Chrome extension to place a translation under each paragraph. Click again to return to the original page.</span></p></header>
+<div class="scene" data-scene="web"><div class="window"><div class="windowbar"><span class="appname">Chrome</span><button class="control" id="web-toggle" aria-pressed="false"></button></div><article class="paper web-paper"><div class="byline">DanioTalk</div><h3 lang="en">A zebrafish atlas</h3><div id="web-copy"></div></article></div><div class="tourbar"><button class="tour-toggle"></button><span class="tour-step"></span><div class="tracks"></div></div></div></div></section>
+<section class="tail dark"><div class="wrap"><details class="record" id="film" open><summary><span data-zh="Zotero 实机演示">Zotero in action</span> <span>＋</span></summary><div class="clip-nav"><button data-at="0"><span data-zh="双语对读">Compare</span></button><button data-at="7.3"><span data-zh="选词标注">Annotate</span></button><button data-at="21.9"><span data-zh="选段提问">Ask GPT</span></button></div><video id="recording" controls loop muted preload="none" playsinline poster="assets/zotero-workflow-poster.webp" src="assets/zotero-workflow.mp4"></video></details>
+<footer><a class="brand" href="#product"><img src="assets/ask-for-gpt.png" alt="" width="27" height="27">Ask for GPT</a><a id="install" href="https://github.com/Woyekun-cell/Ask-for-GPT"><span data-zh="安装指南">Installation</span> ↗</a><a href="https://github.com/Woyekun-cell/Ask-for-GPT/releases"><span data-zh="发行记录">Releases</span> ↗</a></footer></div></section>
+</main><dialog id="figure-dialog"><form method="dialog"><strong>DanioTalk · Fig. 1</strong><button><span data-zh="关闭">Close</span> ×</button></form><img src="assets/daniotalk-figure1.webp" alt="DanioTalk Figure 1, cellular localization of the zebrafish reference proteome"><p>Chodkowski, Zielezinski &amp; Anbalagan · <a href="https://doi.org/10.1016/j.isci.2023.107309">iScience (2023) ↗</a> · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a></p></dialog>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const all = (selector, root=document) => [...root.querySelectorAll(selector)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function save(key,value) { try { localStorage.setItem(key,value); return true; } catch { return false; } }
+let locale = new URLSearchParams(location.search).get('lang') || read('ask-showcase-language') || 'en';
+locale = locale === 'zh' ? 'zh' : 'en';
+const t = (en,zh) => locale === 'zh' ? zh : en;
+const node = (tag,txt,cls) => {const el=document.createElement(tag); if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
+const original = new Map(all('[data-zh]').map(el=>[el,el.textContent]));
+const aria = new Map(all('[data-aria-zh]').map(el=>[el,el.getAttribute('aria-label')]));
+function pressed(selector,value,attr) {all(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function fade(el) {if(!reduce.matches){el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:.57,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:245,easing:'ease-out'});}}
+function controlIcon(playing) {return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+(playing?'M5 4h3v12H5zm7 0h3v12h-3z':'M5 3.5v13l11-6.5z')+'"/></svg>';}
+const lines=[
+  ['The zebrafish atlas brings together evidence for signaling between cells.','这份斑马鱼图谱汇集了有关细胞间信号传递的证据。'],
+  ['A ligand can bind to a receptor and trigger a response in a receiving cell.','配体可以与受体结合，使接收信号的细胞产生响应。'],
+  ['The atlas records candidate pairs and the evidence behind them.','图谱记录了候选配对，以及支持这些配对的证据。']
+];
+const terms=[['signaling','信号传递','Communication through molecular signals.','细胞通过分子传递信息。'],['ligand','配体','A molecule that binds to a receptor.','与受体结合的分子。'],['candidate pairs','候选配对','Pairs prioritized for further study.','有待进一步研究的配对。']];
+let mode='en', reverse=false, term=null;
+function selectTerm(i) {
+  term=i;all('[data-term]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.term===i)));
+  $('definition').hidden=false;$('definition').replaceChildren(node('strong',terms[i][0]+' · '+terms[i][1]),document.createTextNode('　'+t(terms[i][2],terms[i][3])));fade($('definition'));
+}
+function languageLine(pair,lang,i,withTerm){
+  const line=node('span');line.lang=lang;
+  const k=lang==='en'?0:1, str=pair[k];
+  if(withTerm){
+    const key=terms[i][k],at=str.indexOf(key);
+    if(at>=0){const btn=node('button',key,'term');btn.dataset.term=i;btn.onclick=()=>selectTerm(i);
+      line.append(str.slice(0,at),btn,str.slice(at+key.length));return line;}
+  }
+  line.textContent=str;return line;
+}
+function drawInline(){
+ all('[data-guide]').forEach(b=>{const active=b.dataset.guide===mode;b.setAttribute('aria-expanded',String(active));b.nextElementSibling.inert=!active;});
+  pressed('[data-mode]',mode,'mode');$('order').hidden=mode!=='dual';$('order').textContent=reverse?t('English first ↑','英文在上 ↑'):t('Chinese first ↑','中文在上 ↑');
+  $('inline-title').textContent=mode==='zh'||(mode==='dual'&&reverse)?'斑马鱼细胞间的通讯':'How zebrafish cells communicate';
+  $('inline-title').lang=mode==='zh'||(mode==='dual'&&reverse)?'zh':'en';
+  const langs=mode==='dual'?(reverse?['zh','en']:['en','zh']):[mode];
+  $('passages').replaceChildren(...lines.map((pair,i)=>{const p=node('p',undefined,'pair-line');langs.forEach(lang=>p.append(languageLine(pair,lang,i,true)));return p;}));
+  $('definition').hidden=term===null;if(term!==null)selectTerm(term);fade($('passages'));
+}
+all('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;term=null;drawInline();});
+$('order').onclick=()=>{reverse=!reverse;drawInline();};
+const panels=[$('left-pane'),$('right-pane')];
+const paneSections=[
+ ['Cellular communication','细胞通讯',lines[0][0],lines[0][1]],
+ ['Identifying candidate ligands','识别候选配体','The authors combined predicted protein locations with existing annotations to identify possible ligands and membrane receptors.','研究者将预测的蛋白定位与已有注释结合，识别潜在的配体和膜受体。'],
+ ['Fig. 1 · Cellular localization','图 1 · 细胞定位','Panels B and B′ distinguish protein counts from the number of genes encoding those proteins.','B 和 B′ 分别统计蛋白数量与编码这些蛋白的基因数量。']
+];
+let linked=true,side=1,activePane=0,pairTerm=null;
+function showMatch(i){
+ pairTerm=i;all('[data-match]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.match===i)));
+ $('aligned').hidden=false;$('aligned').textContent=terms[i][0]+'　↔　'+terms[i][1];fade($('aligned'));
+}
+function splitLine(pair,k,i){
+ const p=node('p'),str=pair[k],term=terms[i][k],at=str.indexOf(term);
+ if(at<0){p.textContent=str;return p;}
+ const b=node('button',term,'term');b.dataset.match=i;b.onclick=()=>showMatch(i);p.append(str.slice(0,at),b,str.slice(at+term.length));return p;
+}
+panels.forEach((pane,k)=>{
+ pane.lang=k?'zh':'en';
+ paneSections.forEach((item,i)=>{
+   const sec=node('section'), title=node('h3',item[k]);sec.append(node('span',i===2?'Fig. 1':'DanioTalk','paper-ref'),title);
+   if(i===2){const f=node('figure'),img=node('img');img.src='assets/daniotalk-figure1.webp';img.alt=k?'图 1 · 斑马鱼蛋白的细胞定位':'Figure 1 · Zebrafish protein localization';img.loading='lazy';f.append(img,node('figcaption',item[k+2]));sec.append(f);}
+   else if(i===0){sec.append(splitLine(lines[0],k,0),splitLine(lines[2],k,2));}else{sec.append(node('p',item[k+2]),splitLine(lines[1],k,1));}pane.append(sec);
+ });
+ for(const ev of ['pointerdown','wheel','touchstart','keydown','focus'])pane.addEventListener(ev,()=>{activePane=k;},{passive:true});
+ pane.addEventListener('scroll',()=>{if(linked&&activePane===k)mirror(k);},{passive:true});
+});
+function mirror(k){const a=panels[k],b=panels[1-k],span=a.scrollHeight-a.clientHeight;const y=span?a.scrollTop/span*(b.scrollHeight-b.clientHeight):0;if(Math.abs(b.scrollTop-y)>1)b.scrollTop=y;}
+function sync(on){linked=on;pressed('[data-sync]',on?'on':'off','sync');if(on)mirror(activePane);}
+function jumpPane(k,i){const p=panels[k];activePane=k;p.scrollTop=p.children[i].offsetTop;const target=p.children[i];target.classList.remove('spot-source');void target.offsetWidth;target.classList.add('spot-source');}
+all('[data-sync]').forEach(b=>b.onclick=()=>sync(b.dataset.sync==='on'));
+const indexMenu=$('index-menu');
+function setIndex(open){indexMenu.hidden=!open;$('figure-index').setAttribute('aria-expanded',String(open));}
+$('figure-index').onclick=()=>setIndex(indexMenu.hidden);
+all('[data-side]').forEach(b=>b.onclick=()=>{side=+b.dataset.side;pressed('[data-side]',side,'side');});
+$('go-caption').onclick=()=>{sync(false);jumpPane(side,2);setIndex(false);};
+const statements=[
+ ['Protein location helped the authors identify potential ligands and membrane receptors.','研究者借助蛋白定位识别潜在的配体和膜受体。'],
+ ['The atlas combines zebrafish interaction records with pairs inferred from human data.','图谱整合了斑马鱼已有的相互作用记录，以及根据人类数据推断的配对。'],
+ ['A candidate interaction still needs evidence in the cell types being studied.','一个候选配对是否在所研究的细胞类型中起作用，还需要相应证据。']
+];
+const answers=[
+ ['Location narrows the list of proteins that could signal outside a cell or receive a signal at its surface.','定位信息能帮助缩小候选范围，找出可能在细胞外传递信号或在细胞表面接收信号的蛋白。'],
+ ['The atlas draws on two kinds of evidence. Check the source of a pair to see whether it comes from a zebrafish interaction record or a human counterpart.','图谱使用了两类证据。核对配对的来源，就能区分斑马鱼相互作用记录和来自人类同源配对的推断。'],
+ ['A listed pair is a candidate. Evidence from the cells of interest is needed to establish that signaling occurs there.','列出的配对是一个候选；确认它在特定细胞中传递信号，需要来自这些细胞的证据。']
+];
+const storageKey='ask-showcase-daniotalk-notes-v1';
+function emptyEntry(){return {highlight:false,comment:'',note:null};}
+function restore(){let data;try{data=JSON.parse(read(storageKey));}catch{}return statements.map((_,i)=>{
+ const item=data?.[i]||{};return {highlight:item.highlight===true,comment:typeof item.comment==='string'?item.comment:'',note:typeof item.note==='string'?item.note:null};
+});}
+const personal=restore();let preview=null;
+let selected=0,tab='margin',editing=null,source=null;
+function entries(){return preview||personal;}
+function commit(){if(!preview&&!save(storageKey,JSON.stringify(personal)))notify(t('Available for this visit.','本次浏览期间可用。'));}
+const status=node('span','','sr');status.setAttribute('role','status');$('annotations').after(status);function notify(msg){status.textContent=msg;}
+function setEditor(kind){editing=kind;$('editor').hidden=kind===null;if(!editing)return;
+ const e=entries()[selected];$('editor').querySelector('label').textContent=kind==='note'?t('Notebook entry','笔记正文'):t('Your comment','你的批注');
+ $('editor').querySelector('[type=submit]').textContent=kind==='note'?t('Save note','保存笔记'):t('Save comment','保存批注');
+ $('comment-input').value=kind==='note'?(e.note??''):e.comment;}
+function drawPaper(){
+ $('selectable').replaceChildren(...statements.map((pair,i)=>{const b=node('button',undefined,'mark-line');b.append(node('span',t(...pair)));b.dataset.line=i;
+ b.setAttribute('aria-pressed',String(selected===i));b.classList.toggle('marked',entries()[i].highlight);
+ b.onclick=()=>{selected=i;source=null;setEditor(null);drawMarks();$('selectable').querySelector('[data-line="'+i+'"]').focus({preventScroll:true});};return b;}));
+}
+function drawMargin(){
+ pressed('[data-tab]',tab,'tab');const list=$('annotations');list.replaceChildren();let count=0;
+ entries().forEach((e,i)=>{if(tab==='notes'?e.note===null:!e.highlight&&!e.comment)return;count++;
+ const card=node('div',undefined,'note-card'), quote=node('button','“'+t(...statements[i])+'”');
+ quote.onclick=()=>{selected=i;source=null;setEditor(null);drawMarks();flashSource(i);};card.append(quote);
+ const text=tab==='notes'?e.note:e.comment;if(text)card.append(node('p',text));
+ if(tab==='notes'){const edit=node('button',t('Edit note','编辑笔记'),'plain');edit.onclick=()=>{selected=i;drawPaper();setEditor('note');$('comment-input').focus();};card.append(edit);}
+ list.append(card);
+ });
+ if(!count)list.append(node('p',tab==='notes'?t('Add an excerpt to start a note.','将选中的摘录加入笔记。'):t('Select a sentence to highlight or comment.','选一句话，即可高亮或批注。')));
+ $('ask-result').hidden=source===null;if(source!==null)$('ask-text').textContent=t(...answers[source]);
+}
+function drawMarks(){drawPaper();drawMargin();document.querySelector('[data-action=highlight]').setAttribute('aria-pressed',String(entries()[selected].highlight));}
+function flashSource(i){const b=document.querySelector('[data-line="'+i+'"]');b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'});b.classList.remove('spot-source');void b.offsetWidth;b.classList.add('spot-source');}
+function markAction(action,byTour=false){
+ const e=entries()[selected];setEditor(null);source=null;
+ if(action==='highlight'){e.highlight=byTour||!e.highlight;tab='margin';commit();}
+ if(action==='comment'){tab='margin';setEditor('comment');}
+ if(action==='note'){tab='notes';if(e.note===null)e.note=e.comment;commit();}
+ if(action==='ask'){tab='margin';source=selected;}
+ drawMarks();if(action==='comment'&&!byTour)$('comment-input').focus();
+}
+all('[data-action]').forEach(b=>b.onclick=()=>markAction(b.dataset.action));
+all('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;source=null;setEditor(null);drawMarks();});
+$('editor').onsubmit=e=>{e.preventDefault();const v=$('comment-input').value.trim();if(editing==='note')entries()[selected].note=v;else entries()[selected].comment=v;
+ commit();setEditor(null);drawMarks();if(!preview)document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});};
+$('cancel-edit').onclick=()=>setEditor(null);
+$('return-source').onclick=()=>{if(source===null)return;selected=source;drawMarks();flashSource(source);};
+let lens='en',evidence=false;
+const lensTitle=['Where proteins are found','蛋白位于何处'];
+const lensText=['The authors used cell-location predictions to expand the list of possible signaling proteins. Figure 1 separates the number of proteins from the number of genes that encode them.','研究者用细胞定位预测扩大了候选信号蛋白的范围。图 1 分别统计蛋白及其编码基因的数量。'];
+function bilingual(target,pair){const langs=lens==='both'?[0,1]:[lens==='zh'?1:0];target.replaceChildren(...langs.map(k=>{const el=node(target.tagName==='H3'?'span':'p',pair[k]);el.lang=k?'zh':'en';el.style.display='block';return el;}));}
+function drawLens(){pressed('[data-lens]',lens,'lens');bilingual($('lens-heading'),lensTitle);bilingual($('lens-copy'),lensText);$('evidence').hidden=!evidence;
+ $('show-evidence').setAttribute('aria-expanded',String(evidence));$('show-evidence').textContent=evidence?t('Hide source −','收起出处 −'):t('Read source passage +','查看原句 +');
+ bilingual($('evidence'),['“This corresponds to 2,571 (10%) and 4,002 (15%) genes that code extracellular- and membrane-localized proteins, respectively (Figure 1B′).”','“这分别对应编码细胞外和膜定位蛋白的 2,571 个（10%）和 4,002 个（15%）基因（图 1B′）。”']);
+ $('evidence').append(node('small',t('Chodkowski et al. · PDF p. 3 · Results','Chodkowski 等 · PDF 第 3 页 · 结果')));}
+all('[data-lens]').forEach(b=>b.onclick=()=>{lens=b.dataset.lens;drawLens();fade($('lens-copy'));});
+$('show-evidence').onclick=()=>{evidence=!evidence;drawLens();if(evidence)fade($('evidence'));};
+$('zoom').onclick=()=>$('figure-dialog').showModal();$('figure-dialog').onclick=e=>{if(e.target===$('figure-dialog'))$('figure-dialog').close();};
+let web=false;
+function drawWeb(){const b=$('web-toggle');b.setAttribute('aria-pressed',String(web));b.textContent=web?t('Show original','恢复原文'):t('Translate page','翻译网页');$('web-copy').replaceChildren(...[lines[0],lines[2]].flatMap(pair=>(web?[0,1]:[0]).map(k=>{const p=node('p',pair[k]);p.lang=k?'zh':'en';return p;})));}
+$('web-toggle').onclick=()=>{web=!web;drawWeb();fade($('web-copy'));};
+const writing=new Map();
+function finishWriting(scene){writing.get(scene)?.();}
+function typeText(scene,text,write){
+ finishWriting(scene);
+ if(reduce.matches){write(text);return;}
+ let end=0;write('');
+ const timer=setInterval(()=>{end+=Math.max(1,Math.ceil(text.length/44));write(text.slice(0,end));if(end>=text.length)finishWriting(scene);},25);
+ writing.set(scene,()=>{clearInterval(timer);writing.delete(scene);write(text);});
+}
+// The paper shown in the reader, its citations and its thread use the same page records.
+const readingPapers = {
+ danio: {
+  file:'DanioTalk', journal:'iScience · 2023', doi:'10.1016/j.isci.2023.107309',
+  title:'A ligand-receptor interactome atlas of the zebrafish',
+  pages:[
+   {number:3, lines:[
+    "DeepLoc 2.0 predicted that 3,699 (8%) and 6,481 (14%) of proteins were exclusively extracellular- and cell membrane-localized, respectively (Figure 1B and Table S1).",
+    "This corresponds to 2,571 (10%) and 4,002 (15%) genes that code extracellular- and membrane-localized proteins, respectively (Figure 1B′)."
+   ], questions:[
+    ['How many proteins were predicted to be extracellular?','预测仅位于细胞外的蛋白有多少个？'],
+    ['And how many genes encode those proteins?','那编码这些细胞外蛋白的基因有多少个？']
+   ], answers:[
+    ['DeepLoc predicted 3,699 exclusively extracellular proteins, or 8% of the proteins analyzed.','DeepLoc 预测有 3,699 个蛋白仅位于细胞外，占所分析蛋白的 8%。'],
+    ['Those 3,699 extracellular proteins correspond to 2,571 genes. Figure 1 counts proteins and their encoding genes separately.','这 3,699 个细胞外蛋白对应 2,571 个编码基因。图 1 分别统计了蛋白和编码基因。']
+   ]},
+   {number:4, lines:[
+    "We identified that out of the 2,788 DanioTalk ligand-coding genes, 10.6%, i.e., 296 ligands are likely to be membrane-bound ligands (Figure S2E)."
+   ], questions:[['What does this page report?','这一页的结果是什么？'],['What fraction is that?','这个比例是多少？']], answers:[
+    ['The authors identified 296 likely membrane-bound ligands in a set of 2,788 ligand-coding genes.','作者从 2,788 个配体编码基因中识别出 296 个可能与膜结合的配体。'],
+    ['The paper gives 10.6% for the likely membrane-bound group.','论文报告，可能与膜结合的这一组占 10.6%。']
+   ]}
+  ]
+ },
+ pan: {
+  file:'Human pangenome', journal:'Nature · 2023', doi:'10.1038/s41586-023-05896-x',
+  title:'A draft human pangenome reference',
+  pages:[{number:11, lines:['We have publicly released 94 de novo haplotype assemblies from a diverse group of 47 individuals.'],
+   questions:[['How many people contributed to this reference?','这份参考基因组包含多少名参与者？'],['How many haplotype assemblies did they release?','他们一共发布了多少份单倍型组装？']],
+   answers:[['The team released assemblies from 47 individuals.','研究团队发布了来自 47 名参与者的组装结果。'],['They released 94 haplotype assemblies from those 47 participants.','这 47 名参与者对应 94 份已发布的单倍型组装。']]}]
+ }
+};
+const requests = {
+ mark:['Highlight the sentence that supports that answer.','把支持刚才回答的原句标黄。'],
+ note:['Save that answer as a note under this paper.','把刚才的回答存成这篇论文的笔记。']
+};
+const promptLabels = {
+ ask:['Ask about this page','问当前页'], follow:['Follow up','接着问'], mark:['Highlight evidence','标黄证据'], note:['Save a note','记笔记']
+};
+function newReadingSession(){
+ const papers={};
+ for(const id of Object.keys(readingPapers))papers[id]={page:0,history:[],draft:'',highlights:new Set(),notes:[]};
+ return {file:'danio',papers};
+}
+let reading=newReadingSession(), savedReading=null, handsOn=false, locateTimer;
+const activePaper=()=>readingPapers[reading.file];
+const thread=()=>reading.papers[reading.file];
+const activePage=()=>activePaper().pages[thread().page];
+const display=text=>Array.isArray(text)?t(...text):text;
+const refKey=ref=>ref.page+'-'+ref.line;
+const pageLabel=n=>t('PDF p. '+n,'PDF 第 '+n+' 页');
+function requestFor(kind){
+ if(kind==='ask')return activePage().questions[0];
+ if(kind==='follow'){const ref=lastAnswer()?.ref;return (ref?activePaper().pages[ref.page]:activePage()).questions[1];}
+ return requests[kind];
+}
+function drawSource(){
+ const paper=activePaper(), state=thread(), page=activePage();
+ clearTimeout(locateTimer);
+ all('[data-file]').forEach(b=>{
+  const active=b.dataset.file===reading.file;
+  b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;
+ });
+ $('paper-workspace').setAttribute('aria-labelledby','file-'+reading.file);
+ $('ask-paper-title').textContent=paper.title;
+ const link=$('ask-publication');link.textContent=paper.journal+' ↗';link.href='https://doi.org/'+paper.doi;
+ $('ask-page').textContent=pageLabel(page.number);
+ $('ask-prev').disabled=state.page===0;$('ask-next').disabled=state.page===paper.pages.length-1;
+ $('ask-prev').hidden=$('ask-next').hidden=paper.pages.length===1;
+ $('ask-context').textContent=t('Reading ','正在读取 ')+paper.file+' · '+pageLabel(page.number);
+ $('ask-passages').replaceChildren(...page.lines.map((sentence,line)=>{
+  const p=node('p'),mark=state.highlights.has(refKey({page:state.page,line}));
+  p.dataset.passage=line;p.tabIndex=-1;p.append(node(mark?'mark':'span',sentence));return p;
+ }));
+ $('ask-notes').hidden=!state.notes.length;
+ $('ask-notes').querySelector('ul').replaceChildren(...state.notes.map(note=>node('li',display(note))));
+}
+function locate(ref,interactive=false){
+ if(ref.file!==reading.file)return;
+ thread().page=ref.page;drawSource();
+ const p=$('ask-passages').children[ref.line];
+ if(!p)return;
+ p.classList.add('located');
+ if(interactive){p.focus({preventScroll:true});p.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'});}
+ locateTimer=setTimeout(()=>p.classList.remove('located'),3000);
+}
+function drawChat(){
+ const log=$('conversation'),state=thread();drawSource();
+ log.replaceChildren(...state.history.map(msg=>{
+  const row=node('div',undefined,'chat-message '+msg.role);
+  row.append(node('strong',msg.role==='user'?t('You','你'):'Ask GPT'),node('p',display(msg.text)));
+  if(msg.ref){
+   const ref=msg.ref, n=readingPapers[ref.file].pages[ref.page].number;
+   const b=node('button',t('View source · p. '+n,'查看原句 · 第 '+n+' 页')+' ↗','chat-citation');
+   b.type='button';b.dataset.cite=refKey(ref);b.onclick=()=>locate(ref,true);row.append(b);
+  }return row;
+ }));
+ if(!state.history.length)log.append(node('p',t('What would you like to know about this page?','这页论文，你想问什么？'),'chat-placeholder'));
+ log.scrollTop=log.scrollHeight;
+ $('ask-input').value=state.draft;$('ask-input').placeholder=t('Ask about this paper…','就这篇论文提问…');
+ all('[data-prompt]').forEach(b=>{b.textContent=display(promptLabels[b.dataset.prompt]);b.title=display(requestFor(b.dataset.prompt));});
+ $('my-chat').hidden=!savedReading;
+}
+function openPaper(id){
+ finishWriting('chat');reading.file=id;drawChat();
+}
+function turnExcerpt(amount){
+ const i=thread().page+amount;
+ if(!activePaper().pages[i])return;
+ finishWriting('chat');thread().page=i;drawChat();fade($('ask-passages'));
+}
+all('[data-file]').forEach(b=>{
+ b.onclick=()=>openPaper(b.dataset.file);
+ b.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();const files=all('[data-file]');
+  const next=e.key==='Home'?files[0]:e.key==='End'?files.at(-1):files.find(f=>f!==b);
+  openPaper(next.dataset.file);next.focus();
+ };
+});
+$('ask-prev').onclick=()=>turnExcerpt(-1);$('ask-next').onclick=()=>turnExcerpt(1);
+function lastAnswer(){
+ const msg=thread().history.findLast(m=>m.role==='assistant'&&!m.receipt);
+ return msg?.answer?msg:null;
+}
+function pageAnswer(pageIndex,follow=false){
+ const page=activePaper().pages[pageIndex];
+ return {answer:true,text:page.answers[follow?1:0],ref:{file:reading.file,page:pageIndex,line:follow?page.lines.length-1:0}};
+}
+function evidenceForCommand(text,prior){
+ const paper=activePaper();
+ for(const [pageIndex,page] of paper.pages.entries()){
+  const line=page.lines.findIndex(s=>text.toLowerCase().includes(s.toLowerCase().replace(/\.$/,'')));
+  if(line!==-1)return {file:reading.file,page:pageIndex,line};
+ }
+ if(reading.file==='danio'){
+  if(/membrane.bound ligand|膜结合.*配体|296|2,?788/i.test(text))return {file:'danio',page:1,line:0};
+  if(/encoding gene|genes? (that )?encode|基因数|编码基因|2,?571|4,?002/i.test(text))return {file:'danio',page:0,line:1};
+  if(/extracellular protein|protein count|细胞外蛋白|蛋白数|3,?699|6,?481/i.test(text))return {file:'danio',page:0,line:0};
+ }else if(/haplotype|participant|individual|单倍型|参与者|样本量|47|94/i.test(text))return {file:'pan',page:0,line:0};
+ if(/that answer|cited|citation|evidence|this sentence|that sentence|刚才|引用|证据|这句|结论|重点/i.test(text))return prior?.ref;
+ return undefined;
+}
+function replyTo(text){
+ const state=thread(),prior=lastAnswer();
+ const highlight=/\bhighlight\b|标黄|高亮|标出来/i.test(text);
+ const note=/\bnotes?\b|记下|笔记/i.test(text);
+ if(highlight||note){
+  const ref=evidenceForCommand(text,prior);
+  const custom=note&&text.match(/(?:note|笔记|记下)[：:]\s*(.+)$/i)?.[1]?.trim();
+  if((highlight&&!ref)||(note&&!custom&&!prior))return {text:['Ask about the page first, or name the passage to highlight.','可以先问当前页的内容，或说出要高亮的原句。']};
+  if(highlight){state.highlights.add(refKey(ref));state.page=ref.page;}
+  if(note){const body=custom||prior.text;if(!state.notes.includes(body))state.notes.push(body);}
+  const receipt=highlight&&note?['Highlighted the passage and saved a paper note.','已标黄原句，并把笔记存到本篇论文。']:highlight?['Highlighted the source sentence.','已在原文中标黄这句话。']:['Saved to this paper’s notes.','已存入本篇论文的笔记。'];
+  return {receipt:true,text:receipt,ref:highlight?ref:prior?.ref};
+ }
+ if(/what is a ligand|什么是配体/i.test(text))return {text:['A ligand is a molecule that binds to a target such as a receptor.','配体是能与受体等靶点结合的分子。']};
+ if(/give me an example|举个例子/i.test(text))return {text:['Insulin is one example. It binds to the insulin receptor.','胰岛素就是一个例子，它能与胰岛素受体结合。']};
+ if(reading.file==='danio'){
+  if(/genes encode|编码.*基因|基因.*多少|gene count/i.test(text))return pageAnswer(0,true);
+  if(/extracellular|细胞外|3,?699/i.test(text))return pageAnswer(0);
+  if(/fraction|比例|百分比/i.test(text))return pageAnswer(1,true);
+  if(/membrane.bound|膜结合/i.test(text))return pageAnswer(1);
+ }else{
+  if(/haplotype|单倍型/i.test(text))return pageAnswer(0,true);
+  if(/people|individual|participant|参与者|多少人/i.test(text))return pageAnswer(0);
+ }
+ if(/follow.up|接着问|然后呢|tell me more/i.test(text)&&prior)return pageAnswer(prior.ref.page,true);
+ if(/this page|summari[sz]e|这[一]?页|当前页|总结|概括/i.test(text))return pageAnswer(state.page);
+ return {text:['Try “Ask about this page”, then ask me to highlight its evidence or save the answer as a note.','试试「问当前页」，接着让我标黄证据，或把回答存成笔记。']};
+}
+function sendChat(question){
+ const text=display(question).trim();if(!text)return;
+ finishWriting('chat');
+ const msg=replyTo(text), state=thread();
+ state.history.push({role:'user',text:question},{role:'assistant',...msg});state.draft='';drawChat();
+ const log=$('conversation'),p=log.lastElementChild.querySelector('p');
+ typeText('chat',display(msg.text),value=>{p.textContent=value;log.scrollTop=log.scrollHeight;});
+ if(handsOn)$('ask-announcement').textContent=display(msg.text);
+}
+$('ask-input').oninput=()=>{thread().draft=$('ask-input').value;};
+$('ask-form').onsubmit=e=>{e.preventDefault();sendChat($('ask-input').value);};
+$('new-chat').onclick=()=>{finishWriting('chat');thread().history=[];thread().draft='';drawChat();$('ask-input').focus({preventScroll:true});};
+all('[data-prompt]').forEach(b=>b.onclick=()=>sendChat(requestFor(b.dataset.prompt)));
+function beginPaperTour(){
+ if(handsOn&&!savedReading)savedReading=reading;
+ handsOn=false;reading=newReadingSession();drawChat();
+}
+function takeOverPaper(){
+ if(handsOn)return;
+ handsOn=true;thread().draft=$('ask-input').value;
+}
 
-<section class="workflow wrap" id="workflow">
-  <div class="section-intro">
+const film=$('recording'),filmBox=$('film');let pendingChapter=null,filmVisible=false,viewerPaused=false;
+function maybePlayFilm(){
+ if(!filmVisible||document.hidden||!filmBox.open){film.pause();return;}
+ if(!reduce.matches&&!viewerPaused)film.play().catch(()=>{});
+}
+function seekRecording(){
+ if(pendingChapter===null||!film.readyState||!filmBox.open)return;
+ film.currentTime=pendingChapter;pendingChapter=null;viewerPaused=false;film.play().catch(()=>{});
+}
+all('[data-at]').forEach(b=>b.onclick=()=>{pendingChapter=+b.dataset.at;if(film.readyState)seekRecording();else film.load();});
+film.addEventListener('loadedmetadata',seekRecording);
+film.addEventListener('timeupdate',()=>{const btns=all('[data-at]');btns.forEach((b,i)=>b.setAttribute('aria-pressed',String(+b.dataset.at<=film.currentTime+.03&&(!btns[i+1]||+btns[i+1].dataset.at>film.currentTime+.03))));});
+film.addEventListener('pause',()=>{if(filmVisible&&filmBox.open&&!document.hidden&&!film.ended)viewerPaused=true;});
+film.addEventListener('play',()=>{viewerPaused=false;});
+new IntersectionObserver(([e])=>{filmVisible=e.isIntersecting&&e.intersectionRatio>=.12;maybePlayFilm();},{threshold:[0,.12]}).observe(film);
+filmBox.addEventListener('toggle',()=>{if(!filmBox.open)pendingChapter=null;maybePlayFilm();});
+document.addEventListener('visibilitychange',maybePlayFilm);
+reduce.addEventListener('change',()=>{if(reduce.matches)film.pause();else maybePlayFilm();});
+// The tour calls the same controls as a visitor. Each scene yields on real input.
+const step=(selector,en,zh,run)=>({selector,en,zh,run});
+const plans={
+ inline:[
+ step('[data-mode=en]','Read the original','阅读原文',()=>{mode='en';reverse=false;term=null;drawInline();}),
+ step('[data-term="1"]','Look up “ligand”','点选 ligand 查词',()=>selectTerm(1)),
+ step('[data-mode=zh]','Read the translation','阅读整页译文'),
+ step('[data-mode=dual]','Compare each passage','逐段对照'),
+ step('#order','Swap the reading order','交换上下顺序')],
+ split:[
+ step('[data-sync=on]','Read both panes together','联动阅读',()=>{activePane=0;panels[0].scrollTop=0;sync(true);setIndex(false);$('aligned').hidden=true;all('[data-match]').forEach(b=>b.setAttribute('aria-pressed','false'));}),
+ step('[data-match="0"]','Match a phrase in both panes','看两栏中的对应词组',()=>showMatch(0)),
+ step('#left-pane','Follow the methods','两栏一起翻到方法',()=>jumpPane(0,1)),
+ step('#figure-index','Find a figure','打开图表索引',()=>setIndex(true)),
+ step('[data-side="1"]','Choose the right pane','选择右栏'),
+ step('#go-caption','Jump to the caption','仅右栏定位图注')],
+ chat:[
+ step('#ask-input','Ask about the open page','直接问正在读的这一页',()=>{beginPaperTour();typeText('chat',display(requestFor('ask')),v=>{$('ask-input').value=v;});}),
+ step('#send-chat','Read the answer with its source','回答附上原文出处',()=>sendChat(requestFor('ask'))),
+ step('#file-pan','Open a different paper','换一篇论文，打开独立对话',()=>openPaper('pan')),
+ step('[data-prompt=ask]','Ask about the second paper','就第二篇论文提问',()=>sendChat(requestFor('ask'))),
+ step('#file-danio','Return to your first conversation','切回第一篇，接上之前的对话',()=>openPaper('danio')),
+ step('[data-prompt=follow]','Follow up on the earlier result','沿着刚才的结果追问',()=>sendChat(requestFor('follow'))),
+ step('#ask-next','Read on to the next page','继续翻到下一页',()=>turnExcerpt(1)),
+ step('.chat-message:last-child .chat-citation','Follow the citation back to its sentence','点回答里的出处，跳回原句',()=>locate(lastAnswer().ref)),
+ step('[data-prompt=mark]','Ask GPT to highlight that evidence','告诉助手，把这句证据标黄',()=>sendChat(requestFor('mark'))),
+ step('[data-prompt=note]','Save the answer under this paper','让助手把回答存成本篇笔记',()=>sendChat(requestFor('note')))],
+ mark:[
+ step('[data-line="1"]','Select a passage','选中一段原文',()=>{preview=statements.map(emptyEntry);selected=1;tab='margin';source=null;setEditor(null);drawMarks();}),
+ step('[data-action=highlight]','Highlight the sentence','一键高亮',()=>markAction('highlight',true)),
+ step('[data-action=comment]','Attach a comment','在原句旁批注',()=>{markAction('comment',true);}),
+ step('#comment-input','Write a comment','写下批注',()=>{markAction('comment',true);typeText('mark',t('Check the evidence for each pair.','逐对核对证据来源。'),v=>{$('comment-input').value=v;});}),
+ step('#editor [type=submit]','Save the comment','保存批注',()=>{if(!editing)markAction('comment',true);$('comment-input').value=t('Check the evidence for each pair.','逐对核对证据来源。');$('editor').requestSubmit();}),
+ step('[data-action=note]','Collect it in a note','将摘录与批注加入笔记',()=>markAction('note',true)),
+ step('[data-action=ask]','Ask about the passage','就选段提问',()=>markAction('ask',true)),
+ step('#return-source','Find the source sentence','回到原句',()=>{selected=source??1;drawMarks();const el=document.querySelector('[data-line="'+selected+'"]');el.classList.add('spot-source');})],
+ lens:[
+ step('[data-lens=en]','Read the English guide','阅读英文导读',()=>{lens='en';evidence=false;document.querySelector('.lens-window').classList.remove('figure-detail');drawLens();}),
+ step('[data-lens=both]','Compare both languages','切换中英对照'),
+ step('#show-evidence','Check the source and page','查看原句与页码',()=>{evidence=true;drawLens();}),
+ step('#zoom','Inspect the original figure','放大查看原图',()=>document.querySelector('.lens-window').classList.add('figure-detail'))],
+ web:[
+ step('#web-toggle','Read the web page','查看网页原文',()=>{web=false;drawWeb();}),
+ step('#web-toggle','Translate the paragraphs','在段落下显示译文'),
+ step('#web-toggle','Restore the original','恢复网页原文')]
+};
+const tours=[];
+function makeTour(root){
+ const name=root.dataset.scene,steps=plans[name],toggle=root.querySelector('.tour-toggle'),caption=root.querySelector('.tour-step'),tracks=root.querySelector('.tracks');
+ const cursor=node('div',undefined,'demo-pointer');cursor.setAttribute('aria-hidden','true');cursor.innerHTML='<svg viewBox="0 0 25 30"><path d="M2 2 22 16 13.4 17 9 26Z"/></svg>';root.append(cursor);
+ let pos=-1,explicitPause=false,takenOver=false,visible=false,timer,activeTarget=null;
+ const running=()=>!explicitPause&&!takenOver;
+ const dots=steps.map((step,i)=>{
+  const b=node('button');b.onclick=()=>{stop();for(let j=0;j<=i;j++){finishWriting(name);apply(j);}pos=i;render();};tracks.append(b);return b;
+ });
+ function render(){
+  toggle.innerHTML=controlIcon(running());toggle.append(running()?t('Pause','暂停'):t('Play','播放'));
+  const label=steps[Math.max(pos,0)];caption.textContent=t(label.en,label.zh);
+  dots.forEach((b,i)=>{b.setAttribute('aria-current',String(i===pos));b.setAttribute('aria-label',t(steps[i].en,steps[i].zh));});
+ }
+ function clear(){
+  clearTimeout(timer);activeTarget?.classList.remove('acted');activeTarget=null;cursor.classList.remove('show');finishWriting(name);
+ }
+ function stop(){takenOver=true;clear();render();}
+ function apply(i){const s=steps[i];if(s.run)s.run();else root.querySelector(s.selector)?.click();}
+ function position(el){
+  if(!el||el.closest('[hidden]')||reduce.matches)return;
+  const a=root.getBoundingClientRect(),b=el.getBoundingClientRect();
+  cursor.style.transform='translate('+Math.round(b.x-a.x+b.width*.58)+'px,'+Math.round(b.y-a.y+Math.min(b.height*.55,22))+'px)';cursor.classList.add('show');
+ }
+ function run(delay=120){
+  clear();if(!visible||document.hidden||!running())return;
+  timer=setTimeout(()=>{
+   const next=(pos+1)%steps.length;position(root.querySelector(steps[next].selector));
+   timer=setTimeout(()=>{
+    pos=next;apply(pos);render();
+    const actual=root.querySelector(steps[pos].selector);
+    if(actual&&!actual.closest('[hidden]')){actual.classList.add('acted');activeTarget=actual;}
+    timer=setTimeout(()=>run(100),pos===steps.length-1?2650:1950);
+   },reduce.matches?0:360);
+  },delay);
+ }
+ function manual(e){
+  if(!e.isTrusted||e.target.closest('.tourbar'))return;
+  stop();
+  if(name==='chat')takeOverPaper();
+  if(name==='mark'&&preview){
+   preview=null;queueMicrotask(()=>{if(!preview){drawMargin();all('[data-line]').forEach((b,i)=>b.classList.toggle('marked',personal[i].highlight));}});
+  }
+ }
+ root.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&!e.target.closest('.note-card'))manual(e);},true);
+ root.addEventListener('click',manual,true);root.addEventListener('keydown',manual,true);
+ root.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')&&!e.target.closest('.tourbar'))manual(e);});
+ for(const event of ['wheel','touchmove'])root.addEventListener(event,e=>{if(e.target.closest('.scroll-paper,#conversation,#ask-notes'))manual(e);},{passive:true});
+ toggle.onclick=()=>{
+  if(running()){explicitPause=true;clear();}
+  else{if(takenOver)pos=-1;takenOver=false;explicitPause=false;run();}
+  render();
+ };
+ if(name==='chat')$('my-chat').onclick=()=>{
+  if(!savedReading)return;
+  stop();reading=savedReading;savedReading=null;handsOn=true;drawChat();
+ };
+ function restart(){if(running()){if(name!=='chat')pos=-1;run();}render();}
+ const obs=new IntersectionObserver(([entry])=>{
+  const next=entry.isIntersecting&&entry.intersectionRatio>=.12;
+  if(visible===next)return;
+  visible=next;
+  if(visible){
+   const draft=(name==='mark'&&editing&&!preview)||(name==='chat'&&handsOn);
+   if(!draft&&!explicitPause){takenOver=false;pos=-1;}
+   run();render();
+  }else clear();
+ },{threshold:[0,.12],rootMargin:'-5% 0px -6%'});
+ obs.observe(root);document.addEventListener('visibilitychange',()=>run());reduce.addEventListener('change',()=>run());
+ render();return {render,stop,restart};
+}
+function applyLocale(first=false){
+ document.documentElement.lang=locale==='zh'?'zh-CN':'en';document.title=t('Ask for GPT — A reading companion for Zotero and Chrome','Ask for GPT — Zotero 和 Chrome 阅读助手');
+ original.forEach((en,el)=>el.textContent=t(en,el.dataset.zh));aria.forEach((en,el)=>el.setAttribute('aria-label',t(en,el.dataset.ariaZh)));
+ $('locale').textContent=t('中文','English');$('locale').lang=t('zh-CN','en');$('locale').setAttribute('aria-label',t('切换到中文','Switch to English'));
+ document.querySelector('meta[name=description]').content=t('A reading companion for bilingual papers, source passages and notes in Zotero and Chrome.','在 Zotero 和 Chrome 里对照读论文、回查原句与记录笔记。');
+ document.querySelector('.sample-link').href='paper-sample.html?lang='+locale;
+ $('install').href=locale==='zh'?'https://github.com/Woyekun-cell/Ask-for-GPT/blob/main/docs/INSTALL.macOS.zh-CN.md':'https://github.com/Woyekun-cell/Ask-for-GPT/blob/main/README.en.md#download-and-install';
+ finishWriting('chat');finishWriting('mark');
+ // Preserve text already typed when the interface language changes.
+ const draft=$('comment-input').value;drawInline();drawMarks();if(editing){setEditor(editing);$('comment-input').value=draft;}
+ if(first||lens!=='both')lens=locale;drawLens();drawWeb();
+ drawChat();tours.forEach(x=>x.restart());window.dispatchEvent(new CustomEvent('showcase-locale',{detail:locale}));
+}
+$('locale').onclick=()=>{locale=locale==='en'?'zh':'en';save('ask-showcase-language',locale);applyLocale();};
+sync(true);pressed('[data-side]',side,'side');applyLocale(true);
+all('[data-scene]').forEach(el=>tours.push(makeTour(el)));
+all('[data-guide]').forEach(b=>b.onclick=()=>{tours[0].stop();mode=b.dataset.guide;term=null;drawInline();});
+all('.segments').forEach(group=>{
+ function indicate(){
+  const b=group.querySelector('[aria-pressed=true]');if(!b||!b.offsetWidth)return;
+  group.style.setProperty('--choice-x',b.offsetLeft+'px');group.style.setProperty('--choice-y',b.offsetTop+'px');
+  group.style.setProperty('--choice-w',b.offsetWidth+'px');group.style.setProperty('--choice-h',b.offsetHeight+'px');group.classList.add('tracked');
+ }
+ new MutationObserver(indicate).observe(group,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+ new ResizeObserver(indicate).observe(group);document.fonts.ready.then(indicate);indicate();
+});
+const menu=document.querySelector('.chapter-menu');
+menu.querySelectorAll('a').forEach(a=>a.onclick=()=>{menu.open=false;});
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false;});
+menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}});
+const reveal=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('away',!e.isIntersecting)),{rootMargin:'-4% 0px -2%'});
+all('.intro,.wide-intro,.scene').forEach(el=>reveal.observe(el));
+})();
 
-    <h2>From a word<br>to a whole paper.</h2>
-    <p>Start with the detail that stopped you. Keep the surrounding passage in view as you look it up, ask a question, or open a translation.</p>
-  </div>
-  <div class="steps">
-    <article><span class="step-number">01</span><div><h3>Look up a word</h3><p>Select an English word for pronunciation, definitions, parts of speech, and inflections from the offline dictionary.</p></div><a class="step-link" href="#demo" data-demo="word" aria-label="Try the dictionary preview">Try it <span aria-hidden="true">↗</span></a></article>
-    <article><span class="step-number">02</span><div><h3>Ask in context</h3><p>Attach a selected passage to your question. Read the streaming reply, ask a follow-up, or use web search for supporting sources.</p></div><a class="step-link" href="#demo" data-demo="ask" aria-label="Try the Ask GPT preview">Try it <span aria-hidden="true">↗</span></a></article>
-    <article><span class="step-number">03</span><div><h3>Read side by side</h3><p>Translate a page or a full document, then compare the original PDF and its translation in Zotero.</p></div><a class="step-link" href="#demo" data-demo="dual" aria-label="Try the bilingual reading preview">Try it <span aria-hidden="true">↗</span></a></article>
-  </div>
-  <div class="workflow-demo">
-    <div><h3>Try a reading tool.</h3><p>Switch from a definition to a question or a bilingual view using the same sample passage.</p></div>
-    <div class="demo-shell" id="demo"><div class="demo">
-      <div class="demo-heading"><span><span class="demo-dot"></span>Reading desk</span></div>
-      <div class="tabs" role="tablist" aria-label="Reading tools">
-        <button id="tab-word" type="button" role="tab" aria-controls="panel-word" aria-selected="true">Look up</button>
-        <button id="tab-ask" type="button" role="tab" aria-controls="panel-ask" aria-selected="false" tabindex="-1">Ask GPT</button>
-        <button id="tab-dual" type="button" role="tab" aria-controls="panel-dual" aria-selected="false" tabindex="-1">Bilingual</button>
-      </div>
-      <div class="demo-body">
-        <div id="panel-word" role="tabpanel" aria-labelledby="tab-word" tabindex="0">
-          <h2>Reading across languages</h2>
-          <p class="paper-text">A reader can often <mark>infer</mark> the meaning of an unfamiliar term from the surrounding text. A quick lookup can help them check their interpretation.</p>
-          <div class="response">
-            <div class="response-top"><span>Dictionary</span><kbd>⌥ D</kbd></div>
-            <p class="response-title">infer <small>verb</small></p>
-            <p>To reach a conclusion from evidence or reasoning.</p>
-          </div>
-        </div>
-        <div id="panel-ask" role="tabpanel" aria-labelledby="tab-ask" tabindex="0" hidden>
-          <h2>Reading across languages</h2>
-          <p class="paper-text"><mark>A reader can often infer the meaning of an unfamiliar term from the surrounding text.</mark> A quick lookup can help them check their interpretation.</p>
-          <div class="response">
-            <div class="response-top"><span>Ask GPT · Example answer</span><kbd>⌥ X</kbd></div>
-            <p class="response-title">What does the author mean?</p>
-            <p>The author means that nearby words and sentences can give you clues to a term’s meaning.</p>
-          </div>
-        </div>
-        <div id="panel-dual" role="tabpanel" aria-labelledby="tab-dual" tabindex="0" hidden>
-          <h2>Reading across languages</h2>
-          <div class="parallel">
-            <div><span>Original</span><p>A reader can often infer the meaning of an unfamiliar term from the surrounding text.</p></div>
-            <div><span>Chinese translation</span><p lang="zh-Hans">读者通常可以根据上下文推断陌生术语的含义。</p></div>
-          </div>
-          <div class="response parallel-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m10 13 4-4m-5 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 0 2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0"/></svg>Linked reading keeps both versions in view.</div>
-        </div>
-      </div>
-    </div></div>
-  </div>
-</section>
+(() => {
+'use strict';
+const canvas=document.getElementById('book');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const gl=canvas.getContext('webgl',{alpha:true,antialias:true});
+const ctx=gl?null:canvas.getContext('2d');
+const paper=0,edge=1,cloth=2,leaves=22,fan=9,limit=leaves-1+fan;
+const base=-.15,thickness=.005,halfHeight=.73;
+let phase=11.6,direction=1,playing=!reduce.matches,visible=true,dirty=true,last=0,frame=0;
+const yaw=-.39,pitch=-1.08,roll=-.105;
+const angles=[Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch),Math.sin(roll),Math.cos(roll)];
+let pointer=null,touch=null,nudge=0,width=0,height=0,scale=1,ox=0,oy=0;
+let vertices=[],quads=[],buffer,program;
+if(gl){
+ const compile=(type,src)=>{const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);return shader;};
+ program=gl.createProgram();
+ gl.attachShader(program,compile(gl.VERTEX_SHADER,'attribute vec3 pos;attribute vec2 uv;attribute vec3 surface;varying vec2 vUV;varying vec3 s;void main(){gl_Position=vec4(pos,1.0);vUV=uv;s=surface;}'));
+ gl.attachShader(program,compile(gl.FRAGMENT_SHADER,
+  'precision mediump float;varying vec2 vUV;varying vec3 s;void main(){float u=vUV.x,v=vUV.y;vec3 col;'+
+  'if(s.z<0.5){float rim=1.0-smoothstep(.001,.008,min(1.0-u,min(v,1.0-v)));'+
+  'float fold=.14*exp(-u*10.);float glow=s.y*(.55+.45*sin(3.14159*v));'+
+  'float softbox=exp(-pow(3.5*(u+.18*v-.15-.76*s.x),2.));float l=s.x+glow+.19*softbox-fold+.15*rim+.014*sin(u*5.+v*3.);col=vec3(l*1.018,l,l*.989);'+
+  '}else if(s.z<1.5){float l=s.x+.046*sin(v*55.0)+.018*sin(v*107.0);col=vec3(l*1.02,l,l*.976);'+
+  '}else{float border=1.-smoothstep(.012,.025,min(min(u,1.-u),min(v,1.-v)));float l=s.x+.07*border;col=vec3(l*1.04,l,l*.99);}'+
+  'gl_FragColor=vec4(col,1.);}'));
+ gl.linkProgram(program);gl.useProgram(program);buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ for(const [name,n,offset] of [['pos',3,0],['uv',2,12],['surface',3,20]]){
+  const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,32,offset);}
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);
+}
+const unit=[[0,0],[1,0],[1,1],[0,1]];
+const clamp=x=>Math.min(1,Math.max(0,x));
+function project(x,y,z){
+ const [sy,cy,sp,cp,sr,cr]=angles;const xx=.9713*x+.2377*y,yy=-.2377*x+.9713*y;const a=cy*xx+sy*z,d=-sy*xx+cy*z,b=cp*yy-sp*d;
+ return [a*cr-b*sr,a*sr+b*cr,sp*y+cp*d];
+}
+function quad(pts,uv,kind,light,sheen=0){
+ if(gl){for(const i of [0,1,2,0,2,3])vertices.push((pts[i][0]*scale+ox)*2/width,(pts[i][1]*scale+oy)*2/height,-pts[i][2]*.4,uv[i][0],uv[i][1],Array.isArray(light)?light[i]:light,Array.isArray(sheen)?sheen[i]:sheen,kind);}
+ else quads.push({pts,kind,light:Array.isArray(light)?light[0]:light,sheen:Array.isArray(sheen)?sheen[0]:sheen,uv,z:pts.reduce((s,p)=>s+p[2],0)/4});
+}
+function box(x0,x1,y0,y1,z0,z1,kind){
+ const face=(points,l)=>quad(points.map(p=>project(...p)),unit,kind,l);
+ face([[x0,y1,z1],[x1,y1,z1],[x1,y0,z1],[x0,y0,z1]],kind===cloth?.205:.55);
+ face([[x1,y1,z0],[x0,y1,z0],[x0,y0,z0],[x1,y0,z0]],kind===cloth?.235:.51);
+ for(const [a,b,c,d,l] of [[x0,y0,x1,y0,.45],[x1,y0,x1,y1,.65],[x1,y1,x0,y1,.48],[x0,y1,x0,y0,.55]])
+  face([[a,b,z1],[c,d,z1],[c,d,z0],[a,b,z0]],kind===cloth?l*.48:l);
+}
+function drawLeaf(i,t){
+ const moving=t>0&&t<1, cuts=moving?32:20,angle=t*Math.PI,s=Math.sin(angle),cos=Math.cos(angle);
+ const z0=base+.066+thickness*((leaves-1-i)*(1-t)+i*t);
+ // Integrate the tangents from a common spine so flexing never stretches a leaf.
+ const boundaries=[[],[]];
+ for(let side=0;side<2;side++){let x=0,z=z0;
+  for(let j=0;j<=cuts;j++){const u=j/cuts;
+   boundaries[side].push(project(x,(.5-side)*halfHeight*2+s*.027*Math.sin(Math.PI*u),z));
+   const mid=(j+.5)/cuts;
+   const bend=angle+s*(.93-1.62*mid+.29*(side-.5)*mid)+cos*.095*(1-2*mid);
+   x+=Math.cos(bend)/cuts;z+=Math.sin(bend)/cuts;
+  }}
+ const levels=[],gloss=[];
+ for(let j=0;j<cuts;j++){
+  const a=boundaries[0][j],b=boundaries[0][j+1],c=boundaries[1][j+1],d=boundaries[1][j];
+  const ax=b[0]-a[0],ay=b[1]-a[1],az=b[2]-a[2],bx=d[0]-a[0],by=d[1]-a[1],bz=d[2]-a[2];
+  let nx=by*az-bz*ay,ny=bz*ax-bx*az,nz=bx*ay-by*ax;const sign=nz<0?-1:1,n=Math.hypot(nx,ny,nz)||1;
+  nx*=sign/n;ny*=sign/n;nz*=sign/n;
+  const diffuse=Math.max(0,-.48*nx+.64*ny+.60*nz);
+  const specular=.25*Math.pow(Math.max(0,-.38*nx+.40*ny+.83*nz),12);
+  const u0=j/cuts,u1=(j+1)/cuts;
+  const shade=(moving?.26:.32)+.43*diffuse+.035*(i/leaves)+.072*Math.pow(1-Math.abs(nz),3)-(!moving?.14*Math.exp(-u0*2.4):0);
+  levels.push(shade);gloss.push(specular);
+ }
+ const smooth=(arr,j)=>(arr[Math.max(0,j-1)]+arr[Math.min(j,cuts-1)])/2;
+ for(let j=0;j<cuts;j++){
+  const a=boundaries[0][j],b=boundaries[0][j+1],c=boundaries[1][j+1],d=boundaries[1][j],u0=j/cuts,u1=(j+1)/cuts;
+  const shades=[smooth(levels,j),smooth(levels,j+1),smooth(levels,j+1),smooth(levels,j)];
+  const shines=[smooth(gloss,j),smooth(gloss,j+1),smooth(gloss,j+1),smooth(gloss,j)];
+  quad([a,b,c,d],[[u0,0],[u1,0],[u1,1],[u0,1]],paper,shades,shines);
+ }
+}
+function flatPaint(){
+ ctx.clearRect(0,0,width,height);ctx.save();ctx.translate(width/2+ox,height/2-oy);ctx.scale(scale,-scale);
+ quads.sort((a,b)=>a.z-b.z);
+ for(const q of quads){const [a,b,c,d]=q.pts;
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();
+  let l=q.light+q.sheen-(q.kind===paper?.14*Math.exp(-q.uv[0][0]*10):0);
+  const col=x=>{const v=Math.round(clamp(x)*255);return 'rgb('+Math.min(v+2,255)+','+v+','+Math.max(0,v-2)+')';};
+  ctx.fillStyle=col(l);ctx.fill();ctx.strokeStyle=col(l);ctx.lineWidth=.002;ctx.stroke();
+  if(q.kind===paper){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.strokeStyle=col(l+.14);ctx.stroke();}
+ }ctx.restore();
+}
+function fitBook(){
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ for(let i=0;i<=20;i++){const a=i*Math.PI/20;
+  for(const y of [-.78,.78])for(const z of [-.205,.06]){const p=project(1.05*Math.cos(a),y,z+1.02*Math.sin(a));
+   minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);}}
+ scale=Math.min(width*.88/(maxX-minX),height*.85/(maxY-minY),height*.63);
+ ox=-(minX+maxX)*scale/2;oy=-(minY+maxY)*scale/2;
+}
+function paint(){
+ if(!width||!height)return;dirty=false;vertices=[];quads=[];
+ box(-1.036,1.036,-.755,.755,-.202,base-.002,cloth);
+ const turns=Array.from({length:leaves},(_,i)=>clamp((phase-i)/fan));
+ const lastLeft=turns.lastIndexOf(1),firstRight=turns.indexOf(0);
+ const left=base+.065+Math.max(0,lastLeft)*thickness;
+ const right=base+.065+(firstRight<0?0:leaves-firstRight-1)*thickness;
+ box(-1,-.001,-halfHeight,halfHeight,base,left,edge);
+ box(.001,1,-halfHeight,halfHeight,base,right,edge);
+ // The bound endpapers remain visible when all loose leaves are on the other side.
+ if(lastLeft<0)drawLeaf(0,1);if(firstRight<0)drawLeaf(leaves-1,0);
+ turns.forEach((t,i)=>{if((t>0&&t<1)||i===lastLeft||i===firstRight)drawLeaf(i,t);});
+ if(gl){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,vertices.length/8);}
+ else if(ctx)flatPaint();
+}
+function animate(now){
+ frame=0;if(!visible||document.hidden)return;
+ const dt=last?Math.min((now-last)/1000,.08):0;last=now;
+ const turn=nudge*(1-Math.exp(-dt*1.35));
+ nudge-=turn;
+ if(playing||Math.abs(turn)>.00005){
+  phase=Math.min(limit,Math.max(0,phase+(playing?direction*dt*.40:0)+turn));
+  if(phase===limit)direction=-1;
+  if(phase===0)direction=1;
+  dirty=true;
+ }
+ if(dirty)paint();
+ if(playing||Math.abs(nudge)>.002)frame=requestAnimationFrame(animate);
+}
+function wake(){if(!frame&&visible&&!document.hidden){last=0;frame=requestAnimationFrame(animate);}}
+function brush(amount){
+ if(reduce.matches){phase=Math.min(limit,Math.max(0,phase+amount));dirty=true;}
+ else nudge=Math.max(-.7,Math.min(.7,nudge+amount));
+ wake();
+}
+canvas.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pointer=e.clientX;});
+canvas.addEventListener('pointerleave',()=>{if(touch===null)pointer=null;});
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==0||touch!==null)return;
+ touch=e.pointerId;pointer=e.clientX;canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+ if(touch===null?e.pointerType!=='mouse':e.pointerId!==touch)return;
+ if(pointer!==null&&width)brush((pointer-e.clientX)*1.25/width);
+ pointer=e.clientX;
+});
+function release(e){if(touch!==e.pointerId)return;touch=null;pointer=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,release);
+canvas.addEventListener('keydown',e=>{
+ if(e.key===' '){e.preventDefault();if(!e.repeat){playing=!playing;nudge=0;wake();}}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();brush(e.key==='ArrowRight'?.65:-.65);}
+});
+function resize(){width=canvas.clientWidth;height=canvas.clientHeight;const dpr=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);if(gl)gl.viewport(0,0,canvas.width,canvas.height);else if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0);fitBook();paint();wake();}
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)wake();else{cancelAnimationFrame(frame);frame=0;}}).observe(canvas);
+reduce.addEventListener('change',()=>{playing=!reduce.matches;nudge=0;wake();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else wake();});
+resize();new ResizeObserver(resize).observe(canvas);
+})();
 
-<section class="zotero" id="zotero">
-  <div class="wrap">
-    <div class="zotero-intro">
-      <div><h2>Two languages.<br>One open paper.</h2></div>
-      <p>Translate a page or an entire PDF while keeping the page layout. Pair source and translation 1:1 by page, scroll them together, and mark passages in Zotero.</p>
-    </div>
-    <div class="reader-tour" aria-label="Zotero feature tour">
-      <div class="tour-chapters" aria-label="Zotero reading chapters">
-        <article><button type="button" data-chapter="0" aria-pressed="true"><span>01</span>Read side by side</button><p>Original and translation share a reading position.</p></article>
-        <article><button type="button" data-chapter="1" aria-pressed="false"><span>02</span>Translate the layout</button><p>Follow text, figures, and tables on the translated page.</p></article>
-        <article><button type="button" data-chapter="2" aria-pressed="false"><span>03</span>Follow a phrase</button><p>Find corresponding text and save notes with Zotero’s native palette.</p></article>
-        <article><button type="button" data-chapter="3" aria-pressed="false"><span>04</span>Separate the panes</button><p>Keep your place while checking another page.</p></article>
-        <article><button type="button" data-chapter="4" aria-pressed="false"><span>05</span>Find the evidence</button><p>Jump to a figure or table in the pane you choose.</p></article>
-        <article><button type="button" data-chapter="5" aria-pressed="false"><span>06</span>Inspect and export</button><p>Zoom into a figure or save it as a PNG.</p></article>
-      </div>
-      <div class="tour-stage">
-      <div class="tour-controls" role="group" aria-label="Choose a Zotero feature">
-        <button type="button" data-scene="0" aria-pressed="true">01 <span>Compare</span></button>
-        <button type="button" data-scene="1" aria-pressed="false">02 <span>Translate</span></button>
-        <button type="button" data-scene="2" aria-pressed="false">03 <span>Annotate</span></button>
-        <button type="button" data-scene="3" aria-pressed="false">04 <span>Split view</span></button>
-        <button type="button" data-scene="4" aria-pressed="false">05 <span>Find figures</span></button>
-        <button type="button" data-scene="5" aria-pressed="false">06 <span>Export PNG</span></button>
-      </div>
-      <figure class="capture">
-        <div class="capture-frame"><img id="tour-image" src="assets/zotero-bilingual.jpg" alt="The original English PDF and its Chinese translation open side by side in Zotero" width="1920" height="1106" loading="lazy"></div>
-        <div class="tour-caption">
-          <div id="tour-description" aria-live="polite" aria-atomic="true"><h3 id="tour-title">Read both versions together.</h3><p id="tour-text">Open the original and translated PDF in two native panes. Linked scrolling follows your reading position from either side.</p></div>
-          <div class="tour-arrows"><button type="button" id="tour-prev" aria-label="Previous Zotero feature">←</button><span id="tour-count" aria-hidden="true">1 / 6</span><button type="button" id="tour-next" aria-label="Next Zotero feature">→</button></div>
-        </div>
-        <figcaption><a id="tour-full" href="assets/zotero-bilingual.jpg" target="_blank" rel="noopener">View screenshot ↗</a></figcaption>
-      </figure>
-      </div>
-    </div>
-    <div class="reader-details">
-      <article><h3>Keep your place</h3><p>Turn on the reading position prompt to return to where you left off. Completed translations are stored locally and can reopen with the source.</p></article>
-      <article><h3>Follow the terminology</h3><p>Hover for a quick gloss. Select a phrase to see its counterpart, then choose from eight Zotero colors to highlight or underline it.</p></article>
-      <article><h3>Read while it translates</h3><p>Keep the original open while a translation runs. Track progress, stop or retry a task, and switch between the original, translated, and side-by-side views.</p></article>
-    </div>
-  </div>
-</section>
-
-<section class="integrations wrap" id="beyond">
-  <div class="integration-heading"><h2>Read wherever<br>the source is.</h2><p>Use the same reading tools across the desktop, your browser, and your PDF reader.</p></div>
-  <div class="app-list">
-    <article><span class="app-key"><kbd>⌥ D</kbd></span><div><h3>Desktop selection</h3><p>Translate selected or pasted text with Apple’s on-device translation, ask GPT for a closer translation, or use Explain to unpack terminology and reasoning. Set the direction manually or use automatic language detection.</p></div></article>
-    <article><span class="app-key"><kbd>⌥ ⇧ X</kbd></span><div><h3>Chrome pages and PDFs</h3><p>Translate a web page inline, paragraph by paragraph, as you scroll. Pause, resume, or restore the original. For PDFs, choose a page or the full document and switch among original, translated, and bilingual views.</p></div></article>
-    <article><span class="app-key">PDF</span><div><h3>Preview and WPS PDF</h3><p>On macOS, translate a page or the whole document, then open the generated translation in the PDF reader you were already using.</p></div></article>
-  </div>
-</section>
-
-<section class="writing">
-  <div class="wrap writing-grid">
-    <div><h2>From reading<br>to writing.</h2><p>Review spelling and GPT writing suggestions in Word. Compare the original and revision before applying an edit, dismissing it, or adding a word to your dictionary.</p><a class="text-link" href="https://github.com/Woyekun-cell/Ask-for-GPT/blob/main/docs/HANDBOOK.zh-CN.md#5-word--wps-写作加载项">Read the setup guide ↗</a></div>
-    <figure><img src="assets/writing.png" alt="A Word suggestion comparing the original and revised wording with Apply and Ignore actions" loading="lazy"></figure>
-  </div>
-</section>
-
-<section class="walkthrough wrap" aria-labelledby="walkthrough-title">
-  <div class="walkthrough-media">
-    <video id="walkthrough-video" muted playsinline controls preload="none" poster="assets/github-walkthrough.jpg" aria-label="Ask for GPT product film">
-      <source src="assets/github-walkthrough.mp4" type="video/mp4">
-    </video>
-  </div>
-  <div><h2 id="walkthrough-title">See it in action.</h2><p>A short product film about reading, translating, and writing on macOS.</p><a class="text-link" href="https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.55/Ask-for-GPT-feature-overview-en.mp4">Watch on GitHub ↗</a></div>
-</section>
-
-<section class="faq wrap" id="faq">
-  <div><h2>Setup and<br>compatibility.</h2></div>
-  <div class="questions">
-    <details><summary>What do I need on macOS?<span aria-hidden="true"></span></summary><p>The installer supports Apple Silicon Macs. Full PDF translation requires macOS 15 or later. Apple’s on-device passage translation requires macOS 26 and the relevant language packs.</p></details>
-    <details><summary>Do I need to start Codex myself?<span aria-hidden="true"></span></summary><p>Sign in to Codex CLI once and save its path in Ask for GPT settings. Ask for GPT starts the CLI when an AI feature needs it.</p></details>
-    <details><summary>What stays on my device?<span aria-hidden="true"></span></summary><p>English dictionary lookup runs offline. Completed PDF translations are stored on your Mac. AI requests send the relevant text and context through your configured Codex connection.</p></details>
-    <details><summary>Can I translate a scanned PDF?<span aria-hidden="true"></span></summary><p>Use a PDF with selectable text, or run OCR on scanned pages before translating.</p></details>
-    <details><summary>Which Zotero versions are supported?<span aria-hidden="true"></span></summary><p>The bundled add-on supports Zotero 9.x and 10.0.x. Follow the Zotero guide to install the add-on and prepare the PDF translation environment.</p></details>
-  </div>
-</section>
-
-<section class="download" id="download">
-  <div class="wrap download-inner">
-    <div><h2>Back to the paper.</h2><p>macOS 1.1.61 for Apple Silicon.</p></div>
-    <div class="download-links">
-      <a class="button primary" href="https://github.com/Woyekun-cell/Ask-for-GPT/releases/download/v1.1.61/Ask-for-GPT-1.1.61-macOS-arm64.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 15v5h14v-5"/></svg>Download for macOS</a>
-      <a class="text-link" href="https://github.com/Woyekun-cell/Ask-for-GPT">View project on GitHub <span aria-hidden="true">↗</span></a>
-    </div>
-  </div>
-</section>
-</main>
-<footer class="foot"><div class="wrap"><a class="brand" href="#top"><img src="assets/ask-for-gpt.png" width="32" height="32" alt="">Ask for GPT</a><div><a href="https://github.com/Woyekun-cell/Ask-for-GPT/blob/main/docs/ZOTERO.zh-CN.md">Zotero guide</a><a href="https://github.com/Woyekun-cell/Ask-for-GPT">GitHub</a><details class="sources"><summary>Demo sources</summary><div><a href="https://doi.org/10.1038/s41576-020-0236-x">Video paper · Logsdon et al.</a><a href="https://doi.org/10.1038/s41586-023-05896-x">Screenshot paper · Liao et al. (CC BY 4.0)</a></div></details></div></div></footer>
-</body>
-</html>
+</script></body></html>
